@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { untProgressionPracticePath } from "@/lib/lessons/unt-progressions";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardList, ExternalLink, RotateCcw, Route } from "lucide-react";
@@ -324,6 +325,14 @@ export function ExamTrackPage({ track }: { track: TrackId }) {
         </div>
       </header>
       <ExamLessonCards key={track} track={track} />
+      {track === "unt-profile" && (
+        <Link className="exam-panel exam-horizontal" href={untProgressionPracticePath}>
+          <div>
+            <h2>{localize(["Практика по прогрессиям", "Прогрессиялар бойынша жаттығу", "Practice on progressions"], locale)}</h2>
+            <p>{localize(["8 задач по теме с разборами", "Орыс тілінде түсіндірілген 8 есеп", "8 practice questions with explanations in Russian"], locale)}</p>
+          </div>
+        </Link>
+      )}
       <details className="exam-panel exam-disclosure exam-track-extras">
         <summary>{t("examTrackExtras")}</summary>
         {goal && <GoalSummary goal={goal} track={track} />}

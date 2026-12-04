@@ -49,6 +49,14 @@ const levels: {
 
 export function ExplanationSelector({ locale = "ru" }: { locale?: Locale }) {
   const { progress, setExplanationLevel } = useProgress();
+  return <ExplanationOptions locale={locale} value={progress.explanationLevel} onChange={setExplanationLevel} />;
+}
+
+export function ExplanationOptions({ locale = "ru", value, onChange }: {
+  locale?: Locale;
+  value: ExplanationLevel;
+  onChange: (value: ExplanationLevel) => void;
+}) {
   const title = localize(["Как тебе объяснять?", "Қалай түсіндірген ыңғайлы?", "How much detail would you like?"], locale);
   return (
     <section
@@ -68,13 +76,13 @@ export function ExplanationSelector({ locale = "ru" }: { locale?: Locale }) {
           <button
             type="button"
             key={level.value}
-            className={`explanation-option ${progress.explanationLevel === level.value ? "selected" : ""}`}
-            aria-pressed={progress.explanationLevel === level.value}
-            onClick={() => setExplanationLevel(level.value)}
+            className={`explanation-option ${value === level.value ? "selected" : ""}`}
+            aria-pressed={value === level.value}
+            onClick={() => onChange(level.value)}
           >
             <span className="explanation-option-title">
               {localize(level.title, locale)}
-              {progress.explanationLevel === level.value && <Check size={15} />}
+              {value === level.value && <Check size={15} />}
             </span>
             <span>{localize(level.description, locale)}</span>
           </button>

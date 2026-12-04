@@ -1,0 +1,151 @@
+.preview .step {
+  display: grid;
+  gap: 14px;
+}
+
+.preview .step[hidden] {
+  display: none;
+}
+
+.preview :global(.explanation-option) {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.preview :global(.explanation-option.selected) {
+  background: var(--accent-soft);
+}
+
+.step > p,
+.practice > p,
+.counter p,
+.note p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.step h2,
+.step h3 {
+  scroll-margin-top: 88px;
+}
+
+.step h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.step > ol {
+  margin-block: 0;
+}
+
+.practice {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.practice > button {
+  justify-self: start;
+}
+
+.practice details,
+.step form,
+.step section,
+.note {
+  min-width: 0;
+}
+
+.hints,
+.recap {
+  margin: 0;
+  padding-inline-start: 1.35rem;
+}
+
+.hints li + li,
+.recap li + li {
+  margin-top: 7px;
+}
+
+.counter,
+.note {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--hover);
+}
+
+.counter input {
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--accent);
+}
+
+.step :global(.exam-answer-form) {
+  margin-block-start: 0;
+}
+
+.step > a {
+  justify-self: start;
+}
+
+.chapter {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.chapter small {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.examOptions {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 0 0;
+  margin: 0;
+  border: 0;
+}
+
+.examOptions .examChoice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.examChoice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.examChoice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+@media (max-width: 680px) {
+  .preview :global(.reader-outline) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .preview :global(.reader-outline > button) {
+    min-width: 0;
+    max-width: none;
+    min-height: 44px;
+  }
+}

@@ -26,20 +26,23 @@ import { answerGuidance } from "@/lib/problem-guidance";
 import { canAnswerIndependently, isIndependent, orderedAttempts, problemMastery } from "@/lib/mastery";
 import { todayKey } from "@/lib/dates";
 import { playSound } from "@/lib/sounds";
+import { progressionChapterPath, progressionModule, progressionProgressId } from "@/lib/lessons/progression-chapter";
 
-type TrackFilter = "Все" | Track;
-const tracks: TrackFilter[] = ["Все", "10 класс", "11 класс", "Олимпиада"];
+type TrackFilter = "Все" | "9 класс" | Track;
+const tracks: TrackFilter[] = ["Все", "9 класс", "10 класс", "11 класс", "Олимпиада"];
 
 function TrackTabs({
   value,
   onChange,
+  includeGrade9 = false,
 }: {
   value: TrackFilter;
   onChange: (track: TrackFilter) => void;
+  includeGrade9?: boolean;
 }) {
   return (
     <div className="track-tabs" role="group" aria-label="Направление обучения">
-      {tracks.map((track) => (
+      {tracks.filter(track => includeGrade9 || track !== "9 класс").map((track) => (
         <button
           key={track}
           className={track === value ? "active" : ""}
@@ -65,7 +68,7 @@ export function LearnPage() {
   );
   const completed = lessons.filter((lesson) =>
     Object.hasOwn(progress.completedLessons, lesson.id),
-  ).length;
+  ).length + progressionModule.filter(lesson => progress.completedLessons[progressionProgressId(lesson.id)]).length;
   return (
     <div className="stack">
       <header className="page-header">
@@ -76,12 +79,13 @@ export function LearnPage() {
         </div>
         <span className="pill">
           <BookOpen size={16} />
-          {completed} из {lessons.length} изучено
+          {completed} из {lessons.length + progressionModule.length} изучено
         </span>
       </header>
       <ExplanationSelector />
       <TrackTabs
         value={track}
+        includeGrade9
         onChange={(nextTrack) =>
           router.replace(
             nextTrack === "Все"
@@ -91,6 +95,16 @@ export function LearnPage() {
           )
         }
       />
+      {(track === "Все" || track === "9 класс") && (
+        <Link href={progressionChapterPath} className="exam-panel exam-horizontal" lang="ru">
+          <div>
+            <p className="eyebrow">Алгебра · 9 класс</p>
+            <h2>Последовательности и прогрессии</h2>
+            <p>Семь уроков по порядку, самопроверка и практика профильного ЕНТ.</p>
+          </div>
+          <span className="text-link">Открыть главу <ArrowRight size={16} aria-hidden="true" /></span>
+        </Link>
+      )}
       <div className="lesson-grid">
         {visibleLessons.map((lesson) => {
           const done = Object.hasOwn(progress.completedLessons, lesson.id);
