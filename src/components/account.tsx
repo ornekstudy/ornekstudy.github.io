@@ -5,11 +5,12 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { localize, type Localized } from "@/lib/exams";
 import { useProgress } from "@/lib/progress";
-import { useAccount } from "./account-boundary";
+import { hostedSessionEvent, useAccount, useHostedAccountStatus } from "./account-boundary";
 import { useExamText } from "./exam-locale";
-import { RenewRecoveryCodes, UsernameAccountForm } from "./username-account";
+import { RenewRecoveryCodes, submitAccount, UsernameAccountForm } from "./username-account";
 
 const copy = {
+  unavailable: ["Сервер аккаунтов сейчас недоступен. Можно продолжить занятия без аккаунта.", "Аккаунт сервері қазір қолжетімсіз. Аккаунтсыз оқуды жалғастыра аласың.", "The account server is unavailable. You can keep studying as a guest."],
   usernameLogin: ["Войти по логину", "Логин арқылы кіру", "Sign in with a username"],
   resume: ["Продолжай с того же места", "Тоқтаған жеріңнен жалғастыр", "Pick up where you left off"],
   description: ["Цели, планы, уроки и результаты в одном аккаунте.", "Мақсаттар, жоспарлар, сабақтар мен нәтижелер бір аккаунтта.", "Keep your goals, plans, lessons, and results in one account."],
@@ -84,6 +85,7 @@ export function GuestProgressActions() {
 
 export function AccountPage({
   embedded = false,
+  hosted = false,
   google,
   legacyEmail,
   mailMode,
@@ -91,6 +93,7 @@ export function AccountPage({
   initialMessage,
 }: {
   embedded?: boolean;
+  hosted?: boolean;
   google: boolean;
   legacyEmail: boolean;
   mailMode: "smtp" | "outbox" | "none";
@@ -98,6 +101,7 @@ export function AccountPage({
   initialMessage: Message | null;
 }) {
   const user = useAccount();
+  const accountStatus = useHostedAccountStatus();
   const { syncStatus } = useProgress();
   const { locale, t } = useExamText();
   const word = (key: Message) => localize(copy[key], locale);
@@ -193,9 +197,16 @@ export function AccountPage({
   async function signOut() {
     setBusy(true);
     try {
-      const result = await authClient.signOut();
-      if (result.error) throw new Error();
-      location.reload();
+      if (hosted) {
+        const result = await submitAccount("sign-out");
+        if (!result.ok) throw new Error();
+        window.dispatchEvent(new Event(hostedSessionEvent));
+        setBusy(false);
+      } else {
+        const result = await authClient.signOut();
+        if (result.error) throw new Error();
+        location.reload();
+      }
     } catch {
       setMessage("signOutError");
       setBusy(false);
@@ -223,9 +234,10 @@ export function AccountPage({
   return (
     <div className="exam-page">
       <header className="exam-heading">
-        <h1>{profile ? t("account") : word(title)}</h1>
+        <h1>{profile || hosted ? t("account") : word(title)}</h1>
         {choosingCredentials && <p>{word("description")}</p>}
       </header>
+      {hosted && accountStatus === "unavailable" && <p className="feedback" role="status">{word("unavailable")}</p>}
       {profile ? (
         <section className="exam-panel exam-form">
           <h2>{profile.name}</h2>

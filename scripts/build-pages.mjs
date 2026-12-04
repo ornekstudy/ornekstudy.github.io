@@ -13,13 +13,14 @@ try {
   for (const path of ["src", "public", "package.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs"]) {
     cpSync(path, resolve(staged, path), { recursive: true });
   }
+  rmSync(resolve(staged, "src/proxy.ts"), { force: true });
   for (const path of ["api", "account", "brand", ...["lab", "library", "notebook"].map(kind => "workspace/" + kind + "/[id]")]) {
     rmSync(resolve(staged, "src/app", path), { recursive: true });
   }
   if (accountsOrigin) {
     const dir = resolve(staged, "src/app/account");
     mkdirSync(dir);
-    writeFileSync(resolve(dir, "page.tsx"), 'export { HostedAccountPage as default } from "@/components/hosted-account-page";\n');
+    writeFileSync(resolve(dir, "page.tsx"), 'export { HostedAccountPage as default, metadata } from "@/components/hosted-account-page";\n');
   }
   const result = spawnSync(process.execPath, [resolve("node_modules/next/dist/bin/next"), "build", "--webpack"], {
     cwd: staged, stdio: "inherit",

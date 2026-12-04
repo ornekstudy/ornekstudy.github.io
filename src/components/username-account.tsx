@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { localize, type Localized } from "@/lib/exams";
+import { accountsOrigin } from "@/lib/published-site";
 import { maximumPasswordLength, minimumPasswordLength, usernamePattern } from "@/lib/username-credentials";
+import { hostedSessionEvent } from "./account-boundary";
 import { useExamText } from "./exam-locale";
 
 const copy = {
@@ -43,9 +45,11 @@ const copy = {
 type Word = keyof typeof copy;
 type Mode = "login" | "register" | "recover";
 
-async function submitAccount(path: string, body: Record<string, string>) {
-  const response = await fetch("/api/auth/" + path, {
+export async function submitAccount(path: string, body: Record<string, string> = {}) {
+  const response = await fetch(accountsOrigin + "/api/auth/" + path, {
     method: "POST",
+    credentials: "include",
+    cache: "no-store",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
@@ -108,10 +112,11 @@ export function UsernameAccountForm({ embedded = false }: { embedded?: boolean }
   }
 
   async function openAccount() {
-    if (embedded) {
+    if (accountsOrigin || embedded) {
       // Do not reload away from the form if the browser discarded the session cookie.
       try {
-        const response = await fetch("/api/auth/get-session", { cache: "no-store" });
+        const endpoint = accountsOrigin ? accountsOrigin + "/api/site-session" : "/api/auth/get-session";
+        const response = await fetch(endpoint, { credentials: "include", cache: "no-store" });
         const session = response.ok ? await response.json() : null;
         if (!session?.user) {
           setCodes(undefined);
@@ -123,7 +128,8 @@ export function UsernameAccountForm({ embedded = false }: { embedded?: boolean }
         setMessage("error");
         return;
       }
-      location.reload();
+      if (accountsOrigin) window.dispatchEvent(new Event(hostedSessionEvent));
+      else location.reload();
       return;
     }
     // Refresh the account provider with the new session cookie.
@@ -140,6 +146,12 @@ export function UsernameAccountForm({ embedded = false }: { embedded?: boolean }
     setBusy(true);
     try {
       if (login) {
+        if (accountsOrigin) {
+          const result = await submitAccount("sign-in/username", credentials);
+          if (result.ok) await openAccount();
+          else setMessage(result.status === 400 || result.status === 401 ? "invalid" : actionError(result.status, result.code));
+          return;
+        }
         const result = await authClient.signIn.username(credentials);
         if (!result.error) await openAccount();
         else setMessage(result.error.status === 429 ? "retry" : "invalid");
@@ -198,7 +210,7 @@ export function UsernameAccountForm({ embedded = false }: { embedded?: boolean }
           {login && <button type="button" className="button secondary" disabled={busy} onClick={() => switchMode("recover")}>{word("recover")}</button>}
           {!embedded && <div className="exam-actions">
             <Link className="text-link" href="/">{word("guest")}</Link>
-            <Link className="text-link" href="/account?email=1">{word("legacy")}</Link>
+            {!accountsOrigin && <Link className="text-link" href="/account?email=1">{word("legacy")}</Link>}
           </div>}
         </>
       )}

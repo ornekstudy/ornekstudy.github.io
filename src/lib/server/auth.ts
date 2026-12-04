@@ -10,6 +10,7 @@ import { randomBytes } from "node:crypto";
 import { appOrigin, emailEnabled, localOrigin, sendAccountMail } from "./account-mail";
 import { migrateStudyDatabase, openStudyDatabase, postgresConnectionString, type StudyDatabase } from "./study-database";
 import { studySiteOrigin } from "../published-site";
+import { isHostedAuthRequest } from "./study-cors";
 
 export { appOrigin };
 export const googleEnabled = !!(
@@ -38,7 +39,7 @@ function makeAuth(db: StudyDatabase) {
     baseURL: appOrigin,
     secret: secret(),
     database: db,
-    trustedOrigins: [appOrigin],
+    trustedOrigins: request => request && isHostedAuthRequest(request) ? [appOrigin, studySiteOrigin] : [appOrigin],
     plugins: [
       username({ minUsernameLength: 3, maxUsernameLength: 24, usernameValidator: value => usernamePattern.test(value) }),
       usernameAccounts(),

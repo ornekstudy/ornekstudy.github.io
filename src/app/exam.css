@@ -428,7 +428,6 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
   .exam-page .button:hover { transform: none; }
 }
 
-/* The credentials form is served by the account service. */
-.hosted-account-frame { display: block; width: min(100%, 540px); border: 0; }
+/* The standalone account service also supports older published pages. */
 .account-frame-content { width: 100%; padding: 6px; }
 .account-frame-content .exam-page { padding: 0; }
