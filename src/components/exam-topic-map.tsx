@@ -1,5 +1,7 @@
 "use client";
 
+import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
+import { todayKey } from "@/lib/dates";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { examTopicHref, type ExamTopic } from "@/lib/exam-lessons";
@@ -104,7 +106,9 @@ export function ExamLessonCards({ track }: { track: TrackId }) {
   const [quickTopic, setQuickTopic] = useState<ExamTopic | null>(null);
   const lessonList = useRef<HTMLOListElement>(null);
   const entries = examTrackTopics(progress.examPreparation, track);
-  const next = nextExamTopic(progress.examPreparation, track, progress.lessonPositions)?.topic.id;
+  const target = reviewLesson(track);
+  const repair = target ? linearReview(progress.examPreparation, todayKey(),target)[0] : undefined;
+  const next = target && repair?.ready ? target.id : nextExamTopic(progress.examPreparation, track, progress.lessonPositions)?.topic.id;
 
   return (
     <>
@@ -122,7 +126,10 @@ export function ExamLessonCards({ track }: { track: TrackId }) {
               {t(skipped ? "examTopicSkipped" : "examTopicDone")}
             </p>}
             <div className="exam-lesson-card-actions">
-              <Link className={recommended ? "button" : "button secondary"} href={examTopicHref(topic)}
+              {topic.id === target?.id && repair?.ready && <Link className="button" href={reviewHref(track)}>
+                {t(repair.round ? "repairDelayed" : "repairNew")}
+              </Link>}
+              <Link className={recommended && !repair?.ready ? "button" : "button secondary"} href={examTopicHref(topic)}
                 aria-label={action + " · " + title}>{action}</Link>
               {!status.complete && !skipped && <button className="text-button" type="button"
                 aria-label={t("examKnowTopic") + " · " + title} onClick={() => setQuickTopic(topic)}>{t("examKnowTopic")}</button>}

@@ -478,3 +478,67 @@ test("overlapping edits require a choice; resolving keeps all nonconflicting cha
   assert.equal(resolved.theme, "dark"); assert.equal(resolved.workspaceLocale, "en");
   assert.equal(l.workspace.notes[0].body, "Local text");
 });
+
+test("SAT corrections preserve the original score and schedule fresh equations on the next calendar day", () => {
+  const { linearReview, linearLesson } = require("../src/lib/linear-review.ts");
+  const exam = emptyPreparation();
+  const today = "2026-12-31";
+  for (const q of linearLesson.practice) exam.answers[q.id] = String(q.answer);
+  assert.deepEqual(linearReview(exam, today), []);
+  for (const q of linearLesson.check) exam.answers[q.id] = "99";
+  const [a, b] = linearReview(exam, today);
+  assert.equal(a.answer, 7);
+  assert.equal(b.answer, 5);
+  exam.followup = { [a.id]: { date: today, answer: "0" } };
+  assert.equal(linearReview(exam, today)[0].id, a.id);
+  exam.followup[a.id].answer = "14/2";
+  assert.equal(linearReview(exam, today)[0].id, b.id);
+  exam.followup[b.id] = { date: today, answer: "5" };
+  const restored = readPreparation(exam);
+  assert.deepEqual(importGuestPreparation(emptyPreparation(), restored), restored);
+  assert.ok(linearReview(restored, today).every(item => !item.ready && item.due === "2027-01-01"));
+  const tomorrow = "2027-01-01";
+  const delayed = linearReview(restored, tomorrow);
+  assert.deepEqual(delayed.map(item => item.answer), [9, 4]);
+  for (const q of delayed) restored.followup[q.id] = { date: tomorrow, answer: String(q.answer) };
+  assert.deepEqual(linearReview(readPreparation(restored), tomorrow), []);
+  assert.equal(examLessonProgress(restored, linearLesson).correctChecks, 0);
+  assert.throws(() => readPreparation({ ...exam, followup: { bad: { date: today, answer: "1" } } }));
+});
+
+test("training history survives storage, guest import and unrelated cross-device changes", () => {
+  const { createRun, putRun, recordAnswer, trainingResult, readRuns } = require("../src/lib/training.ts");
+  const p = emptyProgress();
+  const id = "study-unt-literacy-increase-v1";
+  const drillId = examTopics["unt-literacy"][0].practice[0].id;
+  const run = createRun("unt-literacy","drill","percentages",[drillId]);
+  const wrong = recordAnswer(run,drillId,"13500,01");
+  const right = recordAnswer(wrong,drillId,"13 500");
+  assert.deepEqual(right.answers[drillId], { first:"13500,01",last:"13 500",helped:false });
+  assert.equal(trainingResult(right,drillId,right.answers[drillId].first), false);
+  assert.equal(trainingResult(right,drillId,right.answers[drillId].last), true);
+  const local = structuredClone(p), remote = structuredClone(p);
+  local.examPreparation = putRun(local.examPreparation,right);
+  remote.examPreparation.answers[id] = "99";
+  const merged = mergeProgress(p,local,remote);
+  assert.deepEqual(readProgress(JSON.stringify(merged)).examPreparation.runs[run.id],right);
+  assert.deepEqual(importGuestPreparation(remote.examPreparation,local.examPreparation).runs[run.id],right);
+  assert.throws(()=>readRuns({[run.id]:{...run,index:999}}));
+  for (const s of ["13 500","13\u00a0500","13\u202f500,00"]) assert.equal(parseNumericAnswer(s),13500);
+  for (const s of ["1 35 00","1,2 34"]) assert.equal(parseNumericAnswer(s),null);
+});
+
+test("UNT percentage errors lead to targeted practice and a new check tomorrow", () => {
+  const { linearReview, percentLesson } = require("../src/lib/linear-review.ts");
+  const exam=emptyPreparation(), today="2026-12-06";
+  for(const q of [...percentLesson.practice,...percentLesson.check]) exam.answers[q.id]=String(q.answer);
+  exam.answers[percentLesson.check[0].id]="0";
+  const [fix] = linearReview(exam,today,percentLesson);
+  assert.equal(fix.answer,6000);
+  exam.followup = { [fix.id]: {answer:"6 000",date:today} };
+  const [later] = linearReview(readPreparation(exam),today,percentLesson);
+  assert.equal(later.ready,false);
+  assert.equal(later.answer,7000);
+  assert.equal(linearReview(exam,"2026-12-07",percentLesson)[0].ready,true);
+  assert.equal(examLessonProgress(exam,percentLesson).correctChecks,1);
+});

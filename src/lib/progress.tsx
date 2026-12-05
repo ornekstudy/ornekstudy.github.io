@@ -41,7 +41,7 @@ function guestImportState(userId: string): GuestImportState {
       || guest.workspace.notes.length || guest.workspace.problems.length || guest.workspace.collections.length
       || guest.lastLesson || Object.keys(guest.completedLessons).length || Object.keys(guest.lessonPositions).length
       || Object.keys(guest.practiceSupport).length || Object.keys(exam.goals).length || Object.keys(exam.answers).length
-      || Object.keys(exam.skippedTopics ?? {}).length;
+      || Object.keys(exam.runs ?? {}).length || Object.keys(exam.skippedTopics ?? {}).length;
     if (hasStudyData) return localStorage.getItem(GUEST_IMPORT_KEY + userId) ? "available" : "offer";
   } catch {
     // An unreadable guest save must not prevent using the signed-in account.

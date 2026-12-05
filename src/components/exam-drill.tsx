@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type Ref } from "react";
+import Link from "next/link";
+import { createRun, latestRuns, putRun, recordAnswer, trainingResult, type TrainingRun } from "@/lib/training";
 import { ArrowLeft, ArrowRight, Shuffle } from "lucide-react";
 import { isCorrectAnswer } from "@/lib/answers";
 import { drillQuestions, shuffleDrill, type DrillQuestion } from "@/lib/exam-drill";
@@ -13,14 +15,18 @@ import { ExamQuestionForm } from "./exam-question-form";
 import { ExplanationSteps, Formula } from "./explanations";
 import { PracticeScratchpad } from "./practice-scratchpad";
 
-type Session = { order: DrillQuestion[]; index: number; number: number; correct: number };
-
-export function ExamDrillPage({ initialTrack = "sat-math" }: { initialTrack?: TrackId }) {
+export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
   const { locale, t, trackName } = useExamText();
-  const { progress } = useProgress();
-  const [track, setTrack] = useState(initialTrack);
-  const [topic, setTopic] = useState("");
-  const [session, setSession] = useState<Session | null>(null);
+  const { progress, updateExam } = useProgress();
+  const runs = latestRuns(progress.examPreparation).filter(r => r.kind === "drill");
+  const [selectedTrack, setTrack] = useState<TrackId>();
+  const track = selectedTrack ?? initialTrack ?? runs[0]?.track ?? "sat-math";
+  const previous = runs.find(r => r.track === track);
+  const [selectedTopic, setTopic] = useState<string>();
+  const topic = selectedTopic ?? previous?.topic ?? "";
+  const [selecting, setSelecting] = useState(false);
+  const session = selecting ? undefined : previous;
+  const active = runs.find(r => r.track === track && r.topic === topic && r.index < r.order.length && !(r.index === r.order.length - 1 && trainingResult(r,r.order[r.index],r.answers[r.order[r.index]]?.last ?? "")));
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const topics = examTopics[track];
@@ -29,24 +35,32 @@ export function ExamDrillPage({ initialTrack = "sat-math" }: { initialTrack?: Tr
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!pool.length) return;
-    setSession({ order: shuffleDrill(pool), index: 0, number: 1, correct: 0 });
+    const order = shuffleDrill(pool, previous?.order.at(-1)).map(q => q.question.id);
+    const run = active ?? createRun(track, "drill", topic, order);
+    updateExam(exam => putRun(exam, { ...(exam.runs?.[run.id] ?? run), started: Date.now() }));
+    setSelecting(false);
     requestAnimationFrame(() => questionHeading.current?.focus());
   }
 
-  function advance() {
+  const [feedbackKey, setFeedbackKey] = useState("");
+  const cursor = session?.index ?? 0;
+  const currentId = session?.order[cursor];
+  const last = currentId && session?.answers[currentId]?.last;
+  const answered = session && currentId && last && trainingResult(session,currentId,last);
+  const index = answered && feedbackKey !== session.id + currentId ? cursor + 1 : cursor;
+  const id = session?.order[index];
+  const item = session && drillQuestions(session.track, session.topic).find(q => q.question.id === id);
+  function change(transform: (run: TrainingRun) => TrainingRun) {
     if (!session) return;
-    const next = session.index + 1;
-    const newRound = next >= session.order.length;
-    setSession({
-      ...session,
-      order: newRound ? shuffleDrill(pool, session.order[session.index].question.id) : session.order,
-      index: newRound ? 0 : next,
-      number: session.number + 1,
+    updateExam(exam => {
+      const current = exam.runs?.[session.id];
+      return current && current.index === session.index ? putRun(exam,transform(current)) : exam;
     });
+  }
+  function advance() {
+    change(run => ({ ...run, index: index + 1 }));
     requestAnimationFrame(() => questionHeading.current?.focus());
   }
-
-  const item = session?.order[session.index];
   const language = track === "sat-math" ? "en" : progress.examPreparation.goals[track]?.language ?? (locale === "kk" ? "kk" : "ru");
 
   return (
@@ -58,16 +72,20 @@ export function ExamDrillPage({ initialTrack = "sat-math" }: { initialTrack?: Tr
       {session && item ? <>
         <div className="exam-horizontal exam-drill-bar">
           <button className="button secondary" type="button" onClick={() => {
-            setSession(null);
+            setSelecting(true);
             requestAnimationFrame(() => startButton.current?.focus());
           }}><ArrowLeft size={16} aria-hidden="true" />{t("drillChange")}</button>
-          <span className="exam-muted">{t("drillSession")} · {session.correct}</span>
+          <span className="exam-muted">{t("drillSession")} · {Object.entries(session.answers).filter(([key,a]) => trainingResult(session,key,a.last)).length}</span>
         </div>
-        <DrillItem key={session.number} item={item} number={session.number} heading={questionHeading}
+        <DrillItem key={session.id + id} item={item} number={index + 1} heading={questionHeading}
           context={trackName(track) + " · " + localize(item.topicTitle, locale)}
           language={language} onNext={advance}
-          onCorrect={() => setSession(current => current && { ...current, correct: current.correct + 1 })} />
-      </> : (
+          saved={session.answers[item.question.id]} onAnswer={answer => { setFeedbackKey(session.id + id); change(run => recordAnswer({...run,index},item.question.id,answer)); }}
+          onHelp={() => change(run => run.hints[item.question.id] ? run : { ...run, hints: { ...run.hints,[item.question.id]:true } })} />
+      </> : session && index === session.order.length ? <section className="exam-panel">
+        <h2>{t("roundDone")}</h2><p>{t("correctCount")} {Object.entries(session.answers).filter(([key,a]) => trainingResult(session,key,a.last)).length}/{session.order.length}</p>
+        <div className="exam-actions"><button className="button" onClick={() => setSelecting(true)}>{t("drillChange")}</button>
+        <Link className="text-link" href="/progress">{t("seeResults")}</Link></div></section> : (
         <form className="exam-panel exam-form exam-drill-setup" onSubmit={start}>
           <fieldset className="track-choices">
             <legend>{t("choose")}</legend>
@@ -89,7 +107,7 @@ export function ExamDrillPage({ initialTrack = "sat-math" }: { initialTrack?: Tr
           </label>
           <p>{pool.length ? t("drillPool") + " · " + pool.length : t("drillEmpty")}</p>
           <button className="button" ref={startButton} type="submit" disabled={!pool.length}>
-            <Shuffle size={16} aria-hidden="true" />{t("drillStart")}
+            <Shuffle size={16} aria-hidden="true" />{t(active ? "resumeRound" : "drillStart")}
           </button>
           <p className="exam-muted">{t("drillRepeat")}</p>
         </form>
@@ -98,18 +116,18 @@ export function ExamDrillPage({ initialTrack = "sat-math" }: { initialTrack?: Tr
   );
 }
 
-function DrillItem({ item, number, heading, context, language, onNext, onCorrect }: {
+function DrillItem({ item, number, heading, context, language, onNext, onAnswer, onHelp, saved }: {
   item: DrillQuestion;
   number: number;
   heading: Ref<HTMLHeadingElement>;
   context: string;
   language: Locale;
   onNext: () => void;
-  onCorrect: () => void;
+  onAnswer: (value: string) => void; onHelp: () => void; saved?: TrainingRun["answers"][string];
 }) {
   const { progress } = useProgress();
   const { locale, t } = useExamText();
-  const [result, setResult] = useState<{ answer: string; correct: boolean } | null>(null);
+  const result = saved && { answer: saved.last, correct: isCorrectAnswer(saved.last, item.question.answer) };
   const feedback = useRef<HTMLParagraphElement>(null);
   const { question } = item;
   const prompt = item.kind === "sample" ? item.question.prompt[language] : localize(item.question.prompt, language);
@@ -121,9 +139,8 @@ function DrillItem({ item, number, heading, context, language, onNext, onCorrect
       <h2 lang={language} ref={heading} tabIndex={-1}>{prompt}</h2>
       {question.formula && <div className="exam-formula"><Formula value={question.formula} /></div>}
       {!result?.correct && <ExamQuestionForm question={question} previousAnswer={result?.answer} onAnswer={(answer, correct) => {
-        setResult({ answer, correct });
+        onAnswer(answer);
         if (correct) {
-          onCorrect();
           requestAnimationFrame(() => feedback.current?.focus());
         }
         playSound(correct ? "correct" : "incorrect", !progress.soundMuted, progress.soundVolume);
@@ -135,14 +152,14 @@ function DrillItem({ item, number, heading, context, language, onNext, onCorrect
           </p>
           {!result.correct && mistake && isCorrectAnswer(result.answer, mistake.answer) && <p>{localize(mistake.note, locale)}</p>}
           {!result.correct && <p>{t("drillTryAgain")}</p>}
-          <details className="exam-disclosure">
+          <details className="exam-disclosure" onToggle={event => { if (event.currentTarget.open) onHelp(); }}>
             <summary>{t("drillShowSolution")}</summary>
             {item.kind === "sample" ? <p>{localize(item.question.worked, locale)}</p> :
               <ExplanationSteps steps={item.question.steps.map(step => ({ ...step, text: localize(step.text, locale) }))} />}
           </details>
         </div>
       )}
-      {!result?.correct && question.hint && <details className="exam-disclosure exam-hint">
+      {!result?.correct && question.hint && <details className="exam-disclosure exam-hint" onToggle={event => { if (event.currentTarget.open) onHelp(); }}>
         <summary>{t("hint")}</summary>
         <p>{localize(question.hint, locale)}</p>
       </details>}

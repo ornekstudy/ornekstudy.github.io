@@ -1,5 +1,7 @@
 "use client";
 
+import { useProgress } from "@/lib/progress";
+import { createRun, latestRuns, putRun, recordAnswer, trainingResult, type TrainingRun } from "@/lib/training";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { progressionChapterPath } from "@/lib/lessons/progression-chapter";
@@ -7,15 +9,16 @@ import { untProgressionSource, untProgressionTasks, type UntProgressionTask } fr
 import { ExplanationSteps } from "./explanations";
 import styles from "./progression.module.css";
 
-function UntTask({ task, index, onResult, onNext }: {
+function UntTask({ task, index, saved, onResult, onNext }: {
   task: UntProgressionTask;
   index: number;
-  onResult: (correct: boolean) => void;
+  saved?: string;
+  onResult: (answer: string) => void;
   onNext: () => void;
 }) {
-  const [choice, setChoice] = useState<number[]>([]);
-  const [matches, setMatches] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState<boolean>();
+  const [choice, setChoice] = useState<number[]>(saved?.split(",").map(Number) ?? []);
+  const [matches, setMatches] = useState<Record<number, number>>(Object.fromEntries(choice.map((v,i)=>[i,v])));
+  const checked = saved === undefined ? undefined : trainingResult({kind:"progressions",track:"unt-profile",topic:"progressions"},task.id,saved);
   const matching = "matches" in task;
   const filled = matching ? task.matches.every((_, pair) => matches[pair] !== undefined) : choice.length > 0;
   const last = index === untProgressionTasks.length - 1;
@@ -23,11 +26,7 @@ function UntTask({ task, index, onResult, onNext }: {
   function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!filled || checked !== undefined) return;
-    const correct = matching
-      ? task.matches.every((entry, pair) => matches[pair] === entry.answer)
-      : task.answer.length === choice.length && task.answer.every(answer => choice.includes(answer));
-    setChecked(correct);
-    onResult(correct);
+    onResult((matching ? task.matches.map((_, i) => matches[i]) : choice).join(","));
   }
 
   return (
@@ -79,8 +78,21 @@ function UntTask({ task, index, onResult, onNext }: {
 }
 
 export function UntProgressionPractice() {
-  const [index, setIndex] = useState(0);
-  const [score, setScore] = useState(0);
+  const { progress, updateExam } = useProgress();
+  const session = latestRuns(progress.examPreparation).find(run => run.kind === "progressions");
+  const cursor = session?.index ?? 0;
+  const [feedbackAt, setFeedbackAt] = useState<number>();
+  const submitted = session?.answers[session.order[cursor]];
+  const index = submitted && feedbackAt !== cursor ? cursor + 1 : cursor;
+  const fresh = () => createRun("unt-profile","progressions","progressions",untProgressionTasks.map(q => q.id));
+  const score = session ? Object.entries(session.answers).filter(([id,a])=>trainingResult(session,id,a.last)).length : 0;
+  function save(change: (run: TrainingRun) => TrainingRun) {
+    const base = session ?? fresh();
+    updateExam(exam => {
+      const current = exam.runs?.[base.id] ?? base;
+      return current.index === cursor ? putRun(exam,change(current)) : exam;
+    });
+  }
   const task = untProgressionTasks[index];
   return (
     <article className={`exam-page exam-reader ${styles.preview}`} lang="ru">
@@ -93,11 +105,11 @@ export function UntProgressionPractice() {
           <a className="text-link" href={untProgressionSource}>Спецификация НЦТ · тема 12</a>
         </div>
       </header>
-      {task ? <UntTask key={task.id} task={task} index={index}
-        onResult={correct => { if (correct) setScore(value => value + 1); }}
-        onNext={() => setIndex(value => value + 1)} /> : (
+      {task ? <UntTask key={(session?.id ?? "") + task.id} task={task} index={index}
+        saved={session?.answers[task.id]?.last} onResult={answer => { setFeedbackAt(index); save(run => recordAnswer({...run,index},task.id,answer)); }}
+        onNext={() => { setFeedbackAt(undefined); save(run => ({...run,index:index+1})); }} /> : (
         <section className="exam-panel"><h2>Верных ответов {score} из {untProgressionTasks.length}</h2>
-          <button className="button" type="button" onClick={() => { setIndex(0); setScore(0); }}>Пройти ещё раз</button>
+          <button className="button" type="button" onClick={() => { const run = fresh(); updateExam(exam => putRun(exam,run)); }}>Пройти ещё раз</button> <Link className="text-link" href="/progress">Мои результаты</Link>
         </section>
       )}
     </article>

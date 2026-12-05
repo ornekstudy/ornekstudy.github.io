@@ -239,6 +239,7 @@ const starterTopics: Record<TrackId, ExamTopic> = {
         id: "study-unt-literacy-reverse-v1",
         prompt: ["После скидки 30% рюкзак стоит 9 100 ₸. Сколько тенге он стоил до скидки?", "30% жеңілдіктен кейін сөмке 9 100 ₸ тұрады. Жеңілдікке дейін неше теңге тұрған?", "A backpack costs ₸9,100 after a 30% discount. What was its original price in tenge?"],
         answer: 13000,
+        mistake: { answer: 11830, note: ["9 100 ₸ — это 70% исходной цены. Если прибавить 30% к 9 100, получится процент от другой суммы. Какое число при умножении на 0,7 даёт 9 100?", "9 100 ₸ — бастапқы бағаның 70%-ы. Оған 30% қоссаң, пайыз басқа сомадан есептеледі. Қандай санды 0,7-ге көбейткенде 9 100 шығады?", "9,100 is 70% of the original price. Adding 30% uses a different base. What number times 0.7 gives 9,100?"] },
         hint: ["9 100 ₸ — это 70% исходной цены. Как найти целое по части?", "9 100 ₸ — бастапқы бағаның 70%-ы. Бөлігі бойынша бүтінді қалай табасың?", "₸9,100 is 70% of the original price. How do you get the whole from that part?"],
         steps: [
           { text: ["Из 100% вычти 30%. Новая цена равна 0,7 от исходной.", "100%-дан 30%-ды азайт. Жаңа баға бастапқы бағаның 0,7 бөлігі.", "Subtract 30% from 100%. The new price is 0.7 times the original."], formula: "0.7x=9100" },

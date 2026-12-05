@@ -1,4 +1,7 @@
 "use client";
+import { linearLesson, percentLesson, linearReview, reviewHref } from "@/lib/linear-review";
+import { localize } from "@/lib/exams";
+import { useExamText } from "../exam-locale";
 import Link from "next/link";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useProgress } from "@/lib/progress";
@@ -10,6 +13,11 @@ import { WorkspaceEmpty } from "./shared";
 export function WorkspaceReview() {
   const { progress } = useProgress(),
     { t, date } = useWorkspaceText();
+  const exam = useExamText();
+  const repairs = [linearLesson,percentLesson].flatMap(lesson => {
+    const repair = linearReview(progress.examPreparation,todayKey(),lesson)[0];
+    return repair ? [{lesson, repair}] : [];
+  });
   const queue = revisionQueue(progress, todayKey()),
     ready = queue.filter((r) => r.ready),
     upcoming = queue.filter((r) => !r.ready);
@@ -23,7 +31,10 @@ export function WorkspaceReview() {
         </div>
         <RotateCcw size={26} strokeWidth={1.4} />
       </header>
-      {!ready.length && (
+      {repairs.map(({lesson,repair}) => <section key={lesson.id} className="ws-review-group"><h2>{exam.t(repair.ready ? "repairNew" : "repairScheduled")}</h2>
+        <Link className="ws-review-row" href={reviewHref(lesson.track)}><strong>{exam.trackName(lesson.track)} · {localize(lesson.title, exam.locale)}</strong><time dateTime={repair.due}>{date(repair.due)}</time><ArrowRight size={17} /></Link>
+      </section>)}
+      {!ready.length && !repairs.length && (
         <WorkspaceEmpty title={t("noRevision")} description={t("revisionHelp")}>
           <Link className="button secondary" href="/workspace/library">
             {t("library")}

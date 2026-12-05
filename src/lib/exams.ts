@@ -1,4 +1,6 @@
 import { parseNumericAnswer, isCorrectAnswer } from "./answers";
+import { readRuns, type TrainingRun } from "./training";
+import { readFollowup, type LessonFollowup } from "./linear-review";
 import { parseDate } from "./dates";
 import { examLessonPositionId, examLessonQuestions, examTopics, findExamTopic, type ExamTopic } from "./exam-lessons";
 
@@ -77,6 +79,8 @@ export type ExamPreparation = {
   active: TrackId | null;
   goals: Partial<Record<TrackId, ExamGoal>>;
   answers: Record<string, string>;
+  runs?: Record<string, TrainingRun>;
+  followup?: LessonFollowup;
   skippedTopics?: Record<string, string[]>;
 };
 export function emptyPreparation(): ExamPreparation {
@@ -224,7 +228,7 @@ export function skipExamTopic(exam: ExamPreparation, topic: ExamTopic, answers: 
 
 export function startedExamTracks(exam: ExamPreparation, positions: Record<string, string> = {}) {
   return trackIds.filter(track =>
-    exam.goals[track] || trackPractice(exam, track).checked.length > 0 ||
+    exam.goals[track] || Object.values(exam.runs ?? {}).some(run => run.track === track) || trackPractice(exam, track).checked.length > 0 ||
     examTrackTopics(exam, track).some(entry => entry.skipped || examTopicStarted(entry, positions))
   );
 }
@@ -262,6 +266,8 @@ export function readPreparation(value: unknown): ExamPreparation {
   }
   return {
     version: 1, active: value.active, goals, answers,
+    ...(value.runs === undefined ? {} : { runs: readRuns(value.runs) }),
+    ...(value.followup === undefined ? {} : { followup: readFollowup(value.followup) }),
     ...(Object.keys(skippedTopics).length ? { skippedTopics } : {}),
   };
 }
@@ -273,6 +279,8 @@ export function importGuestPreparation(account: ExamPreparation, guest: ExamPrep
     active: account.active ?? guest.active,
     goals: { ...guest.goals, ...account.goals },
     answers: { ...guest.answers, ...account.answers },
+    ...(account.runs || guest.runs ? { runs: { ...guest.runs, ...account.runs } } : {}),
+    ...(account.followup || guest.followup ? { followup: { ...guest.followup, ...account.followup } } : {}),
     ...(Object.keys(skippedTopics).length ? { skippedTopics } : {}),
   };
 }

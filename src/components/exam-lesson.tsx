@@ -1,8 +1,10 @@
 "use client";
 
+import { todayKey } from "@/lib/dates";
+import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, RotateCcw } from "lucide-react";
 import { isCorrectAnswer } from "@/lib/answers";
 import { examLessonPositionId, examTopicHref, type ExamLessonQuestion, type ExamStudyStep, type ExamTopic } from "@/lib/exam-lessons";
 import { examReaderSteps, examReadingPosition, type ExamReaderStep } from "@/lib/exam-reading";
@@ -46,21 +48,27 @@ function LessonQuestion({ question, questionLanguage, guided }: {
   const [answer, setAnswer] = useState("");
   const [invalid, setInvalid] = useState(false);
   const feedback = useRef<HTMLDivElement>(null);
-  const saved = progress.examPreparation.answers[question.id];
+  const first = progress.examPreparation.answers[question.id];
+  const saved = (guided && progress.examPreparation.followup?.[question.id]?.answer) || first;
   const correct = saved !== undefined && sampleResult(question, saved);
   const mistake = question.mistake;
 
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saved !== undefined) return;
+    if (saved !== undefined && (!guided || correct)) return;
     const submitted = answer.trim();
     const result = sampleResult(question, submitted);
     if (result === null) {
       setInvalid(true);
       return;
     }
-    updateExam(exam => exam.answers[question.id] !== undefined
-      ? exam : { ...exam, answers: { ...exam.answers, [question.id]: submitted } });
+    updateExam(exam => {
+      const initial = exam.answers[question.id];
+      if (initial === undefined) return { ...exam, answers: { ...exam.answers, [question.id]: submitted } };
+      const last = exam.followup?.[question.id]?.answer ?? initial;
+      if (!guided || sampleResult(question, last)) return exam;
+      return { ...exam, followup: { ...exam.followup, [question.id]: { answer: submitted, date: todayKey() } } };
+    });
     playSound(result ? "correct" : "incorrect", !progress.soundMuted, progress.soundVolume);
     requestAnimationFrame(() => feedback.current?.focus());
   }
@@ -69,7 +77,7 @@ function LessonQuestion({ question, questionLanguage, guided }: {
     <>
       <p lang={questionLanguage} className="exam-lesson-question">{localize(question.prompt, questionLanguage)}</p>
       {question.formula && <Formula value={question.formula} />}
-      {saved === undefined ? (
+      {(saved === undefined || (guided && !correct)) && (
         <>
           <form className="exam-answer-form" noValidate onSubmit={check}>
             <label className="exam-number-answer">{t("answer")}
@@ -86,12 +94,15 @@ function LessonQuestion({ question, questionLanguage, guided }: {
             <p>{localize(question.hint, locale)}</p>
           </details>}
         </>
-      ) : (
+      )}
+      {saved !== undefined && (
         <div ref={feedback} tabIndex={-1} className="exam-feedback" data-correct={Boolean(correct)}>
           <p role="status"><strong>{t(correct ? "correct" : "incorrect")}</strong> · {t("answer")} <bdi>{saved}</bdi></p>
-          {!correct && <p>{mistake && isCorrectAnswer(saved, mistake.answer) ? localize(mistake.note, locale) : t("examLessonMistake")}</p>}
-          <h3>{t("worked")}</h3>
-          <StepList steps={question.steps} />
+          {!correct && <p>{mistake && isCorrectAnswer(saved, mistake.answer) ? localize(mistake.note, locale) : t(guided ? "drillTryAgain" : "examLessonMistake")}</p>}
+          {first !== saved && <p>{t("repairFirst")} · {first}</p>}
+          {guided ? <details className="exam-disclosure"><summary>{t("worked")}</summary>
+            <StepList steps={question.steps} /></details>
+            : <><h3>{t("worked")}</h3><StepList steps={question.steps} /></>}
         </div>
       )}
       <PracticeScratchpad questionId={"exam:" + question.id} />
@@ -104,10 +115,12 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
   const { locale, t, trackName } = useExamText();
   const { track } = lesson;
   const status = examLessonProgress(progress.examPreparation, lesson);
+  const allChecksCorrect = status.correctChecks === lesson.check.length;
   const [celebration, setCelebration] = useState<"pending" | "playing" | "seen">(status.complete ? "seen" : "pending");
   const entries = examTrackTopics(progress.examPreparation, track);
   const indexInTrack = entries.findIndex(entry => entry.topic.id === lesson.id);
   const nextLesson = entries.slice(indexInTrack + 1).find(entry => !entry.status.complete && !entry.skipped);
+  const repair = reviewLesson(track)?.id === lesson.id ? linearReview(progress.examPreparation, todayKey(),lesson)[0] : undefined;
   const notes = examReadingNotes[lesson.id];
   const steps = examReaderSteps(progress.explanationLevel);
   const positionId = examLessonPositionId(lesson);
@@ -122,7 +135,7 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
   const lessonHref = "/preparation/" + track;
 
   function go(stage: ExamReaderStep, questionIndex?: number) {
-    if (stage === "summary" && status.complete && celebration === "pending") setCelebration("playing");
+    if (stage === "summary" && status.complete && allChecksCorrect && celebration === "pending") setCelebration("playing");
     if (step === "summary" && stage !== step && celebration === "playing") setCelebration("seen");
     const question = stage === "practice" ? lesson.practice[questionIndex ?? Math.max(0, status.firstPractice)]
       : stage === "check" ? lesson.check[questionIndex ?? Math.max(0, status.firstCheck)] : undefined;
@@ -170,7 +183,7 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
         progressLabel={t("examLessonStages")} note={t("examReadSaved")} backLabel={t("examLessonBack")}
         onBack={index > 0 ? () => go(step, index - 1) : undefined}
         next={step === "summary"
-          ? <Link className="button" href={nextLesson ? examTopicHref(nextLesson.topic) : lessonHref}>
+          ? <Link className={repair?.ready ? "button secondary" : "button"} href={nextLesson ? examTopicHref(nextLesson.topic) : lessonHref}>
             {t(nextLesson ? "examTopicNext" : "examQuickCancel")}<ArrowRight size={16} aria-hidden="true" />
           </Link>
           : <button className="button" type="button" disabled={!canAdvance}
@@ -203,12 +216,13 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
         </>}
         {step === "summary" && <>
           <p className="reading-lead"><strong>{t("examReadTakeaway")}</strong><br />{localize(notes.takeaway, locale)}</p>
-          <div className="lesson-finish" data-complete="true" data-celebrate={celebration === "playing" || undefined}>
+          <div className="lesson-finish" data-complete={allChecksCorrect || undefined} data-celebrate={celebration === "playing" || undefined}>
             <h3 className="lesson-finish-title">
-              <CheckCircle2 className="lesson-completion-mark" size={20} aria-hidden="true" />
+              {allChecksCorrect ? <CheckCircle2 className="lesson-completion-mark" size={20} aria-hidden="true" /> : <RotateCcw size={20} aria-hidden="true" />}
               {t("examLessonCheck")}: {status.correctChecks}/{lesson.check.length}
             </h3>
-            <p>{t(status.correctChecks === lesson.check.length ? "examLessonStrong" : "examLessonWeak")}</p>
+            <p>{t(allChecksCorrect ? "examLessonStrong" : reviewLesson(track)?.id === lesson.id ? "repairFirstScore" : "examLessonWeak")}</p>
+            {repair && <p><Link className="button" href={reviewHref(track)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
             <button className="button secondary" type="button" onClick={() => go("check")}>{t("reviewSample")}</button>
           </div>
         </>}
