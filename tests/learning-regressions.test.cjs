@@ -5,7 +5,7 @@ const { emptyProgress, readProgress } = require("../src/lib/progress-data.ts");
 const { topicProgress, revisionQueue } = require("../src/lib/learning.ts");
 const { canAnswerIndependently, libraryStatus, problemMastery } = require("../src/lib/mastery.ts");
 const { answerGuidance } = require("../src/lib/problem-guidance.ts");
-const { mergeProgress, ProgressConflict } = require("../src/lib/progress-merge.ts");
+const { mergeProgress, progressDigest, recoverProgress, ProgressConflict } = require("../src/lib/progress-merge.ts");
 const { sampleCurve } = require("../src/lib/graph-math.ts");
 const { isCorrectAnswer, parseNumericAnswer } = require("../src/lib/answers.ts");
 const { emptyPreparation, examLessonProgress, examTrackTopics, examTracks, importGuestPreparation, readPreparation, sampleResult, samples, skipExamTopic, startedExamTracks, topicCheckResult, trackPractice, validGoal } = require("../src/lib/exams.ts");
@@ -541,4 +541,14 @@ test("UNT percentage errors lead to targeted practice and a new check tomorrow",
   assert.equal(later.answer,7000);
   assert.equal(linearReview(exam,"2026-12-07",percentLesson)[0].ready,true);
   assert.equal(examLessonProgress(exam,percentLesson).correctChecks,1);
+});
+
+test("reload recognizes an acknowledged intermediate answer and preserves genuine conflicts", async () => {
+  const base = emptyProgress();
+  const answer = value => ({ ...base, examPreparation: { ...base.examPreparation, answers: { "sat-linear-1-v1": value } } });
+  const receipt = await progressDigest(answer("5"));
+  const local = answer("7");
+  assert.deepEqual(await recoverProgress(base, local, answer("5"), 3, 4, [receipt]), local);
+  await assert.rejects(recoverProgress(base, local, answer("9"), 3, 4, [receipt]), ProgressConflict);
+  await assert.rejects(recoverProgress(base, local, answer("5"), 3, 5, [receipt]), ProgressConflict);
 });

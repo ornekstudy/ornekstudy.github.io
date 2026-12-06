@@ -1,5 +1,22 @@
 import { combineSupport, readProgress, type PracticeSupport, type Progress } from "./progress-data";
 
+// The server normalizes progress before writing it. Hash the same representation so
+// a reload can recognize a PUT that committed before its response reached this tab.
+export async function progressDigest(value: Progress): Promise<string> {
+  const normalized = readProgress(JSON.stringify(value));
+  const bytes = new TextEncoder().encode(JSON.stringify(normalized));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function recoverProgress(base: Progress, local: Progress, remote: Progress,
+  baseRevision: number, remoteRevision: number, submitted: readonly string[], choice?: "local" | "remote") {
+  if (remoteRevision === baseRevision + 1 && submitted.length && submitted.includes(await progressDigest(remote))) {
+    return local;
+  }
+  return mergeProgress(base, local, remote, choice);
+}
+
 export class ProgressConflict extends Error {
   constructor(public paths: string[]) {
     super("В двух вкладках изменено одно и то же поле. Скачай копию и выбери, какие правки этого поля сохранить. Остальные изменения будут объединены.");

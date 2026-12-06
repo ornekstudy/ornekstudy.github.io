@@ -16,7 +16,7 @@ import {
 import { todayKey } from "./dates";
 import { accountsOrigin } from "./published-site";
 import type { ExplanationLevel } from "./content-types";
-import { mergeProgress, ProgressConflict } from "./progress-merge";
+import { mergeProgress, progressDigest, recoverProgress, ProgressConflict } from "./progress-merge";
 import { importGuestPreparation, readPreparation, type ExamPreparation } from "./exams";
 import {
   emptyProgress,
@@ -107,6 +107,7 @@ export function ProgressProvider({
     loaded = useRef(false),
     revision = useRef(0),
     pending = useRef<Progress | null>(null),
+    submitted = useRef<string[]>([]),
     saving = useRef(false),
     active = useRef(true),
     unsaved = useRef(false),
@@ -116,6 +117,7 @@ export function ProgressProvider({
     try {
       if (!unsaved.current) sessionStorage.removeItem(draftKey);
       else sessionStorage.setItem(draftKey, JSON.stringify({
+        submitted: submitted.current,
         base: acknowledged.current,
         local: current.current,
         revision: revision.current,
@@ -161,6 +163,9 @@ export function ProgressProvider({
     pending.current = null;
     try {
       for (let retry = 0; retry < 4; retry++) {
+      const digest = await progressDigest(snapshot);
+      if (!submitted.current.includes(digest)) submitted.current.push(digest);
+      saveDraft();
       const res = await fetch(accountsOrigin + "/api/progress", {
         credentials: "include",
         method: "PUT",
@@ -179,7 +184,11 @@ export function ProgressProvider({
           const remote = await latest.json();
           const remoteProgress = readProgress(JSON.stringify(remote.progress));
           // Include edits made while this request was in flight.
-          const merged = mergeProgress(acknowledged.current, current.current, remoteProgress, choice);
+          const beforeMerge = current.current;
+          const recovered = await recoverProgress(acknowledged.current, beforeMerge, remoteProgress,
+            revision.current, remote.revision, submitted.current, choice);
+          const merged = mergeProgress(beforeMerge, current.current, recovered, choice);
+          submitted.current = [];
           revision.current = remote.revision;
           acknowledged.current = remoteProgress;
           current.current = merged;
@@ -191,6 +200,7 @@ export function ProgressProvider({
         }
         throw new Error(result.error || "Не удалось сохранить прогресс.");
       }
+      submitted.current = [];
       revision.current = result.revision;
       acknowledged.current = snapshot;
       conflicted.current = false;
@@ -246,8 +256,7 @@ export function ProgressProvider({
           ? { ...restored, workspaceLocale: initialAccountLocale(restored) }
           : restored;
         setProgress(current.current);
-        loaded.current = true;
-        setReady(true);
+
         setSyncStatus(userId ? "savedAccount" : "savedDevice");
         const rawDraft = sessionStorage.getItem(draftKey);
         if (rawDraft) {
@@ -257,7 +266,12 @@ export function ProgressProvider({
           const base = readProgress(JSON.stringify(draft.base));
           const local = readProgress(JSON.stringify(draft.local));
           try {
-            current.current = mergeProgress(base, local, restored);
+            const receipts = Array.isArray(draft.submitted) ? draft.submitted.filter((value: unknown) =>
+              typeof value === "string" && /^[a-f0-9]{64}$/.test(value)) : [];
+            const recovered = await recoverProgress(base, local, restored, draft.revision, revision.current, receipts);
+            if (cancelled) return;
+            current.current = recovered;
+            submitted.current = revision.current === draft.revision ? receipts : [];
           } catch (e) {
             // Preserve both versions until the user resolves the overlap.
             current.current = local;
@@ -273,6 +287,8 @@ export function ProgressProvider({
           setSyncStatus("unsaved");
           if (!conflicted.current) void flush();
         }
+        loaded.current = true;
+        setReady(true);
       } catch (e) {
         if (!cancelled) {
           setStorageError(
