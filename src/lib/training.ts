@@ -1,4 +1,4 @@
-import { drillQuestions } from "./exam-drill";
+import { resolveDrill } from "./exam-drill";
 import { sampleResult, isTrackId, type ExamPreparation, type TrackId } from "./exams";
 import { untProgressionTasks } from "./lessons/unt-progressions";
 
@@ -26,7 +26,7 @@ export function recordAnswer(run: TrainingRun, id: string, answer: string): Trai
 }
 export function trainingResult(run: Pick<TrainingRun,"kind"|"track"|"topic">, id: string, answer: string): boolean | null {
   if (run.kind === "drill") {
-    const q = drillQuestions(run.track,run.topic).find(q => q.question.id === id);
+    const q = resolveDrill(run.track, run.topic, id);
     return q ? sampleResult(q.question,answer) : null;
   }
   const task = untProgressionTasks.find(q => q.id === id);
@@ -36,6 +36,24 @@ export function trainingResult(run: Pick<TrainingRun,"kind"|"track"|"topic">, id
   if ("matches" in task) return indices.length !== task.matches.length ? null : task.matches.every((m,i)=>indices[i]===m.answer);
   if (new Set(indices).size !== indices.length || (!task.multiple && indices.length !== 1)) return null;
   return indices.length === task.answer.length && task.answer.every(i=>indices.includes(i));
+}
+
+export function drillScore(run: TrainingRun) {
+  let correct = 0;
+  let corrected = 0;
+  let skipped = 0;
+  const retry: string[] = [];
+  for (const id of run.order) {
+    const answer = run.answers[id];
+    if (answer && !answer.helped && trainingResult(run, id, answer.first)) {
+      correct++;
+    } else {
+      retry.push(id);
+      if (!answer) skipped++;
+      else if (trainingResult(run, id, answer.last)) corrected++;
+    }
+  }
+  return { correct, corrected, skipped, retry, percent: Math.round(100 * correct / run.order.length) };
 }
 
 function object(v: unknown): v is Record<string, unknown> { return !!v && typeof v === "object" && !Array.isArray(v); }
@@ -48,9 +66,11 @@ export function readRuns(raw: unknown): Runs {
       || (v.kind !== "drill" && v.kind !== "progressions") || !Number.isSafeInteger(v.started) || typeof v.started !== "number" || v.started < 0 || v.started > 8640000000000000
       || !Array.isArray(v.order) || !Number.isInteger(v.index) || typeof v.index !== "number" || v.index < 0 || v.index > v.order.length
       || !object(v.answers) || !object(v.hints)) throw new Error("Invalid training run");
-    const allowed = v.kind === "drill" ? drillQuestions(v.track,v.topic).map(q=>q.question.id) : untProgressionTasks.map(q=>q.id);
-    if (!v.order.length || v.order.length > allowed.length || new Set(v.order).size !== v.order.length || !v.order.every(q=>allowed.includes(q))
-      || (v.kind === "progressions" && (v.track !== "unt-profile" || v.topic !== "progressions" || v.order.join() !== allowed.join()))) throw new Error("Invalid training order");
+    const { track, topic } = v;
+    const validOrder = v.kind === "drill"
+      ? v.order.length <= 30 && v.order.every(q => typeof q === "string" && q.length <= 128 && resolveDrill(track, topic, q))
+      : track === "unt-profile" && topic === "progressions" && v.order.length === untProgressionTasks.length && v.order.every((id, i) => id === untProgressionTasks[i].id);
+    if (!v.order.length || new Set(v.order).size !== v.order.length || !validOrder) throw new Error("Invalid training order");
     const run: TrainingRun = { id,started:v.started,track:v.track,topic:v.topic,kind:v.kind,order:v.order,index:v.index,answers:{},hints:{} };
     for (const [key,val] of Object.entries(v.hints)) {
       if (!run.order.includes(key) || val !== true) throw new Error("Invalid hint");

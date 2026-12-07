@@ -14,14 +14,14 @@ import { useExamText } from "./exam-locale";
 type Translate = (key: ExamTextKey) => string;
 
 function readLocal(key: string) {
-  try { return localStorage.getItem(key); }
+  try { return sessionStorage.getItem(key); }
   catch { return null; }
 }
 
 function saveLocal(key: string, value: string) {
   try {
-    if (value) localStorage.setItem(key, value);
-    else localStorage.removeItem(key);
+    if (value) sessionStorage.setItem(key, value);
+    else sessionStorage.removeItem(key);
     return true;
   } catch {
     return false;
@@ -190,23 +190,36 @@ function Editor({ storageKey, t }: { storageKey: string; t: Translate }) {
   );
 }
 
-function Scratchpad({ storageKey, locale }: { storageKey: string; locale: Locale }) {
-  const [opened, setOpened] = useState(false);
+// A history entry survives a refresh. A fresh visit to the same lesson gets its own draft.
+function visitAttempt() {
+  const page = location.pathname + location.search;
+  const previous = history.state?.ornekScratchpad;
+  if (previous?.page === page && typeof previous.id === "string") return previous.id;
+  const id = "visit:" + crypto.randomUUID();
+  history.replaceState({ ...history.state, ornekScratchpad: { page, id } }, "");
+  return id;
+}
+
+function Scratchpad({ userId, questionId, runId, locale }: {
+  userId?: string; questionId: string; runId?: string; locale: Locale;
+}) {
+  const [storageKey, setStorageKey] = useState<string>();
   const t: Translate = key => localize(examText[key], locale);
   return (
-    <details className="scratchpad" lang={locale} onToggle={event => { if (event.currentTarget.open) setOpened(true); }}>
+    <details className="scratchpad" lang={locale} onToggle={event => { if (event.currentTarget.open && !storageKey) {
+        setStorageKey(scratchpadKey(userId, questionId, runId ?? visitAttempt()));
+      } }}>
       <summary>
         <PenLine size={17} aria-hidden="true" />
         {t("scratchpad")}
       </summary>
-      {opened && <Editor storageKey={storageKey} t={t} />}
+      {storageKey && <Editor storageKey={storageKey} t={t} />}
     </details>
   );
 }
 
-export function PracticeScratchpad({ questionId }: { questionId: string }) {
+export function PracticeScratchpad({ questionId, runId }: { questionId: string; runId?: string }) {
   const user = useAccount();
   const { locale } = useExamText();
-  const key = scratchpadKey(user?.id, questionId);
-  return <Scratchpad key={key} storageKey={key} locale={locale} />;
+  return <Scratchpad key={JSON.stringify([user?.id, questionId, runId])} userId={user?.id} questionId={questionId} runId={runId} locale={locale} />;
 }

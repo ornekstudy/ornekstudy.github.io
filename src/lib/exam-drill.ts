@@ -1,3 +1,4 @@
+import { variantFamilies } from "./drill-variants";
 import { examTopics, type ExamLessonQuestion } from "./exam-lessons";
 import { samples, type Localized, type TrackId } from "./exams";
 
@@ -29,4 +30,64 @@ export function shuffleDrill<T extends DrillQuestion>(
     [shuffled[0], shuffled[j]] = [shuffled[j], shuffled[0]];
   }
   return shuffled;
+}
+
+export const drillLengths = [5, 10, 15, 20, 30] as const;
+const variantsPerFamily = 240;
+
+function variantId(topic: string, family: string, n: number) {
+  return `variant1:${topic}:${family}:${n}`;
+}
+
+export function resolveDrill(track: TrackId, topic: string, id: string): DrillQuestion | undefined {
+  if (!id.startsWith("variant1:")) return drillQuestions(track, topic).find(q => q.question.id === id);
+  const match = /^variant1:([a-z-]+):([a-z]+):(0|[1-9]\d{0,2})$/.exec(id);
+  if (!match) return;
+  const [, topicId, family, index] = match;
+  const n = Number(index);
+  const lesson = examTopics[track].find(t => t.id === topicId && (!topic || topic === t.id));
+  if (!lesson || n >= variantsPerFamily || !Object.hasOwn(variantFamilies[topicId] ?? {}, family)) return;
+  const make = variantFamilies[topicId][family];
+  const variant = make(2 + Math.floor(n / 16), 2 + n % 16);
+  return { kind: "lesson", topicId, topicTitle: lesson.title, question: { ...variant, id } };
+}
+
+type Skill = { topic: string; family: string };
+
+function shuffled<T>(items: T[]): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+export function generateDrill(track: TrackId, topic: string, count: number, previous: string[] = [], retry?: string[]) {
+  const skills = examTopics[track].filter(t => !topic || t.id === topic).flatMap(t =>
+    Object.keys(variantFamilies[t.id]).map(family => ({ topic: t.id, family })));
+  if (!skills.length || !Number.isInteger(count) || count < 1 || count > 30) throw new Error("Invalid drill selection");
+
+  const schedule: Skill[] = [];
+  if (retry) {
+    for (const id of retry) {
+      const original = resolveDrill(track, topic, id);
+      if (!original) throw new Error("Unknown review question");
+      const options = skills.filter(s => s.topic === original.topicId);
+      schedule.push(options.find(s => s.family === id.split(":")[2]) ?? options[schedule.length % options.length]);
+    }
+  } else {
+    while (schedule.length < count) schedule.push(...shuffled([...skills]));
+  }
+  const excluded = new Set([...previous, ...(retry ?? [])]);
+  return schedule.slice(0, count).map(({topic, family}) => {
+    const offset = Math.floor(Math.random() * variantsPerFamily);
+    for (let step = 0; step < variantsPerFamily; step++) {
+      const id = variantId(topic, family, (offset + step) % variantsPerFamily);
+      if (!excluded.has(id)) {
+        excluded.add(id);
+        return id;
+      }
+    }
+    throw new Error("No unused drill variant");
+  });
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
-import { latestRuns, trainingResult } from "@/lib/training";
-import { drillQuestions } from "@/lib/exam-drill";
+import { drillScore, latestRuns, trainingResult } from "@/lib/training";
+import { resolveDrill } from "@/lib/exam-drill";
 import { untProgressionTasks } from "@/lib/lessons/unt-progressions";
 import Link from "next/link";
 import { untProgressionPracticePath } from "@/lib/lessons/unt-progressions";
@@ -20,7 +20,7 @@ import {
   examLessonProgress, examTrackTopics, examTracks, localize, sampleResult, samples, startedExamTracks, trackIds, trackPractice, validGoal,
   type ExamGoal, type Locale, type TrackId,
 } from "@/lib/exams";
-import { examTopicHref, topicForActivity } from "@/lib/exam-lessons";
+import { examTopics, examTopicHref, topicForActivity } from "@/lib/exam-lessons";
 import { revisionQueue } from "@/lib/learning";
 import { activityHref, activityTitle, preparationStep } from "@/lib/preparation-flow";
 import type { Progress } from "@/lib/progress-data";
@@ -295,9 +295,12 @@ export function TodayPage() {
                 </div>
               </li>;
             })}</ul> : <p className="exam-muted">{t("noTasks")}</p>}
-            <Link className="text-link today-text-action" href={tasks.length ? "/planner" : "/planner?new=1"}>
-              {t(tasks.length ? "scheduleTab" : "todayAddTask")}<ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            <div className="exam-actions">
+              <Link className="text-link today-text-action" href="/planner">
+                {t("openPlan")}<ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              {!tasks.length && <Link className="text-link today-text-action" href="/planner?new=1">{t("todayAddTask")}</Link>}
+            </div>
           </section>
           {due.length > 0 && <section data-tone="results">
             <h2><RotateCcw size={17} aria-hidden="true" />{t("due")}</h2>
@@ -479,14 +482,15 @@ export function ExamProgressPage() {
     {runs.length > 0 && <section className="exam-panel"><h2>{t("practiceHistory")}</h2>
       <ul className="exam-result-list">{runs.map(run => {
         const responses = Object.entries(run.answers);
-        const pool = run.kind === "drill" ? drillQuestions(run.track,run.topic) : [];
-        const score = responses.filter(([id,a]) => trainingResult(run,id,a.last)).length;
-        return <li key={run.id}><h3>{trackName(run.track)} · {run.kind === "progressions" ? t("progressing") : run.topic && pool[0] ? localize(pool[0].topicTitle,locale) : t("drillMixed")}</h3>
-          <p>{new Intl.DateTimeFormat(locale,{day:"numeric",month:"short"}).format(run.started)} · {t("correctCount")} {score}/{run.order.length}</p>
+        const topic = examTopics[run.track].find(entry => entry.id === run.topic);
+        const drill = run.kind === "drill" ? drillScore(run) : undefined;
+        const score = drill?.correct ?? responses.filter(([id,a]) => trainingResult(run,id,a.last)).length;
+        return <li key={run.id}><h3>{trackName(run.track)} · {run.kind === "progressions" ? t("progressing") : topic ? localize(topic.title,locale) : t("drillMixed")}</h3>
+          <p>{new Intl.DateTimeFormat(locale,{day:"numeric",month:"short"}).format(run.started)} · {t("correctCount")} {score}/{run.order.length}{drill && ` · ${drill.percent}%`}</p>
           <details><summary>{t("reviewSample")}</summary><ol>{run.order.map((id, i) => {
             const a = run.answers[id];
             if (!a) return null;
-            const q = pool.find(item=>item.question.id===id);
+            const q = run.kind === "drill" ? resolveDrill(run.track,run.topic,id) : undefined;
             const task = untProgressionTasks.find(item=>item.id===id);
             const title = q?.kind === "lesson" ? localize(q.question.prompt,locale) : q?.kind === "sample" ? localize(q.question.title,locale) : task?.prompt;
             const display = (s:string) => run.kind === "progressions" && task ? s.split(",").map(n=>task.options[Number(n)]).join(" · ") : s;

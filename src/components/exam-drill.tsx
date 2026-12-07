@@ -2,10 +2,10 @@
 
 import { useRef, useState, type FormEvent, type Ref } from "react";
 import Link from "next/link";
-import { createRun, latestRuns, putRun, recordAnswer, trainingResult, type TrainingRun } from "@/lib/training";
+import { createRun, drillScore, latestRuns, putRun, recordAnswer, trainingResult, type TrainingRun } from "@/lib/training";
 import { ArrowLeft, ArrowRight, Shuffle } from "lucide-react";
 import { isCorrectAnswer } from "@/lib/answers";
-import { drillQuestions, shuffleDrill, type DrillQuestion } from "@/lib/exam-drill";
+import { drillLengths, generateDrill, resolveDrill, type DrillQuestion } from "@/lib/exam-drill";
 import { examTopics } from "@/lib/exam-lessons";
 import { localize, trackIds, type Locale, type TrackId } from "@/lib/exams";
 import { useProgress } from "@/lib/progress";
@@ -27,19 +27,20 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
   const [selecting, setSelecting] = useState(false);
   const session = selecting ? undefined : previous;
   const active = runs.find(r => r.track === track && r.topic === topic && r.index < r.order.length && !(r.index === r.order.length - 1 && trainingResult(r,r.order[r.index],r.answers[r.order[r.index]]?.last ?? "")));
+  const [length, setLength] = useState<number>(5);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const topics = examTopics[track];
-  const pool = drillQuestions(track, topic);
-
-  function start(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!pool.length) return;
-    const order = shuffleDrill(pool, previous?.order.at(-1)).map(q => q.question.id);
-    const run = active ?? createRun(track, "drill", topic, order);
+  function openRun(run: TrainingRun) {
     updateExam(exam => putRun(exam, { ...(exam.runs?.[run.id] ?? run), started: Date.now() }));
     setSelecting(false);
     requestAnimationFrame(() => questionHeading.current?.focus());
+  }
+
+  function start(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const recent = runs.slice(0, 3).flatMap(r => r.order);
+    openRun(createRun(track, "drill", topic, generateDrill(track, topic, length, recent)));
   }
 
   const [feedbackKey, setFeedbackKey] = useState("");
@@ -49,7 +50,8 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
   const answered = session && currentId && last && trainingResult(session,currentId,last);
   const index = answered && feedbackKey !== session.id + currentId ? cursor + 1 : cursor;
   const id = session?.order[index];
-  const item = session && drillQuestions(session.track, session.topic).find(q => q.question.id === id);
+  const item = session && id ? resolveDrill(session.track, session.topic, id) : undefined;
+  const score = session && index === session.order.length ? drillScore(session) : undefined;
   function change(transform: (run: TrainingRun) => TrainingRun) {
     if (!session) return;
     updateExam(exam => {
@@ -75,17 +77,28 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
             setSelecting(true);
             requestAnimationFrame(() => startButton.current?.focus());
           }}><ArrowLeft size={16} aria-hidden="true" />{t("drillChange")}</button>
-          <span className="exam-muted">{t("drillSession")} · {Object.entries(session.answers).filter(([key,a]) => trainingResult(session,key,a.last)).length}</span>
+          <span className="exam-muted">{t("question")} {index + 1} / {session.order.length}</span>
         </div>
-        <DrillItem key={session.id + id} item={item} number={index + 1} heading={questionHeading}
+        <DrillItem runId={session.id} key={session.id + id} item={item} number={index + 1} heading={questionHeading}
           context={trackName(track) + " · " + localize(item.topicTitle, locale)}
-          language={language} onNext={advance}
+          language={language} lastQuestion={index + 1 === session.order.length} onNext={advance}
           saved={session.answers[item.question.id]} onAnswer={answer => { setFeedbackKey(session.id + id); change(run => recordAnswer({...run,index},item.question.id,answer)); }}
           onHelp={() => change(run => run.hints[item.question.id] ? run : { ...run, hints: { ...run.hints,[item.question.id]:true } })} />
-      </> : session && index === session.order.length ? <section className="exam-panel">
-        <h2>{t("roundDone")}</h2><p>{t("correctCount")} {Object.entries(session.answers).filter(([key,a]) => trainingResult(session,key,a.last)).length}/{session.order.length}</p>
-        <div className="exam-actions"><button className="button" onClick={() => setSelecting(true)}>{t("drillChange")}</button>
-        <Link className="text-link" href="/progress">{t("seeResults")}</Link></div></section> : (
+      </> : session && score ? <section className="exam-panel drill-result">
+        <h2>{t("roundDone")}</h2>
+        <p className="drill-score"><strong>{score.correct} / {session.order.length}</strong> · {score.percent}%</p>
+        <p>{t("drillScoreRule")}</p>
+        <p>{t(score.percent >= 80 ? "drillPraiseHigh" : score.percent >= 50 ? "drillPraiseMid" : "drillPraiseLow")}</p>
+        {score.corrected > 0 && <p>{t("drillWithPractice")} · {score.corrected}</p>}
+        {score.skipped > 0 && <p>{t("drillSkipped")} · {score.skipped}</p>}
+        <div className="exam-actions">
+          {score.retry.length > 0 && <button className="button" onClick={() => {
+            const order = generateDrill(track, session.topic, score.retry.length, session.order, score.retry);
+            openRun(createRun(track, "drill", session.topic, order));
+          }}>{t("drillRetry")} · {score.retry.length}</button>}
+          <button className={score.retry.length ? "button secondary" : "button"} onClick={() => setSelecting(true)}>{t("drillNew")}</button>
+          <Link className="text-link" href="/progress">{t("seeResults")}</Link>
+        </div></section> : (
         <form className="exam-panel exam-form exam-drill-setup" onSubmit={start}>
           <fieldset className="track-choices">
             <legend>{t("choose")}</legend>
@@ -105,23 +118,33 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
               {topics.map(entry => <option key={entry.id} value={entry.id}>{localize(entry.title, locale)}</option>)}
             </select>
           </label>
-          <p>{pool.length ? t("drillPool") + " · " + pool.length : t("drillEmpty")}</p>
-          <button className="button" ref={startButton} type="submit" disabled={!pool.length}>
-            <Shuffle size={16} aria-hidden="true" />{t(active ? "resumeRound" : "drillStart")}
+          <fieldset className="track-choices">
+            <legend>{t("drillLength")}</legend>
+            <div className="drill-lengths">{drillLengths.map(n => <label key={n}>
+              <input type="radio" name="drill-length" checked={length === n} onChange={() => setLength(n)} /> {n}
+            </label>)}</div>
+          </fieldset>
+          <p className="exam-muted">{t("drillScoreRule")}</p>
+          <div className="exam-actions"><button className="button" ref={startButton} type="submit">
+            <Shuffle size={16} aria-hidden="true" />{t("drillStart")}
           </button>
-          <p className="exam-muted">{t("drillRepeat")}</p>
+          {active && <button className="button secondary" type="button" onClick={() => openRun(active)}>
+            {t("resumeRound")} · {active.order.length}
+          </button>}</div>
         </form>
       )}
     </div>
   );
 }
 
-function DrillItem({ item, number, heading, context, language, onNext, onAnswer, onHelp, saved }: {
+function DrillItem({ runId, item, number, heading, context, language, lastQuestion, onNext, onAnswer, onHelp, saved }: {
+  runId: string;
   item: DrillQuestion;
   number: number;
   heading: Ref<HTMLHeadingElement>;
   context: string;
   language: Locale;
+  lastQuestion: boolean;
   onNext: () => void;
   onAnswer: (value: string) => void; onHelp: () => void; saved?: TrainingRun["answers"][string];
 }) {
@@ -163,9 +186,9 @@ function DrillItem({ item, number, heading, context, language, onNext, onAnswer,
         <summary>{t("hint")}</summary>
         <p>{localize(question.hint, locale)}</p>
       </details>}
-      <PracticeScratchpad questionId={"exam:" + question.id} />
+      <PracticeScratchpad runId={runId} questionId={"exam:" + question.id} />
       <button className={result ? "button" : "button secondary"} type="button" onClick={onNext}>
-        {t(result ? "another" : "drillSkip")}<ArrowRight size={16} aria-hidden="true" />
+        {t(lastQuestion && result ? "seeResults" : result ? "another" : "drillSkip")}<ArrowRight size={16} aria-hidden="true" />
       </button>
     </section>
   );

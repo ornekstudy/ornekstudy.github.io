@@ -48,13 +48,15 @@ test("each drill round uses every question once and avoids an immediate repeat",
 
 test("scratchpads keep question and account boundaries and restore bounded ink", () => {
   const ids = [
-    scratchpadKey(undefined, "school:quadratic"),
-    scratchpadKey(undefined, "exam:quadratic"),
-    scratchpadKey("guest", "school:quadratic"),
-    scratchpadKey("another", "school:quadratic"),
-    scratchpadKey("another:school", "quadratic"),
+    scratchpadKey(undefined, "school:quadratic", "round-1"),
+    scratchpadKey(undefined, "exam:quadratic", "round-1"),
+    scratchpadKey("guest", "school:quadratic", "round-1"),
+    scratchpadKey("another", "school:quadratic", "round-1"),
+    scratchpadKey("another:school", "quadratic", "round-1"),
   ];
+  ids.push(scratchpadKey(undefined, "school:quadratic", "round-2"));
   assert.equal(new Set(ids).size, ids.length);
+  assert.equal(ids[0], scratchpadKey(undefined, "school:quadratic", "round-1"));
   const strokes = [
     { tool: "pen", points: [[0, 0], [paperWidth, paperHeight]] },
     { tool: "eraser", points: [[1, 1]] },
@@ -551,4 +553,73 @@ test("reload recognizes an acknowledged intermediate answer and preserves genuin
   assert.deepEqual(await recoverProgress(base, local, answer("5"), 3, 4, [receipt]), local);
   await assert.rejects(recoverProgress(base, local, answer("9"), 3, 4, [receipt]), ProgressConflict);
   await assert.rejects(recoverProgress(base, local, answer("5"), 3, 5, [receipt]), ProgressConflict);
+});
+
+test("generated rounds cover every track and length, preserve IDs and practise missed skills with fresh data", () => {
+  const { generateDrill, resolveDrill, drillLengths } = require("../src/lib/exam-drill.ts");
+  const { createRun, readRuns } = require("../src/lib/training.ts");
+  for (const [track, topics] of Object.entries(examTopics)) {
+    for (const topic of ["", ...topics.map(t => t.id)]) {
+      let previous = [];
+      for (const size of drillLengths) {
+        const ids = generateDrill(track, topic, size, previous);
+        assert.equal(ids.length, size);
+        assert.equal(new Set(ids).size, size);
+        assert.ok(ids.every(id => !previous.includes(id)));
+        const questions = ids.map(id => resolveDrill(track, topic, id).question);
+        assert.equal(new Set(questions.map(q => q.prompt[0] + q.formula)).size, size);
+        const run = createRun(track, "drill", topic, ids);
+        assert.deepEqual(readRuns(JSON.parse(JSON.stringify({[run.id]:run})))[run.id], run);
+        const missed = ids.slice(0, 2);
+        const retry = generateDrill(track, topic, missed.length, ids, missed);
+        assert.ok(retry.every((id,i) => !ids.includes(id) && id.split(":")[2] === missed[i].split(":")[2]));
+        previous = ids;
+      }
+    }
+  }
+  for (const id of ["variant1:percentages:initial:240", "variant1:percentages:constructor:0", "variant1:linear-equations:brackets:0"])
+    assert.equal(resolveDrill("unt-literacy","",id), undefined);
+});
+
+test("independently checked answers for all v1 question families", () => {
+  const { variantFamilies } = require("../src/lib/drill-variants.ts");
+  // With a=4 and b=5, solve each family independently of its stored answer.
+  const expected = {
+    "linear-equations": { brackets:8, expression:11, tickets:5 },
+    "linear-systems": { eliminate:5, combination:9, tickets:4 },
+    "linear-functions": { slope:5, intercept:5, input:5 },
+    "quadratic-equations": { root:4, sum:13, constant:36 },
+    "quadratic-inequalities": { count:4, largest:5, smallest:-3 },
+    "quadratic-vertex": { axis:-4, maximum:5, minimum:5 },
+    percentages: { final:380, initial:400, rate:5 },
+    proportions: { scale:20, unit:150, time:5 },
+    "arithmetic-mean": { missing:14, combined:14, change:5 },
+  };
+  for (const [topic, families] of Object.entries(variantFamilies)) {
+    for (const [family, make] of Object.entries(families)) {
+      const q = make(4,5);
+      assert.equal(q.answer, expected[topic][family], topic + ":" + family);
+      assert.ok(q.prompt.every(Boolean) && q.hint.every(Boolean) && q.steps[0].formula);
+    }
+  }
+});
+
+test("the final score counts only first independent answers; corrections, help and skips are reviewable", () => {
+  const { createRun, recordAnswer, drillScore, readRuns } = require("../src/lib/training.ts");
+  const { resolveDrill } = require("../src/lib/exam-drill.ts");
+  const ids = [0,1,2,3,4,5].map(n => "variant1:percentages:initial:" + n);
+  let run = createRun("unt-literacy","drill","percentages",ids);
+  const answer = id => String(resolveDrill(run.track,run.topic,id).question.answer);
+  run = recordAnswer(run,ids[0],answer(ids[0]));
+  run.index = 1;
+  run = recordAnswer(run,ids[1],"0");
+  run = recordAnswer(run,ids[1],answer(ids[1]));
+  run.index = 2;
+  run.hints[ids[2]] = true;
+  run = recordAnswer(run,ids[2],answer(ids[2]));
+  run.index = 3;
+  run = recordAnswer(run,ids[3],"0");
+  assert.deepEqual(drillScore(readRuns({[run.id]:run})[run.id]), {
+    correct:1, corrected:2, skipped:2, percent:17, retry:ids.slice(1)
+  });
 });

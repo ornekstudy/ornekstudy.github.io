@@ -9,9 +9,9 @@ export type InkPoint = [x: number, y: number];
 export type InkStroke = { tool: "pen" | "eraser"; points: InkPoint[] };
 export type ScratchpadDrawing = { height: number; strokes: InkStroke[] };
 
-export function scratchpadKey(userId: string | undefined, questionId: string) {
+export function scratchpadKey(userId: string | undefined, questionId: string, attempt: string) {
   const owner = userId === undefined ? "guest" : `account:${encodeURIComponent(userId)}`;
-  return `ornek:scratchpad:v1:${owner}:${encodeURIComponent(questionId)}`;
+  return `ornek:scratchpad:v2:${owner}:${encodeURIComponent(attempt)}:${encodeURIComponent(questionId)}`;
 }
 
 export function readScratchpadDrawing(raw: string | null): ScratchpadDrawing {

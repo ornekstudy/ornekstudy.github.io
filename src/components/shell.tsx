@@ -25,6 +25,7 @@ const primary = [
   { href: "/progress", label: "progress", icon: ChartNoAxesCombined, tone: "results" },
   { href: "/planner", label: "scheduleTab", icon: CalendarDays, tone: "plan" },
 ] as const;
+const mobilePrimary = primary.filter(item => item.href !== "/planner");
 const tools = [
   { href: "/workspace", label: "workspace", icon: PanelsTopLeft },
   { href: "/workspace/notebook", label: "notebook", icon: NotebookPen },
@@ -69,10 +70,11 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
   function navLink(item: NavItem, mobile = false) {
     const { href, label, icon: Icon } = item;
     const visibleLabel = mobile && "mobileLabel" in item ? item.mobileLabel : label;
+    const active = mobile && current?.href === "/planner" ? href === "/today" : current?.href === href;
     return <Link key={href} href={href} data-tone={item.tone}
-      className={(mobile ? "exam-mobile-link" : "nav-link") + (current?.href === href ? " active" : "")}
+      className={(mobile ? "exam-mobile-link" : "nav-link") + (active ? " active" : "")}
       aria-label={visibleLabel === label ? undefined : t(label)}
-      aria-current={current?.href === href ? (pathname === href ? "page" : "location") : undefined}>
+      aria-current={active ? (pathname === href ? "page" : "location") : undefined}>
       <span className="primary-nav-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.8} /></span>
       <span className="primary-nav-label">{t(visibleLabel)}</span>
     </Link>;
@@ -141,7 +143,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
         {!focus && <footer className="footer"><Link href="/" aria-label="Ornek Study"><BrandImage variant="lockup" /></Link></footer>}
       </div>
       {!focus && <nav className="mobile-nav exam-mobile-nav" aria-label={t("nav")}>
-        {primary.map(item => navLink(item, true))}
+        {mobilePrimary.map(item => navLink(item, true))}
       </nav>}
     </div>
   );

@@ -293,6 +293,12 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
 .exam-result-list .button { justify-self: start; }
 
 .exam-demo { max-width: 740px; }
+.drill-lengths { display: flex; flex-wrap: wrap; gap: 6px; }
+.drill-lengths label { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+.drill-lengths input { position: absolute; opacity: 0; }
+.drill-lengths label:has(:checked) { background: var(--accent-soft); border-color: var(--accent); font-weight: 650; }
+.drill-lengths label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.drill-result .drill-score { font-size: clamp(1.6rem, 5vw, 2.4rem); color: var(--text); font-variant-numeric: tabular-nums; }
 .exam-drill-setup > label { color: var(--text); font-weight: 600; }
 .exam-drill-bar { max-width: 740px; gap: 10px; }
 .exam-drill-item .formula { overflow-x: auto; }
