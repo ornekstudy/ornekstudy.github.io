@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent, type Ref } from "react";
 import Link from "next/link";
-import { createRun, drillScore, latestRuns, putRun, recordAnswer, trainingResult, type TrainingRun } from "@/lib/training";
+import { createRun, drillScore, latestRuns, putRun, recordAnswer, trainingResult, unfinishedDrill, type TrainingRun } from "@/lib/training";
 import { ArrowLeft, ArrowRight, Shuffle } from "lucide-react";
 import { isCorrectAnswer } from "@/lib/answers";
 import { drillLengths, generateDrill, resolveDrill, type DrillQuestion } from "@/lib/exam-drill";
@@ -26,7 +26,7 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
   const topic = selectedTopic ?? previous?.topic ?? "";
   const [selecting, setSelecting] = useState(false);
   const session = selecting ? undefined : previous;
-  const active = runs.find(r => r.track === track && r.topic === topic && r.index < r.order.length && !(r.index === r.order.length - 1 && trainingResult(r,r.order[r.index],r.answers[r.order[r.index]]?.last ?? "")));
+  const active = runs.find(r => r.track === track && r.topic === topic && unfinishedDrill(r));
   const [length, setLength] = useState<number>(5);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);

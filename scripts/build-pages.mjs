@@ -1,5 +1,5 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const [owner, repository] = (process.env.GITHUB_REPOSITORY || "").split("/");
@@ -34,6 +34,18 @@ try {
   });
   if (result.status !== 0) process.exitCode = result.status || 1;
   else {
+    // On Windows, Next's static exporter uses backslashes inside segment
+    // filenames. Its browser router requests the same segments joined by dots.
+    const output = resolve(staged, "out");
+    if (sep === "\\") {
+      for (const file of globSync("**/__next.*/**/*.txt", { cwd: output })) {
+        const parts = file.split(sep);
+        const start = parts.findIndex(part => part.startsWith("__next."));
+        if (start < 0 || start === parts.length - 1) continue;
+        const flat = join(output, ...parts.slice(0, start), parts.slice(start).join("."));
+        renameSync(join(output, file), flat);
+      }
+    }
     rmSync(resolve("out"), { recursive: true, force: true });
     renameSync(resolve(staged, "out"), resolve("out"));
   }

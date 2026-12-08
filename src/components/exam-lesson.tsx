@@ -3,6 +3,8 @@
 import { todayKey } from "@/lib/dates";
 import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { lessonDrill, putRun } from "@/lib/training";
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, RotateCcw } from "lucide-react";
 import { isCorrectAnswer } from "@/lib/answers";
@@ -111,7 +113,8 @@ function LessonQuestion({ question, questionLanguage, guided }: {
 }
 
 export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
-  const { progress, setLessonPosition } = useProgress();
+  const { progress, setLessonPosition, updateExam, ready } = useProgress();
+  const router = useRouter();
   const { locale, t, trackName } = useExamText();
   const { track } = lesson;
   const status = examLessonProgress(progress.examPreparation, lesson);
@@ -157,6 +160,14 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
   const awaitingAnswer = question !== undefined && progress.examPreparation.answers[question.id] === undefined;
   const canAdvance = !awaitingAnswer && (hasNextQuestion || (following !== undefined && !unavailable(following)));
 
+  const offersDrill = track === "unt-literacy" && lesson.id === "percentages";
+  function startLessonDrill() {
+    if (!ready) return;
+    const run = lessonDrill(progress.examPreparation, track, lesson.id);
+    updateExam(exam => putRun(exam, { ...(exam.runs?.[run.id] ?? run), started: Date.now() }));
+    router.push("/questions?track=" + track);
+  }
+
   function advance() {
     if (hasNextQuestion) go(step, index + 1);
     else if (following && !unavailable(following)) go(following);
@@ -183,7 +194,7 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
         progressLabel={t("examLessonStages")} note={t("examReadSaved")} backLabel={t("examLessonBack")}
         onBack={index > 0 ? () => go(step, index - 1) : undefined}
         next={step === "summary"
-          ? <Link className={repair?.ready ? "button secondary" : "button"} href={nextLesson ? examTopicHref(nextLesson.topic) : lessonHref}>
+          ? <Link className={offersDrill || repair?.ready ? "button secondary" : "button"} href={nextLesson ? examTopicHref(nextLesson.topic) : lessonHref}>
             {t(nextLesson ? "examTopicNext" : "examQuickCancel")}<ArrowRight size={16} aria-hidden="true" />
           </Link>
           : <button className="button" type="button" disabled={!canAdvance}
@@ -222,7 +233,10 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
               {t("examLessonCheck")}: {status.correctChecks}/{lesson.check.length}
             </h3>
             <p>{t(allChecksCorrect ? "examLessonStrong" : reviewLesson(track)?.id === lesson.id ? "repairFirstScore" : "examLessonWeak")}</p>
-            {repair && <p><Link className="button" href={reviewHref(track)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
+            {offersDrill && <p><button className="button" type="button" disabled={!ready} onClick={startLessonDrill}>
+              {t("percentLessonDrill")}<ArrowRight size={16} aria-hidden="true" />
+            </button></p>}
+            {repair && <p><Link className={offersDrill ? "text-link" : "button"} href={reviewHref(track)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
             <button className="button secondary" type="button" onClick={() => go("check")}>{t("reviewSample")}</button>
           </div>
         </>}

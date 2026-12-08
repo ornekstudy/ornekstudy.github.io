@@ -623,3 +623,25 @@ test("the final score counts only first independent answers; corrections, help a
     correct:1, corrected:2, skipped:2, percent:17, retry:ids.slice(1)
   });
 });
+
+test("lesson practice resumes the matching five-question set and starts fresh after completion", () => {
+  const { lessonDrill, putRun, trainingResult } = require("../src/lib/training.ts");
+  const { resolveDrill } = require("../src/lib/exam-drill.ts");
+  const track = "unt-literacy", topic = "percentages";
+  const exam = emptyPreparation();
+  const run = lessonDrill(exam, track, topic);
+  assert.equal(run.order.length, 5);
+  assert.ok(run.order.every(id => resolveDrill(track, topic, id)?.topicId === topic));
+  let saved = putRun(exam, { ...run, index: 2 });
+  const other = lessonDrill(saved, "sat-math", "linear-equations");
+  saved = putRun(saved, other);
+  assert.deepEqual(lessonDrill(saved, track, topic), saved.runs[run.id]);
+  const lastId = run.order[4];
+  const answer = String(resolveDrill(track, topic, lastId).question.answer);
+  assert.equal(trainingResult(run, lastId, answer), true);
+  saved = putRun(saved, { ...run, index: 4, answers: { [lastId]: { first: answer, last: answer, helped: false } } });
+  const fresh = lessonDrill(saved, track, topic);
+  assert.notEqual(fresh.id, run.id);
+  assert.ok(fresh.order.every(id => !run.order.includes(id)));
+  assert.ok(saved.runs[other.id]);
+});

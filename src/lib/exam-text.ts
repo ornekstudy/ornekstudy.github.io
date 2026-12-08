@@ -1,6 +1,7 @@
 import type { Localized } from "./exams";
 
 export const examText = {
+  percentLessonDrill: ["Проверить себя · 5 задач", "Өзіңді тексер · 5 есеп", "Test yourself · 5 questions"],
   repairNew: ["Разобрать ошибку на новом примере", "Қатені жаңа мысалмен түзету", "Try a new problem"],
   repairDelayed: ["Проверь, что запомнилось", "Есіңде қалғанын тексер", "Check what you remember"],
   repairPurpose: ["Здесь ты решаешь похожие задачи с другими числами. Результат первой самопроверки сохраняется отдельно.", "Мұнда сандары басқа ұқсас есептерді шешесің. Алғашқы тексерудің нәтижесі бөлек сақталады.", "Solve similar problems with different numbers. Your first check score is kept separately."],

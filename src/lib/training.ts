@@ -1,4 +1,4 @@
-import { resolveDrill } from "./exam-drill";
+import { generateDrill, resolveDrill } from "./exam-drill";
 import { sampleResult, isTrackId, type ExamPreparation, type TrackId } from "./exams";
 import { untProgressionTasks } from "./lessons/unt-progressions";
 
@@ -15,6 +15,21 @@ export function createRun(track: TrackId, kind: TrainingRun["kind"], topic: stri
 export function latestRuns(exam: ExamPreparation) {
   return Object.values(exam.runs ?? {}).sort((a,b) => b.started - a.started || b.id.localeCompare(a.id));
 }
+export function unfinishedDrill(run: TrainingRun) {
+  if (run.kind !== "drill" || run.index >= run.order.length) return false;
+  const id = run.order[run.index];
+  const answer = run.answers[id];
+  return run.index < run.order.length - 1 || !answer || !trainingResult(run, id, answer.last);
+}
+
+export function lessonDrill(exam: ExamPreparation, track: TrackId, topic: string) {
+  const runs = latestRuns(exam).filter(run => run.kind === "drill");
+  const active = runs.find(run => run.track === track && run.topic === topic && run.order.length === 5 && unfinishedDrill(run));
+  if (active) return active;
+  const recent = runs.slice(0, 3).flatMap(run => run.order);
+  return createRun(track, "drill", topic, generateDrill(track, topic, 5, recent));
+}
+
 export function putRun(exam: ExamPreparation, run: TrainingRun): ExamPreparation {
   return { ...exam, runs: { ...exam.runs, [run.id]: run } };
 }
