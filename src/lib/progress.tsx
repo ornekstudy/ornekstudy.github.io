@@ -20,6 +20,7 @@ import { mergeProgress, progressDigest, recoverProgress, ProgressConflict } from
 import { importGuestPreparation, readPreparation, type ExamPreparation } from "./exams";
 import {
   emptyProgress,
+  hasStudyData,
   readProgress,
   combineSupport,
   type Progress,
@@ -36,13 +37,7 @@ type GuestImportState = "none" | "offer" | "available";
 function guestImportState(userId: string): GuestImportState {
   try {
     const guest = readProgress(localStorage.getItem(STORAGE_KEY));
-    const exam = guest.examPreparation;
-    const hasStudyData = guest.tasks.length || guest.attempts.length || guest.graphs.length
-      || guest.workspace.notes.length || guest.workspace.problems.length || guest.workspace.collections.length
-      || guest.lastLesson || Object.keys(guest.completedLessons).length || Object.keys(guest.lessonPositions).length
-      || Object.keys(guest.practiceSupport).length || Object.keys(exam.goals).length || Object.keys(exam.answers).length
-      || Object.keys(exam.runs ?? {}).length || Object.keys(exam.skippedTopics ?? {}).length;
-    if (hasStudyData) return localStorage.getItem(GUEST_IMPORT_KEY + userId) ? "available" : "offer";
+    if (hasStudyData(guest)) return localStorage.getItem(GUEST_IMPORT_KEY + userId) ? "available" : "offer";
   } catch {
     // An unreadable guest save must not prevent using the signed-in account.
   }

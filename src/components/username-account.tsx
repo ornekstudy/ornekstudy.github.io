@@ -31,7 +31,7 @@ const copy = {
   registered: ["Аккаунт создан. Войди со своим логином и паролем.", "Аккаунт ашылды. Логинің мен құпиясөзің арқылы кір.", "Account created. Sign in with your username and password."],
   resetSuccess: ["Пароль обновлён. Войди с новым паролем.", "Құпиясөз жаңартылды. Жаңа құпиясөзбен кір.", "Password updated. Sign in with your new password."],
   legacy: ["Войти через почту", "Пошта арқылы кіру", "Sign in with email"],
-  guest: ["Продолжить без аккаунта", "Аккаунтсыз жалғастыру", "Continue without an account"],
+  about: ["О платформе", "Платформа туралы", "About Ornek"],
   cookies: ["Браузер блокирует сохранение входа. Попробуй обновить браузер или открыть сайт в актуальном Chrome, Firefox или Safari.", "Браузер кіруді сақтауды бөгеп тұр. Браузерді жаңарт немесе жаңа Chrome, Firefox не Safari қолдан.", "The browser blocked the sign-in cookie. Update your browser or try a current Chrome, Firefox, or Safari."],
   codes: ["Резервные коды", "Резервтік кодтар", "Recovery codes"],
   codesHelp: ["Сохрани коды в надёжном месте. Каждый подходит для одного сброса пароля. Эти коды показываются один раз.", "Кодтарды қауіпсіз жерде сақта. Әр код құпиясөзді бір рет ауыстыруға жарайды. Бұл кодтар бір рет көрсетіледі.", "Store these codes somewhere safe. Each resets your password once. These codes are shown once."],
@@ -96,10 +96,10 @@ function RevealCodes({ codes, done }: { codes: string[]; done: () => void }) {
   );
 }
 
-export function UsernameAccountForm({ embedded = false }: { embedded?: boolean }) {
+export function UsernameAccountForm({ embedded = false, register = false, emailHref }: { embedded?: boolean; register?: boolean; emailHref: string }) {
   const { locale, t } = useExamText();
   const word = (key: Word) => localize(copy[key], locale);
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(register ? "register" : "login");
   const [username, setUsername] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Word>();
@@ -133,8 +133,7 @@ export function UsernameAccountForm({ embedded = false }: { embedded?: boolean }
       return;
     }
     // Refresh the account provider with the new session cookie.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    location.assign("/account");
+    location.reload();
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -209,8 +208,8 @@ export function UsernameAccountForm({ embedded = false }: { embedded?: boolean }
           </form>
           {login && <button type="button" className="button secondary" disabled={busy} onClick={() => switchMode("recover")}>{word("recover")}</button>}
           {!embedded && <div className="exam-actions">
-            <Link className="text-link" href="/">{word("guest")}</Link>
-            {!accountsOrigin && <Link className="text-link" href="/account?email=1">{word("legacy")}</Link>}
+            <Link className="text-link" href="/">{word("about")}</Link>
+            {!accountsOrigin && <Link className="text-link" href={emailHref}>{word("legacy")}</Link>}
           </div>}
         </>
       )}

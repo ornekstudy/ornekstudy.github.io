@@ -9,6 +9,7 @@ import "./redesign.css";
 import "./workspace.css";
 import "./exam.css";
 import "./scratchpad.css";
+import "./intro.css";
 import { AccountBoundary } from "@/components/account-boundary";
 import { Shell } from "@/components/shell";
 import { studySiteOrigin } from "@/lib/published-site";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · Ornek Study",
   },
   description:
-    "Изучай математику, решай задачи и планируй занятия. Уроки 10–11 класса и олимпиадная подготовка.",
+    "Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком.",
 };
 
 export default function RootLayout({

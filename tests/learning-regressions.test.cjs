@@ -16,6 +16,27 @@ const { activityHref, preparationStep } = require("../src/lib/preparation-flow.t
 const { scratchpadKey, readScratchpadDrawing, maxInkPoints, maxPaperHeight, paperWidth, paperHeight } = require("../src/lib/scratchpad.ts");
 const { drillQuestions, shuffleDrill } = require("../src/lib/exam-drill.ts");
 
+test("an account link preserves the lesson and rejects unrelated destinations", () => {
+  const { accountEntry, studyDestination } = require("../src/lib/study-entry.ts");
+  const lesson = "/preparation/unt-literacy/study/?from=friend#lesson";
+  const entry = new URL(accountEntry(lesson, true), "https://ornek.invalid");
+  assert.equal(entry.pathname, "/account");
+  assert.equal(entry.searchParams.get("mode"), "register");
+  assert.equal(studyDestination(entry.searchParams.get("next")), lesson);
+  for (const invalid of [null, "/account", "/api/progress", "//example.org", "https://example.org/learn"]) {
+    assert.equal(studyDestination(invalid), null);
+  }
+});
+
+test("the intro recognizes previous study, including a saved review, but ignores language preferences alone", () => {
+  const { hasStudyData } = require("../src/lib/progress-data.ts");
+  const saved = emptyProgress();
+  saved.workspaceLocale = "en";
+  assert.equal(hasStudyData(saved), false);
+  saved.examPreparation.followup = { item: { answer: "12", date: "2026-12-01" } };
+  assert.equal(hasStudyData(saved), true);
+});
+
 test("exam drill filters by track and topic without exposing lesson checks", () => {
   const all = Object.keys(examTopics).flatMap(track => {
     const topics = examTopics[track];

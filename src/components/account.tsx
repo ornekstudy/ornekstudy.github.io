@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
+import { studyDestination } from "@/lib/study-entry";
 import { authClient } from "@/lib/auth-client";
 import { localize, type Localized } from "@/lib/exams";
 import { useProgress } from "@/lib/progress";
@@ -10,7 +12,7 @@ import { useExamText } from "./exam-locale";
 import { RenewRecoveryCodes, submitAccount, UsernameAccountForm } from "./username-account";
 
 const copy = {
-  unavailable: ["Сервер аккаунтов сейчас недоступен. Можно продолжить занятия без аккаунта.", "Аккаунт сервері қазір қолжетімсіз. Аккаунтсыз оқуды жалғастыра аласың.", "The account server is unavailable. You can keep studying as a guest."],
+  unavailable: ["Сейчас не удаётся подключиться к аккаунту. Обнови страницу чуть позже.", "Аккаунтқа қазір қосылу мүмкін болмады. Бетті сәл кейін жаңартып көр.", "We couldn’t connect to your account. Please refresh the page in a moment."],
   usernameLogin: ["Войти по логину", "Логин арқылы кіру", "Sign in with a username"],
   resume: ["Продолжай с того же места", "Тоқтаған жеріңнен жалғастыр", "Pick up where you left off"],
   description: ["Цели, планы, уроки и результаты в одном аккаунте.", "Мақсаттар, жоспарлар, сабақтар мен нәтижелер бір аккаунтта.", "Keep your goals, plans, lessons, and results in one account."],
@@ -28,11 +30,11 @@ const copy = {
   registerError: ["Не удалось создать аккаунт. Проверь поля или попробуй другую почту.", "Аккаунт ашылмады. Өрістерді тексер немесе басқа пошта енгіз.", "Could not create an account. Check the fields or try a different email."],
   networkError: ["Нет связи с сервером. Попробуй снова.", "Сервермен байланыс жоқ. Қайта көр.", "Could not reach the server. Try again."],
   signOutError: ["Не удалось выйти. Проверь подключение и попробуй снова.", "Шығу сәтсіз болды. Байланысты тексеріп, қайта көр.", "Could not sign out. Check your connection and try again."],
-  importGuest: ["Перенести гостевой прогресс этого браузера", "Осы браузердегі қонақ деректерін көшіру", "Import guest progress from this browser"],
-  importHelp: ["Можно перенести экзаменационную цель, пробные ответы и школьные материалы. При совпадении сохраняется запись аккаунта.", "Емтихан мақсатын, үлгі тапсырма жауаптарын және мектеп материалдарын көшіре аласың. Қайталанған жазбаларда аккаунт дерегі сақталады.", "Import your exam goal, sample answers, and school materials. Existing account entries take precedence."],
-  imported: ["Гостевые данные добавлены. Дождись статуса сохранения.", "Қонақ деректері қосылды. Сақтау аяқталғанша күт.", "Guest progress was added. Wait for confirmation that it has saved."],
+  importGuest: ["Перенести прогресс", "Нәтижелерді көшіру", "Import progress"],
+  importHelp: ["Добавь уроки, результаты задач, план и заметки из этого браузера. Если одна запись есть в обоих местах, сохранится версия из аккаунта.", "Осы браузердегі сабақтарыңды, есеп нәтижелерін, жоспарың мен жазбаларыңды қос. Бір жазба екі жерде де болса, аккаунттағы нұсқа сақталады.", "Bring your lessons, practice results, plan and notes from this browser. When an entry exists in both places, the account version takes priority."],
+  imported: ["Гостевой прогресс сохранён в аккаунте.", "Қонақ ретінде оқығандағы нәтижелерің аккаунтта сақталды.", "Your guest progress is saved in your account."],
   signOut: ["Выйти из аккаунта", "Аккаунттан шығу", "Sign out"],
-  keepGuest: ["Продолжить без аккаунта", "Аккаунтсыз жалғастыру", "Continue without an account"],
+  about: ["О платформе", "Платформа туралы", "About Ornek"],
   mailOff: ["Отправка писем пока не настроена на этом сервере.", "Бұл серверде хат жіберу әлі бапталмаған.", "Email delivery is not configured on this server."],
   mailOutbox: ["В тестовом режиме письма сохраняются на компьютере в папку mail.", "Сынақ режимінде хаттар компьютердегі mail қалтасына сақталады.", "In test mode, email is stored in the local mail folder."],
   needVerify: ["Подтверди почту, чтобы войти. Если письма нет, запроси новое.", "Кіру үшін поштаңды раста. Хат келмесе, жаңасын сұра.", "Confirm your email to sign in. If the message is missing, request another one."],
@@ -54,36 +56,38 @@ const copy = {
   sendFailed: ["Не удалось обработать запрос на письмо. Попробуй немного позже.", "Хат сұрауы орындалмады. Сәл кейінірек қайтала.", "Could not process the email request. Try again shortly."],
   slowDown: ["Слишком много попыток. Подожди минуту и попробуй снова.", "Әрекет тым көп. Бір минут күтіп, қайталап көр.", "Too many attempts. Wait a minute and try again."],
   backToLogin: ["Ко входу", "Кіруге оралу", "Back to sign in"],
-  transferTitle: ["Перенести прогресс из гостевого режима?", "Қонақ режиміндегі үлгерімді көшіресің бе?", "Bring over your guest progress?"],
+  transferTitle: ["В этом браузере есть гостевой прогресс", "Бұл браузерде қонақ ретінде оқығандағы нәтижелерің бар", "This browser has guest progress"],
   later: ["Позже", "Кейінірек", "Later"],
 } as const satisfies Record<string, Localized>;
 
 type Message = keyof typeof copy;
 type Mode = "login" | "register" | "verify" | "recover" | "reset";
-const VERIFY_RETURN = "/account?verified=1";
-const RESET_RETURN = "/account?reset=1";
 
 export function GuestProgressActions() {
   const { importGuest, guestImport, dismissGuestImport, syncStatus } = useProgress();
-  const { locale } = useExamText();
+  const { locale, t } = useExamText();
   const [imported, setImported] = useState(false);
   const word = (key: Message) => localize(copy[key], locale);
   if (guestImport === "none") return null;
+  if (imported) return <p className="feedback" role="status">{syncStatus === "savedAccount" ? word("imported") : t(syncStatus)}</p>;
   return (
     <div className="exam-feedback">
-      {guestImport === "offer" && <h3>{word("transferTitle")}</h3>}
+      <h3>{word("transferTitle")}</h3>
       <p>{word("importHelp")}</p>
       <div className="exam-actions">
         <button type="button" className={guestImport === "offer" ? "button" : "button secondary"}
           disabled={syncStatus !== "savedAccount"} onClick={() => setImported(importGuest())}>{word("importGuest")}</button>
         {guestImport === "offer" && <button type="button" className="button secondary" onClick={dismissGuestImport}>{word("later")}</button>}
       </div>
-      {imported && <p className="feedback" role="status">{word("imported")}</p>}
     </div>
   );
 }
 
-export function AccountPage({
+export function AccountPage(props: Parameters<typeof AccountContent>[0]) {
+  return <Suspense><AccountContent {...props} /></Suspense>;
+}
+
+function AccountContent({
   embedded = false,
   hosted = false,
   google,
@@ -102,12 +106,21 @@ export function AccountPage({
 }) {
   const user = useAccount();
   const accountStatus = useHostedAccountStatus();
-  const { syncStatus } = useProgress();
+  const { syncStatus, ready, guestImport } = useProgress();
+  const params = useSearchParams();
+  const router = useRouter();
+  const destination = studyDestination(params.get("next"));
+  const accountHref = (query = "") => "/account" + (query || destination
+    ? "?" + [query, destination && "next=" + encodeURIComponent(destination)].filter(Boolean).join("&") : "");
+  const register = params.get("mode") === "register";
+  useEffect(() => {
+    if (!embedded && user && ready && destination && guestImport !== "offer" && syncStatus === "savedAccount") router.replace(destination);
+  }, [user, ready, router, destination, embedded, guestImport, syncStatus]);
   const { locale, t } = useExamText();
   const word = (key: Message) => localize(copy[key], locale);
   const [mode, setMode] = useState<Mode>(
     resetToken !== undefined ? resetToken ? "reset" : "recover"
-      : initialMessage === "verifyInvalid" ? "verify" : "login",
+      : initialMessage === "verifyInvalid" ? "verify" : register ? "register" : "login",
   );
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -141,8 +154,8 @@ export function AccountPage({
         case "verify":
         case "recover": {
           const result = mode === "verify"
-            ? await authClient.sendVerificationEmail({ email: address, callbackURL: VERIFY_RETURN }, mailHeaders)
-            : await authClient.requestPasswordReset({ email: address, redirectTo: RESET_RETURN }, mailHeaders);
+            ? await authClient.sendVerificationEmail({ email: address, callbackURL: accountHref("verified=1") }, mailHeaders)
+            : await authClient.requestPasswordReset({ email: address, redirectTo: accountHref("reset=1") }, mailHeaders);
           setMessage(result.error
             ? result.error.status === 429 ? "slowDown" : "sendFailed"
             : mode === "verify" ? "verifySent" : "resetSent");
@@ -158,7 +171,7 @@ export function AccountPage({
             } else setMessage(result.error.status === 429 ? "slowDown" : "sendFailed");
           } else {
             // Drop the used token from the history entry.
-            window.location.replace("/account?password=changed");
+            window.location.replace(accountHref("password=changed"));
           }
           break;
         }
@@ -166,9 +179,9 @@ export function AccountPage({
         case "login": {
           const result = mode === "register"
             ? await authClient.signUp.email({
-              email: address, password, name: String(fields.get("name")).trim(), callbackURL: VERIFY_RETURN,
+              email: address, password, name: String(fields.get("name")).trim(), callbackURL: accountHref("verified=1"),
             }, mailHeaders)
-            : await authClient.signIn.email({ email: address, password, callbackURL: VERIFY_RETURN }, mailHeaders);
+            : await authClient.signIn.email({ email: address, password, callbackURL: accountHref("verified=1") }, mailHeaders);
           if (result.error) {
             if (mode === "login" && result.error.code === "EMAIL_NOT_VERIFIED") {
               setMode("verify");
@@ -181,8 +194,7 @@ export function AccountPage({
             setMessage("verifySent");
           } else {
             // Reload the account provider under the new session.
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            location.assign("/account");
+            location.reload();
           }
           break;
         }
@@ -218,7 +230,7 @@ export function AccountPage({
     setMessage(null);
     try {
       const result = await authClient.signIn.social({
-        provider: "google", callbackURL: "/account", errorCallbackURL: "/account?error=google",
+        provider: "google", callbackURL: accountHref(), errorCallbackURL: accountHref("error=google"),
       });
       if (result.error) setMessage("oauthError");
     } catch {
@@ -246,14 +258,14 @@ export function AccountPage({
           {!embedded && <GuestProgressActions />}
           {message && <p className="feedback" role="status">{word(message)}</p>}
           <div className="exam-actions">
-            {!embedded && <Link href="/" className="button">{t("today")}</Link>}
+            {!embedded && <Link href={destination ?? "/today"} className="button">{t(destination ? "resume" : "today")}</Link>}
             <button type="button" className="button secondary" disabled={busy || syncStatus !== "savedAccount"}
               onClick={() => void signOut()}>{word("signOut")}</button>
           </div>
           {profile.username && <RenewRecoveryCodes />}
           {!embedded && <Link href="/tree" className="text-link">{t("tree")} →</Link>}
         </section>
-      ) : !legacyEmail ? <UsernameAccountForm embedded={embedded} /> : (
+      ) : !legacyEmail ? <UsernameAccountForm key={String(register)} embedded={embedded} register={register} emailHref={accountHref("email=1")} /> : (
         <section className="exam-panel exam-auth-form">
           {choosingCredentials && (
             <div className="track-tabs">
@@ -290,12 +302,13 @@ export function AccountPage({
             onClick={() => showMode("recover")}>{word("forgot")}</button>}
           {mode === "login" && google && <button type="button" className="button secondary" disabled={busy} onClick={() => void signInGoogle()}>{word("google")}</button>}
           {!choosingCredentials && (mode === "reset" || resetToken !== undefined
-            ? <Link href="/account" className="text-link">{word("backToLogin")}</Link>
+            ? <Link href={accountHref()} className="text-link">{word("backToLogin")}</Link>
             : <button type="button" className="button secondary" disabled={busy} onClick={() => showMode("login")}>{word("backToLogin")}</button>)}
-          {choosingCredentials && <Link href="/account" className="text-link">{word("usernameLogin")}</Link>}
-          {choosingCredentials && <Link href="/" className="text-link">{word("keepGuest")} →</Link>}
+          {choosingCredentials && <Link href={accountHref()} className="text-link">{word("usernameLogin")}</Link>}
+          {choosingCredentials && <Link href="/" className="text-link">{word("about")} →</Link>}
         </section>
       )}
+      {!profile && !embedded && choosingCredentials && <Link className="text-link" href={destination ?? "/today"}>{t("studyAsGuest")} →</Link>}
     </div>
   );
 }

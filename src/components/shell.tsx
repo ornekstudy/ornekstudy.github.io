@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen, CalendarDays, ChartNoAxesCombined, ChartSpline, Check, ClipboardList, FlaskConical, House,
   LayoutDashboard, Library, Moon, NotebookPen, PanelsTopLeft, Route, Settings2, Sun, UserRound, Wrench,
 } from "lucide-react";
 import { useAccount } from "./account-boundary";
+import { StudyIntro } from "./study-intro";
+import { accountEntry } from "@/lib/study-entry";
 import { BrandImage } from "./brand-image";
 import { LocaleControl, useExamText } from "./exam-locale";
 import { Formula } from "./explanations";
@@ -38,7 +40,8 @@ const tools = [
 type NavItem = typeof primary[number];
 
 export function Shell({ children, compactAccount = false }: { children: React.ReactNode; compactAccount?: boolean }) {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const router = useRouter();
   const { ready, progress, storageError, syncStatus, retrySave, setTheme, conflict, resolveConflict, exportProgress } = useProgress();
   const { t, locale } = useExamText();
   const user = useAccount();
@@ -65,7 +68,14 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
     return () => document.removeEventListener("click", click);
   }, [ready, progress.soundMuted, progress.soundVolume]);
 
-  if (compactAccount && pathname === "/account") return <main>{children}</main>;
+  const accountEnabled = process.env.NEXT_PUBLIC_ORNEK_GUEST !== "1" || Boolean(accountsOrigin);
+  if (accountEnabled && pathname === "/account" && (!user || compactAccount)) {
+    return <div className={compactAccount ? undefined : "public-account"}>
+      {!compactAccount && <Link href="/" className="account-home" aria-label="Ornek Study"><BrandImage variant="wordmark" /></Link>}
+      <main>{children}</main>
+    </div>;
+  }
+  if (accountEnabled && !user && pathname === "/") return <StudyIntro />;
 
   function navLink(item: NavItem, mobile = false) {
     const { href, label, icon: Icon } = item;
@@ -111,7 +121,12 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
               onClick={() => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark")}>
               <Sun className="sun-icon" size={18} /><Moon className="moon-icon" size={18} />
             </button>
-            {!focus && (process.env.NEXT_PUBLIC_ORNEK_GUEST !== "1" || accountsOrigin) && <Link href="/account" className="account-link" aria-label={t("account")}>
+            {!focus && accountEnabled && <Link href={user ? "/account" : accountEntry(pathname)} className="account-link" aria-label={t(user ? "account" : "signIn")}
+              onNavigate={event => {
+                if (user || (!location.search && !location.hash)) return;
+                event.preventDefault();
+                router.push(accountEntry(pathname + location.search + location.hash));
+              }}>
               <UserRound size={18} aria-hidden="true" /><span>{user?.name ?? t("signIn")}</span>
             </Link>}
             {!focus && <>
