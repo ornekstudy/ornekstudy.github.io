@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { accountsOrigin } from "@/lib/published-site";
 import { ProgressProvider } from "@/lib/progress";
@@ -20,6 +21,7 @@ export function AccountBoundary({ children }: { children: ReactNode }) {
 }
 
 function HostedAccountBoundary({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<"loading" | "available" | "unavailable">("loading");
 
@@ -41,19 +43,24 @@ function HostedAccountBoundary({ children }: { children: ReactNode }) {
         setStatus("available");
       } catch {
         if (!request.signal.aborted) setStatus("unavailable");
+      } finally {
+        if (pending === request) pending = undefined;
       }
+    }
+    function onFocus() {
+      if (!pending) void refresh();
     }
     void refresh();
     window.addEventListener(hostedSessionEvent, refresh);
-    window.addEventListener("focus", refresh);
+    window.addEventListener("focus", onFocus);
     return () => {
       pending?.abort();
       window.removeEventListener(hostedSessionEvent, refresh);
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener("focus", onFocus);
     };
   }, []);
 
-  if (status === "loading") return <div className="loading-state" role="status">Открываем твоё пространство…</div>;
+  if (status === "loading" && pathname !== "/") return <div className="loading-state" role="status">Открываем твоё пространство…</div>;
 
   return (
     <HostedStatus.Provider value={status}>
@@ -67,10 +74,11 @@ function HostedAccountBoundary({ children }: { children: ReactNode }) {
 }
 
 function ServerAccountBoundary({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const { data, isPending, error, refetch } = authClient.useSession();
-  if (isPending)
+  if (isPending && pathname !== "/")
     return <div className="loading-state">Открываем твоё пространство…</div>;
-  if (error)
+  if (error && pathname !== "/")
     return (
       <div className="loading-state">
         <p>Не удалось связаться с сервером аккаунтов.</p>

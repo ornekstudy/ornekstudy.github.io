@@ -1,2 +1,6 @@
-import { EntryPage } from "@/components/exam-foundation";
+"use client";
+
+import dynamic from "next/dynamic";
+
+const EntryPage = dynamic(() => import("@/components/exam-foundation").then(module => module.EntryPage));
 export default EntryPage;

@@ -12,7 +12,7 @@ import "./scratchpad.css";
 import "./intro.css";
 import { AccountBoundary } from "@/components/account-boundary";
 import { Shell } from "@/components/shell";
-import { studySiteOrigin } from "@/lib/published-site";
+import { accountsOrigin, studySiteOrigin } from "@/lib/published-site";
 
 export const metadata: Metadata = {
   title: {
@@ -30,6 +30,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru" suppressHydrationWarning>
+      {accountsOrigin && <head><link rel="preconnect" href={accountsOrigin} crossOrigin="use-credentials" /></head>}
       <body>
         <AccountBoundary>
           <Shell compactAccount={Boolean(studySiteOrigin)}>{children}</Shell>

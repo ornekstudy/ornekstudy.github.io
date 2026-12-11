@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -12,12 +13,13 @@ import { StudyIntro } from "./study-intro";
 import { accountEntry } from "@/lib/study-entry";
 import { BrandImage } from "./brand-image";
 import { LocaleControl, useExamText } from "./exam-locale";
-import { Formula } from "./explanations";
 import { FocusToggle } from "./learning-feedback";
 import { StudyTabs, studyLocation } from "./study-navigation";
 import { useProgress } from "@/lib/progress";
 import { playSound } from "@/lib/sounds";
 import { accountsOrigin } from "@/lib/published-site";
+
+const Formula = dynamic(() => import("./explanations").then(module => module.Formula));
 
 const primary = [
   { href: "/today", label: "today", icon: House, tone: "today" },

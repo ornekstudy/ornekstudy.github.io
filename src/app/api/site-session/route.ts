@@ -1,5 +1,4 @@
 import { studySiteOrigin } from "@/lib/published-site";
-import { getServices } from "@/lib/server/auth";
 import { studyCorsHeaders, studyPreflight } from "@/lib/server/study-cors";
 
 export const runtime = "nodejs";
@@ -13,6 +12,10 @@ export async function GET(request: Request) {
   if (!studySiteOrigin || !headers.has("Access-Control-Allow-Origin"))
     return Response.json({ error: "Forbidden" }, { status: 403, headers });
 
+  if (!request.headers.get("cookie") && !request.headers.has("authorization"))
+    return Response.json({ user: null }, { headers });
+
+  const { getServices } = await import("@/lib/server/auth");
   const { auth } = await getServices();
   const session = await auth.api.getSession({ headers: request.headers });
   return Response.json({
