@@ -1,21 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { countingKey, countingPath, type CountingId } from "@/lib/lessons/counting-map";
 import type { ProgressionQuestion } from "@/lib/lessons/progression-preview";
 import { useProgress } from "@/lib/progress";
 import { Formula } from "./explanations";
-import { SelfCheck } from "./progression-reader";
+import { SelfCheck, useReadingPosition } from "./progression-reader";
 import styles from "./counting.module.css";
 import reader from "./progression.module.css";
-
-function useReading(id: CountingId | "review") {
-  const { ready, setLastLesson } = useProgress();
-  useEffect(() => {
-    if (ready) setLastLesson(countingKey(id));
-  }, [id, ready, setLastLesson]);
-}
 
 const people = ["А", "Б", "В", "Г"];
 const juices = ["С₁", "С₂"];
@@ -84,7 +77,6 @@ function Pascal() {
 }
 
 export function CountingDemo({ topic }: { topic: CountingId }) {
-  useReading(topic);
   const [second, setSecond] = useState(topic === "combinations");
   if (topic === "binomial") return <div className={styles.lab}><Pascal /></div>;
   const { title, labels, items, total, note } = options(topic, second);
@@ -105,7 +97,7 @@ export function CountingDemo({ topic }: { topic: CountingId }) {
 }
 
 export function CountingReview({ questions }: { questions: ProgressionQuestion[] }) {
-  useReading("review");
+  useReadingPosition(countingKey("review"));
   const { completeLesson, progress } = useProgress();
   const id = countingKey("review");
   return <article className={"exam-page exam-reader " + reader.preview} lang="ru">

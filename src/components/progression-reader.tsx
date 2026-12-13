@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { isCorrectAnswer, parseNumericAnswer } from "@/lib/answers";
 import type { ExplanationLevel } from "@/lib/content-types";
 import {
@@ -21,6 +21,13 @@ const stages = [
   { id: "check", title: "Самопроверка" },
   { id: "recap", title: "Что запомнить" },
 ];
+
+export function useReadingPosition(id?: string) {
+  const { ready, setLastLesson } = useProgress();
+  useEffect(() => {
+    if (ready && id) setLastLesson(id);
+  }, [ready, id, setLastLesson]);
+}
 
 function AnswerInput({ label, value, onChange, readOnly = false }: {
   label: string;
@@ -184,6 +191,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
   const [run, setRun] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const { progress, setExplanationLevel, setLessonPosition, completeLesson } = useProgress();
+  useReadingPosition(course?.id);
   const selected = course ? Math.max(0, stages.findIndex(step => step.id === progress.lessonPositions[course.id])) : index;
   const level = course ? progress.explanationLevel : previewLevel;
   const last = selected === stages.length - 1;

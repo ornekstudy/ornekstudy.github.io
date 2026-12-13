@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Lightbulb,
 } from "lucide-react";
 import { lessons, problems, type Problem, type Track } from "@/lib/content";
@@ -26,10 +25,9 @@ import { answerGuidance } from "@/lib/problem-guidance";
 import { canAnswerIndependently, isIndependent, orderedAttempts, problemMastery } from "@/lib/mastery";
 import { todayKey } from "@/lib/dates";
 import { playSound } from "@/lib/sounds";
-import { progressionChapterPath, progressionModule, progressionProgressId } from "@/lib/lessons/progression-chapter";
-import { countingPath, countingTopics, countingKey } from "@/lib/lessons/counting-map";
-import { ChapterArt } from "./chapter-art";
-import chapter from "./counting.module.css";
+import { gradeNine } from "@/lib/lessons/grade9-map";
+import { CourseGroup } from "./course-group";
+import catalog from "./course.module.css";
 
 type TrackFilter = "Все" | "9 класс" | Track;
 const tracks: TrackFilter[] = ["Все", "9 класс", "10 класс", "11 класс", "Олимпиада"];
@@ -66,19 +64,12 @@ export function LearnPage() {
   const track = tracks.find((item) => item === params.get("track")) ?? "Все";
   const { progress } = useProgress();
   const { locale, t } = useExamText();
-  const visibleLessons = lessons.filter(
-    (lesson) => track === "Все" || lesson.track === track,
-  );
-  const chapters = [
-    { href: countingPath, title: "Элементы комбинаторики", description: "От подсчёта вариантов до бинома Ньютона. Меняй условия и сравнивай результаты.",
-      keys: countingTopics.map(t => countingKey(t.id)) },
-    { href: progressionChapterPath, title: "Последовательности и прогрессии", description: "Арифметическая и геометрическая прогрессии. В конце — практика профильного ЕНТ.",
-      keys: progressionModule.map(t => progressionProgressId(t.id)) },
+  const groups = tracks.filter(item => item !== "Все" && (track === "Все" || track === item));
+  const keys = [
+    ...(groups.includes("9 класс") ? gradeNine.flatMap(unit => unit.lessons.map(t => t.key)) : []),
+    ...lessons.filter(l => groups.includes(l.track)).map(l => l.id),
   ];
-  const chapterKeys = chapters.flatMap(c => c.keys);
-  const completed = lessons.filter((lesson) =>
-    Object.hasOwn(progress.completedLessons, lesson.id),
-  ).length + chapterKeys.filter(key => progress.completedLessons[key]).length;
+  const completed = keys.filter(key => progress.completedLessons[key]).length;
   return (
     <div className="stack">
       <header className="page-header">
@@ -89,10 +80,10 @@ export function LearnPage() {
         </div>
         <span className="pill">
           <BookOpen size={16} />
-          {completed} из {lessons.length + chapterKeys.length} изучено
+          {completed} из {keys.length} изучено
         </span>
       </header>
-      <ExplanationSelector />
+      <div className={catalog.filters}>
       <TrackTabs
         value={track}
         includeGrade9
@@ -105,64 +96,12 @@ export function LearnPage() {
           )
         }
       />
-      {(track === "Все" || track === "9 класс") && (
-        <div className={chapter.tiles} lang="ru">
-          {chapters.map(({ href, title, description, keys }) => (
-            <Link key={href} href={href} className={chapter.tile} data-sequence={href === progressionChapterPath}>
-              <div className={chapter.top}>
-                <span className="eyebrow">Алгебра · 9 класс</span>
-                <ChapterArt sequence={href === progressionChapterPath} />
-              </div>
-              <h2>{title}</h2>
-              <p>{description}</p>
-              <div className={chapter.bottom}>
-                <span>Пройдено {keys.filter(key => progress.completedLessons[key]).length} из {keys.length}</span>
-                <span>К главе <ArrowRight size={16} aria-hidden="true" /></span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-      <div className="lesson-grid">
-        {visibleLessons.map((lesson) => {
-          const done = Object.hasOwn(progress.completedLessons, lesson.id);
-          return (
-            <Link
-              href={`/learn/${lesson.id}`}
-              key={lesson.id}
-              className="card lesson-card"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="pill">{lesson.track}</span>
-                {done && (
-                  <span className="text-sm flex items-center gap-1">
-                    <CheckCircle2 size={16} />
-                    Изучено
-                  </span>
-                )}
-              </div>
-              <Formula value={lesson.formula} />
-              <p className="eyebrow">{lesson.topic}</p>
-              <h2>{lesson.title}</h2>
-              <p className="muted">{lesson.description}</p>
-              <div className="flex items-center justify-between gap-3 mt-auto pt-4">
-                <span className="muted text-sm flex items-center gap-1">
-                  <Clock3 size={14} />
-                  {lesson.minutes} мин
-                </span>
-                <span className="text-sm flex items-center gap-2">
-                  {done
-                    ? "Повторить"
-                    : progress.lessonPositions[lesson.id]
-                      ? "Продолжить"
-                      : "Начать урок"}
-                  <ArrowRight size={16} />
-                </span>
-              </div>
-            </Link>
-          );
-        })}
+      <details>
+        <summary>Объяснения · {{ foundations: "С основ", standard: "База уже есть", advanced: "Хочу подробнее" }[progress.explanationLevel]}</summary>
+        <ExplanationSelector locale={locale} />
+      </details>
       </div>
+      {groups.map(group => <CourseGroup key={group} group={group} />)}
     </div>
   );
 }

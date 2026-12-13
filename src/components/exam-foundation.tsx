@@ -4,7 +4,7 @@ import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
 import { drillScore, latestRuns, trainingResult } from "@/lib/training";
 import { resolveDrill } from "@/lib/exam-drill";
 import { untProgressionTasks } from "@/lib/lessons/unt-progressions";
-import { resumeCounting } from "@/lib/lessons/counting-map";
+import { schoolResume } from "@/lib/lessons/grade9-map";
 import Link from "next/link";
 import { untProgressionPracticePath } from "@/lib/lessons/unt-progressions";
 import { useRouter } from "next/navigation";
@@ -220,15 +220,15 @@ export function TodayPage() {
   const tasks = progress.tasks.filter(task => task.date === today);
   const due = revisionQueue(progress, today).filter(item => item.ready);
   const schoolLesson = lessons.find(lesson => lesson.id === progress.lastLesson && !progress.completedLessons[lesson.id]);
-  const counting = resumeCounting(progress.lastLesson, progress.completedLessons);
-  const mathResume = counting ?? schoolLesson;
+  const grade9 = schoolResume(progress);
+  const mathResume = grade9 ?? schoolLesson;
   const examSteps = tracks.flatMap(track => todayExamStep(progress, track, today, locale) ?? []);
   const featured = examSteps.find(step => step.scheduledToday)
     ?? examSteps.find(step => "checkScore" in step)
     ?? examSteps.find(step => step.cta === "examLessonResume")
     ?? (mathResume ? undefined : examSteps[0]);
   const secondary = examSteps.filter(step => step !== featured);
-  const mathHref = counting?.href ?? (schoolLesson ? "/learn/" + schoolLesson.id : "/learn");
+  const mathHref = grade9?.href ?? (schoolLesson ? "/learn/" + schoolLesson.id : "/learn");
   const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(parseDate(today));
 
   return (

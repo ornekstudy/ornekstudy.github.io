@@ -63,6 +63,73 @@ test("grade 9 combinatorics has 30 distinct exercises, valid formulas and a resu
   assert.equal(resumeCounting(saved.lastLesson, saved.completedLessons), undefined);
 });
 
+test("all five grade nine chapters preserve lesson keys, links and review progress", () => {
+  const { gradeNine, chapterState, schoolResume } = require("../src/lib/lessons/grade9-map.ts");
+  const { progressionModule, progressionProgressId } = require("../src/lib/lessons/progression-chapter.ts");
+  const { countingTopics, countingKey } = require("../src/lib/lessons/counting-map.ts");
+  assert.deepEqual(gradeNine.map(u => u.lessons.length), [6,6,7,8,4]);
+  assert.deepEqual(gradeNine[1].lessons.map(l => l.key), countingTopics.map(t => countingKey(t.id)));
+  assert.deepEqual(gradeNine[2].lessons.map(l => [l.key, l.title]), progressionModule.map(t => [progressionProgressId(t.id),t.title]));
+  const links = gradeNine.flatMap(u => [...u.lessons,u.review]);
+  assert.equal(new Set(links.map(l => l.key)).size, 36);
+  assert.equal(new Set(links.map(l => l.href)).size, 36);
+  const data = emptyProgress();
+  data.lastLesson = "quadratic";
+  assert.equal(schoolResume(data), undefined);
+  for (const unit of gradeNine) {
+    assert.equal(chapterState(unit,data).started, false);
+    for (const lesson of [...unit.lessons, unit.review]) {
+      data.lastLesson = lesson.key;
+      assert.equal(schoolResume(data).href, lesson.href);
+      data.completedLessons[lesson.key] = "2026-12-13";
+    }
+    assert.ok(chapterState(unit, data).finished);
+    assert.equal(schoolResume(data), undefined);
+  }
+  const unit = gradeNine[0];
+  delete data.completedLessons[unit.lessons[3].key];
+  data.lastLesson = unit.review.key;
+  assert.equal(schoolResume(readProgress(JSON.stringify(data))).key, unit.lessons[3].key);
+});
+
+test("grade nine systems, trigonometry and probability have complete lessons and 84 checked answers", () => {
+  const katex = require("katex");
+  const { units, unitKey } = require("../src/lib/lessons/grade9-map.ts");
+  const { questions, identify } = require("../src/lib/lessons/grade9-tools.ts");
+  const expected = {
+    systems: [[11,-3,13,1],[4,0,2,-7],[3,4,2,4],[8,5,2,6],[8,5,3,5],[4,3,3,3],[5,-5,8,7]],
+    angles: [[150,15/6,1/4,14],[-1,-4/3,1/2,1],[-1,1/2,180,2],[-4/5,3,3/4,1/5],
+      [-1/2,-1/2,-1,1/2],[1/2,1/2,1/2,-1/3],[1,4/5,24/25,-1/2],[0,1,1/2,1],[60,-12/13,3/4,2]],
+    chance: [[3,2,4,0],[3/8,12/30,3/6,3/4],[32,28/40,66/120,60],[5/20,4/36,3/15,16/20],[9,4/36,64/80,64/100]],
+  };
+  const all = [];
+  for (const unit of units) {
+    const { topics, review } = require("../src/lib/lessons/grade9-" + unit.id + ".ts");
+    assert.deepEqual(Object.keys(topics), unit.topics.map(t => t.id));
+    const sets = unit.topics.map(t => {
+      const l = identify(unitKey(unit.id, t.id), topics[t.id]);
+      assert.ok(l.concept.length >= 2 && l.deeper.length && l.foundations && l.takeaway);
+      assert.ok(l.examples.length === 2 && l.examples.every(e => e.steps.length >= 2));
+      return [...l.examples.map(e => e.task), ...l.check];
+    });
+    sets.push(questions(unitKey(unit.id, "review"), review));
+    assert.deepEqual(sets.map(set => set.map(t => t.answer)), expected[unit.id]);
+    all.push(...sets.flat());
+    JSON.stringify(topics, (key, v) => {
+      if (key === "formula" && v) katex.renderToString(v, { throwOnError: true, trust: false });
+      return v;
+    });
+  }
+  assert.equal(new Set(all.map(t => t.id)).size, 84);
+  assert.equal(new Set(all.map(t => t.prompt)).size, 84);
+  for (const item of all) {
+    assert.ok(item.solution.length >= 2 && item.hints.length === 2 && item.retry);
+    assert.ok(isCorrectAnswer(String(item.answer).replace(".", ","), item.answer));
+    assert.ok(!isCorrectAnswer("1/0", item.answer));
+    assert.ok(!Object.hasOwn(item.feedback, item.answer));
+  }
+});
+
 test("an account link preserves the lesson and rejects unrelated destinations", () => {
   const { accountEntry, studyDestination } = require("../src/lib/study-entry.ts");
   const lesson = "/preparation/unt-literacy/study/?from=friend#lesson";

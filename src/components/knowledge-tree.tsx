@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Check, GitBranch, Circle } from "lucide-react";
 import { lessons } from "@/lib/content";
-import { countingPath } from "@/lib/lessons/counting-map";
+import { gradeNine } from "@/lib/lessons/grade9-map";
 import { useProgress } from "@/lib/progress";
 import { topicProgress } from "@/lib/learning";
 const branches = [
@@ -11,18 +11,21 @@ const branches = [
     base: "Действия с числами и буквами",
     text: "Дроби, отрицательные числа, раскрытие скобок",
     ids: ["quadratic", "logarithms", "sequences"],
+    chapters: ["systems", "progressions"],
   },
   {
     title: "Функции и геометрия",
     base: "Координаты и зависимости",
     text: "Оси, график функции, прямоугольный треугольник",
     ids: ["trigonometry", "derivative"],
+    chapters: ["angles"],
   },
   {
     title: "Счёт и рассуждения",
     base: "Доли и целые числа",
     text: "Подсчёт вариантов, деление, логические выводы",
     ids: ["probability", "remainders", "pigeonhole"],
+    chapters: ["combinatorics", "chance"],
   },
 ];
 const prerequisites: Record<string, string> = {
@@ -86,9 +89,10 @@ export function KnowledgeTree() {
               <p className="eyebrow">{branch.title}</p>
               <h2>{branch.base}</h2>
               <p>{branch.text}</p>
-              {branch.ids.includes("probability") && <Link href={countingPath} className="text-link">
-                Элементы комбинаторики <ArrowRight size={15} aria-hidden="true" />
-              </Link>}
+              {gradeNine.filter(unit => branch.chapters.includes(unit.id)).map(unit =>
+                <div key={unit.id}><Link href={unit.href} className="text-link" prefetch={false}>
+                  {unit.title} <ArrowRight size={15} aria-hidden="true" />
+                </Link></div>)}
             </div>
             <div className="lane-label">
               <ArrowDown size={16} /> эти знания пригодятся

@@ -24,14 +24,14 @@ import { FocusToggle } from "./learning-feedback";
 import { LessonReadingLayout } from "./lesson-reading-layout";
 
 export function LessonDetail({ id }: { id: string }) {
-  const { progress, completeLesson, setLastLesson, setLessonPosition } =
+  const { progress, ready, completeLesson, setLastLesson, setLessonPosition } =
     useProgress();
   const lesson = lessons.find((l) => l.id === id);
   const [celebrate, setCelebrate] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (lesson) setLastLesson(id);
-  }, [id, lesson, setLastLesson]);
+    if (lesson && ready) setLastLesson(id);
+  }, [id, lesson, ready, setLastLesson]);
   if (!lesson)
     return (
       <div className="empty-state">

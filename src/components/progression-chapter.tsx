@@ -11,47 +11,12 @@ import {
 } from "@/lib/lessons/progression-chapter";
 import { ExplanationSelector, ExplanationSteps } from "./explanations";
 import { LessonReadingLayout } from "./lesson-reading-layout";
-import { PracticeTask, ProgressionPreview, SelfCheck } from "./progression-reader";
+import { SchoolChapter } from "./school-chapter";
+import { PracticeTask, ProgressionPreview, SelfCheck, useReadingPosition } from "./progression-reader";
 import styles from "./progression.module.css";
 
 export function ProgressionChapter() {
-  const { progress } = useProgress();
-  const next = progressionModule.find(lesson => !progress.completedLessons[progressionProgressId(lesson.id)]);
-  return (
-    <div className="exam-page" lang="ru">
-      <header className="exam-heading">
-        <Link className="text-link" href="/learn?track=9%20класс">Все темы 9 класса</Link>
-        <p className="eyebrow">Алгебра · 9 класс</p>
-        <h1>Последовательности и прогрессии</h1>
-        <p>Семь уроков, смешанная самопроверка и отдельная практика для профильного ЕНТ.</p>
-        <div className="exam-actions">
-          <Link className="button" href={progressionChapterPath + "/" + (next?.id ?? "review")}>
-            {next ? "Перейти к уроку" : "К смешанной самопроверке"} <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
-      <ol className={styles.chapter}>
-        {progressionModule.map((lesson, index) => {
-          const key = progressionProgressId(lesson.id);
-          const status = progress.completedLessons[key] ? "Самопроверка пройдена"
-            : progress.lessonPositions[key] ? "Продолжить" : "Открыть";
-          return (
-            <li key={lesson.id}>
-              <Link className="exam-panel exam-horizontal" href={progressionChapterPath + "/" + lesson.id}>
-                <div><small className="muted">Урок {index + 1} · {lesson.reference}</small>
-                  <h2>{lesson.title}</h2><p>{lesson.goal}</p></div>
-                <span className="text-link">{status} <ArrowRight size={16} aria-hidden="true" /></span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="exam-actions">
-        <Link className="button secondary" href={progressionChapterPath + "/review"}>Смешанная самопроверка</Link>
-        <Link className="button secondary" href={untProgressionPracticePath}>Практика профильного ЕНТ</Link>
-      </div>
-    </div>
-  );
+  return <SchoolChapter id="progressions" goals={progressionModule.map(l => l.goal)} practice={untProgressionPracticePath} />;
 }
 
 export function ArithmeticTermLesson() {
@@ -63,6 +28,7 @@ export function ChapterLesson({ lesson, next, children, chapterPath = progressio
   lesson: ProgressionLesson; next: string; children?: ReactNode; chapterPath?: string; positionId?: string;
 }) {
   const { progress, setLessonPosition, completeLesson } = useProgress();
+  useReadingPosition(positionId);
   const heading = useRef<HTMLHeadingElement>(null);
   const steps = [
     { id: "idea", title: "Разберём идею" },
@@ -120,6 +86,7 @@ export function ChapterLesson({ lesson, next, children, chapterPath = progressio
 export function ChapterReview() {
   const { completeLesson, progress } = useProgress();
   const id = progressionProgressId("review");
+  useReadingPosition(id);
   return (
     <article className={`exam-page exam-reader ${styles.preview}`} lang="ru">
       <header className="exam-heading">
