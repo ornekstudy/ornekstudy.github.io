@@ -9,12 +9,15 @@ import Link from "next/link";
 import { untProgressionPracticePath } from "@/lib/lessons/unt-progressions";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardList, ExternalLink, RotateCcw, Route } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardList, ExternalLink, RotateCcw, Route } from "lucide-react";
 import { useAccount } from "./account-boundary";
 import { Formula } from "./explanations";
 import { ExamQuestionForm } from "./exam-question-form";
 import { PracticeScratchpad } from "./practice-scratchpad";
-import { ExamLessonCards, examTopicCta } from "./exam-topic-map";
+import { ExamRoute, examTopicCta } from "./exam-topic-map";
+import { ExamCovers, ExamLandscape } from "./exam-covers";
+import { scope } from "@/lib/exam-program";
+import route from "./exam-route.module.css";
 import { languageNames, useExamText } from "./exam-locale";
 import { addDays, parseDate, todayKey } from "@/lib/dates";
 import {
@@ -160,24 +163,19 @@ function sampleHref(track: TrackId) {
   return "/demo?track=" + track;
 }
 
-function ExamTrackCards({ practice = false }: { practice?: boolean }) {
+function SampleTracks() {
   const { progress } = useProgress();
   const { t, trackName } = useExamText();
   const exam = progress.examPreparation;
   return (
     <div className="exam-cards">
       {trackIds.map(track => {
-        const goal = exam.goals[track];
-        const topics = examTrackTopics(exam, track);
-        const completed = topics.filter(entry => entry.status.complete || entry.skipped).length;
         const { checked, questions } = trackPractice(exam, track);
         return (
-          <Link key={track} className="exam-panel exam-track-choice" href={practice ? sampleHref(track) : examHref(track)} aria-labelledby={"track-" + track}>
+          <Link key={track} className="exam-panel exam-track-choice" href={sampleHref(track)} aria-labelledby={"track-" + track}>
             <h2 id={"track-" + track}>{trackName(track)}</h2>
-            <p>{practice ? t("checkedCount") + " " + checked.length + "/" + questions.length
-              : t("examTopicCount") + " " + completed + "/" + topics.length}</p>
-            {!practice && goal?.target != null && <p>{t("target")} {goal.target}/{examTracks[track].target.max}</p>}
-            <span className="exam-track-card-link">{t(practice ? "examSampleExtra" : "lessonsTab")} <ArrowRight size={16} aria-hidden="true" /></span>
+            <p>{t("checkedCount")} {checked.length}/{questions.length}</p>
+            <span className="exam-track-card-link">{t("examSampleExtra")} <ArrowRight size={16} aria-hidden="true" /></span>
           </Link>
         );
       })}
@@ -317,11 +315,11 @@ export function TodayPage() {
 }
 
 export function PathPage() {
-  const { t } = useExamText();
+  const { t, locale } = useExamText();
   return (
     <div className="exam-page">
-      <PageTitle title={t("prep")}>{t("parallelExams")}</PageTitle>
-      <ExamTrackCards />
+      <PageTitle title={t("prep")}>{localize(["Попробуй первые уроки. У каждого курса свой прогресс.", "Алғашқы сабақтарды көр. Әр курстың нәтижесі бөлек сақталады.", "Try the first lessons. Each course tracks your progress separately."], locale)}</PageTitle>
+      <ExamCovers />
     </div>
   );
 }
@@ -336,23 +334,34 @@ export function ExamTrackPage({ track }: { track: TrackId }) {
   const schoolDomains = config.domains.filter(domain => domain.schoolLessonId);
   return (
     <div className="exam-page">
-      <header className="exam-heading">
-        <Link className="text-link" href="/preparation">{t("allExamTracks")}</Link>
-        <h1>{trackName(track)}</h1>
-        <p>{t("examTopicMapIntro")}</p>
-        <div className="exam-actions">
-          <Action href={"/questions?track=" + track}>{t("drillQuestions")}</Action>
+      <header className={route.header} data-sat={track === "sat-math"}>
+        <Link className="text-link" href="/preparation">← {t("allExamTracks")}</Link>
+        <div className={route.banner}>
+          <ExamLandscape sat={track === "sat-math"} />
+          <div>
+            <h1>{trackName(track)}</h1>
+            <div className={route.shortcuts}>
+              <Link href={"/setup?track=" + track}>{goal?.target != null
+                ? t("target") + " " + goal.target + "/" + config.target.max
+                : t(goal ? "edit" : "addGoal")}</Link>
+              <Link href={"/questions?track=" + track}>{t("drillQuestions")} <ArrowRight size={15} aria-hidden="true"/></Link>
+            </div>
+          </div>
         </div>
       </header>
-      <ExamLessonCards key={track} track={track} />
-      {track === "unt-profile" && (
-        <Link className="exam-panel exam-horizontal" href={untProgressionPracticePath}>
-          <div>
-            <h2>{localize(["Практика по прогрессиям", "Прогрессиялар бойынша жаттығу", "Practice on progressions"], locale)}</h2>
-            <p>{localize(["8 задач по теме с разборами", "Орыс тілінде түсіндірілген 8 есеп", "8 practice questions with explanations in Russian"], locale)}</p>
-          </div>
-        </Link>
-      )}
+      <ExamRoute key={track} track={track} />
+      {track === "unt-profile" && <Link className={route.extra} href={untProgressionPracticePath}>
+        <BookOpen size={18} aria-hidden="true"/>
+        <span>{localize(["Практика по прогрессиям", "Прогрессиялар бойынша жаттығу", "Practice on progressions"], locale)}
+          <small>{localize(["8 задач с разборами", "Орыс тілінде түсіндірілген 8 есеп", "8 questions with explanations in Russian"], locale)}</small>
+        </span>
+        <ArrowRight size={17} aria-hidden="true"/>
+      </Link>}
+      <details className={route.scope}>
+        <summary>{localize(["Что входит в экзамен", "Емтихан мазмұны", "What the exam covers"],locale)} <ChevronDown size={16} aria-hidden="true"/></summary>
+        <p>{localize(scope[track], locale)}</p>
+        <a className="exam-source" href={config.source}>{t("official")} <ExternalLink size={14} aria-hidden="true" /></a>
+      </details>
       <details className="exam-panel exam-disclosure exam-track-extras">
         <summary>{t("examTrackExtras")}</summary>
         {goal && <GoalSummary goal={goal} track={track} />}
@@ -370,8 +379,6 @@ export function ExamTrackPage({ track }: { track: TrackId }) {
             <Link href={"/learn/" + domain.schoolLessonId}>{localize(domain.name, locale)}</Link>
           </li>)}</ul>
         </details>}
-        <a className="exam-source" href={config.source}>{t("official")} <ExternalLink size={14} aria-hidden="true" /></a>
-        <p className="exam-muted">{t("inProgress")}</p>
       </details>
     </div>
   );
@@ -383,7 +390,7 @@ export function DemoPage({ requested, review, questionId }: { requested?: TrackI
   if (!track) return (
     <div className="exam-page">
       <PageTitle title={t("examSampleExtra")}>{t("demoIntro")}</PageTitle>
-      <ExamTrackCards practice />
+      <SampleTracks />
     </div>
   );
 

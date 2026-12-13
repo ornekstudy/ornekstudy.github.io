@@ -1,14 +1,18 @@
 "use client";
 
-import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
+import { reviewHref } from "@/lib/linear-review";
 import { todayKey } from "@/lib/dates";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { examTopicHref, type ExamTopic } from "@/lib/exam-lessons";
-import { examTopicStarted, examTrackTopics, localize, nextExamTopic, skipExamTopic, topicCheckResult, type TrackId } from "@/lib/exams";
+import { examLessonPositionId, examTopicHref, type ExamTopic } from "@/lib/exam-lessons";
+import { examTopicStarted, examTrackTopics, localize, skipExamTopic, topicCheckResult, type TrackId } from "@/lib/exams";
 import { useProgress } from "@/lib/progress";
 import { useExamText } from "./exam-locale";
 import { Formula } from "./explanations";
+import { ArrowRight, Check, ChevronDown, SkipForward } from "lucide-react";
+import { examReaderSteps, examReadingPosition } from "@/lib/exam-reading";
+import { examProgram } from "@/lib/exam-program";
+import css from "./exam-route.module.css";
 
 type TopicState = ReturnType<typeof examTrackTopics>[number];
 
@@ -100,49 +104,69 @@ function QuickCheck({ topic, onDismiss, onSkip }: { topic: ExamTopic; onDismiss:
   );
 }
 
-export function ExamLessonCards({ track }: { track: TrackId }) {
+export function ExamRoute({ track }: { track: TrackId }) {
   const { progress } = useProgress();
   const { locale, t } = useExamText();
   const [quickTopic, setQuickTopic] = useState<ExamTopic | null>(null);
-  const lessonList = useRef<HTMLOListElement>(null);
-  const entries = examTrackTopics(progress.examPreparation, track);
-  const target = reviewLesson(track);
-  const repair = target ? linearReview(progress.examPreparation, todayKey(),target)[0] : undefined;
-  const next = target && repair?.ready ? target.id : nextExamTopic(progress.examPreparation, track, progress.lessonPositions)?.topic.id;
+  const lessonList = useRef<HTMLElement>(null);
+  const { chapters, active, due, completed, total } = examProgram(progress.examPreparation, track, progress.lessonPositions, todayKey());
+  const steps = examReaderSteps(progress.explanationLevel);
+  const currentChapter = Math.max(0, chapters.findIndex(c => c.items.some(i => i.entry.topic.id === active)));
 
-  return (
-    <>
-      <ol className="exam-lesson-cards" ref={lessonList} aria-label={t("examLessons")}>
-        {entries.map((entry, index) => {
-          const { topic, status, skipped } = entry;
-          const recommended = topic.id === next;
-          const title = localize(topic.title, locale);
-          const action = t(examTopicCta(entry, progress.lessonPositions));
-          return <li className="exam-panel exam-lesson-card" key={topic.id} data-recommended={recommended || undefined}>
-            <small>{t("examTopicNumber")} {index + 1} · {topic.minutes} {t("minute")}</small>
-            <h2>{title}</h2>
-            <p>{localize(topic.goal, locale)}</p>
-            {(status.complete || skipped) && <p className="exam-lesson-card-status">
-              {t(skipped ? "examTopicSkipped" : "examTopicDone")}
-            </p>}
-            <div className="exam-lesson-card-actions">
-              {topic.id === target?.id && repair?.ready && <Link className="button" href={reviewHref(track)}>
-                {t(repair.round ? "repairDelayed" : "repairNew")}
-              </Link>}
-              <Link className={recommended && !repair?.ready ? "button" : "button secondary"} href={examTopicHref(topic)}
-                aria-label={action + " · " + title}>{action}</Link>
-              {!status.complete && !skipped && <button className="text-button" type="button"
-                aria-label={t("examKnowTopic") + " · " + title} onClick={() => setQuickTopic(topic)}>{t("examKnowTopic")}</button>}
-            </div>
-          </li>;
-        })}
-      </ol>
-      {quickTopic && <QuickCheck topic={quickTopic} onDismiss={() => setQuickTopic(null)}
-        onSkip={() => requestAnimationFrame(() => {
-          const list = lessonList.current;
-          (list?.querySelector<HTMLAnchorElement>("[data-recommended] a") ??
-            list?.querySelector<HTMLAnchorElement>("a"))?.focus();
-        })} />}
-    </>
-  );
+  return <section className={css.route} ref={lessonList} aria-label={t("examLessons")}>
+    <div className={css.routeTitle}>
+      <h2>{localize(["Маршрут подготовки", "Дайындық бағыты", "Study path"], locale)}</h2>
+      <span>{localize(["Пройдено", "Аяқталды", "Completed"], locale)} {completed}/{total}</span>
+    </div>
+    {chapters.map((chapter, i) => (
+      <details className={css.chapter} key={chapter.items[0].entry.topic.id} open={currentChapter === i}>
+        <summary>
+          <span>{localize(["Глава", "Тарау", "Chapter"],locale)} {i+1}</span>
+          <strong>{localize(chapter.title, locale)}</strong>
+          <small>{chapter.items.reduce((sum, item) => sum + item.entry.topic.minutes, 0)} {t("minute")}</small>
+          <ChevronDown size={18} aria-hidden="true"/>
+        </summary>
+        <ol start={chapter.items[0].number}>
+          {chapter.items.map(({ entry, number, started }) => {
+            const { topic, status, skipped } = entry;
+            const highlight = active === topic.id;
+            const repair = highlight && due;
+            const title = localize(topic.title, locale);
+            const action = t(examTopicCta(entry, progress.lessonPositions));
+            const position = examReadingPosition(topic, steps, status, progress.lessonPositions[examLessonPositionId(topic)]);
+            const state = skipped ? t("examTopicSkipped") : status.complete ? t("examTopicDone")
+              : started ? t("examReadStep") + " " + (steps.indexOf(position.step)+1) + "/" + steps.length
+              : highlight ? localize(["Следующий урок","Келесі сабақ","Up next"],locale)
+              : localize(["Не начат","Басталмады","Not started"],locale);
+            return <li className={css.lesson} key={topic.id} data-current={highlight} data-complete={status.complete}>
+              <span className={css.marker} aria-hidden="true">
+                {skipped ? <SkipForward size={15}/> : status.complete ? <Check size={17}/> : number}
+              </span>
+              <div className={css.lessonBody}>
+                <div className={css.meta}>{state} <span>·</span> {topic.minutes} {t("minute")}</div>
+                <h3><Link href={examTopicHref(topic)} prefetch={false}>{title}</Link></h3>
+                {highlight && <p>{localize(topic.goal,locale)}</p>}
+                <div className={css.actions}>
+                  {repair && <Link className="button" href={reviewHref(track)}>{t(repair.round ? "repairDelayed" : "repairNew")}</Link>}
+                  {highlight && <Link className={repair ? "text-link" : "button"} href={examTopicHref(topic)}
+                    aria-label={action + " · " + title}>{action}<ArrowRight size={16} aria-hidden="true"/></Link>}
+                  {!status.complete && !skipped && <button className={css.skip} type="button"
+                    aria-label={t("examKnowTopic") + " · " + title} onClick={() => setQuickTopic(topic)}>{t("examKnowTopic")}</button>}
+                </div>
+              </div>
+              {!highlight && <ArrowRight size={18} aria-hidden="true"/>}
+            </li>;
+          })}
+        </ol>
+      </details>
+    ))}
+    {quickTopic && <QuickCheck topic={quickTopic} onDismiss={() => setQuickTopic(null)}
+      onSkip={() => requestAnimationFrame(() => {
+        const list = lessonList.current;
+        const link = list?.querySelector<HTMLAnchorElement>("[data-current=true] h3 a") ?? list?.querySelector<HTMLAnchorElement>("h3 a");
+        const chapter = link?.closest("details");
+        if (chapter) chapter.open = true;
+        link?.focus();
+      })} />}
+  </section>;
 }

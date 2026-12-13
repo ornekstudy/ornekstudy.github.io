@@ -130,6 +130,37 @@ test("grade nine systems, trigonometry and probability have complete lessons and
   }
 });
 
+test("exam chapters keep deep links, separate skips and prioritise a due review", () => {
+  const { examProgram } = require("../src/lib/exam-program.ts");
+  const day = "2026-12-13";
+  for (const [track, topics] of Object.entries(examTopics)) {
+    const exam = emptyPreparation();
+    const route = examProgram(exam, track, {}, day);
+    const flat = route.chapters.flatMap(c => c.items);
+    assert.deepEqual(flat.map(i => i.entry.topic.id), topics.map(t => t.id));
+    assert.equal(flat.length, route.total);
+    assert.equal(route.active, topics[0].id);
+    assert.equal(route.completed, 0);
+    assert.ok(route.chapters.every(c => c.items.length && c.title.length === 3 && c.title.every(Boolean)));
+    assert.equal(examProgram(exam, track, { [examLessonPositionId(topics[2])]: "theory" }, day).active, topics[2].id);
+    const skipped = skipExamTopic(exam, topics[0], topics[0].quickCheck.map(q => String(q.answer)));
+    const moved = examProgram(skipped, track, {}, day);
+    assert.equal(moved.active, topics[1].id);
+    assert.equal(moved.completed, 0);
+    assert.ok(moved.chapters[0].items[0].entry.skipped);
+    for (const t of topics) for (const q of [...t.practice,...t.check]) exam.answers[q.id] = String(q.answer);
+    const finished = examProgram(exam, track, {}, day);
+    assert.equal(finished.completed, topics.length);
+    assert.equal(finished.active, undefined);
+    if (track !== "unt-profile") {
+      exam.answers[topics[0].check[0].id] = "999999";
+      const repair = examProgram(exam, track, {}, day);
+      assert.ok(repair.due.ready);
+      assert.equal(repair.active, topics[0].id);
+    }
+  }
+});
+
 test("an account link preserves the lesson and rejects unrelated destinations", () => {
   const { accountEntry, studyDestination } = require("../src/lib/study-entry.ts");
   const lesson = "/preparation/unt-literacy/study/?from=friend#lesson";

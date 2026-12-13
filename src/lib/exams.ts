@@ -48,7 +48,7 @@ export const examTracks: Record<TrackId, ExamTrack> = {
       { id: "functions", name: ["Функции и начала анализа", "Функциялар және анализ бастамалары", "Functions and introductory analysis"], skills: ["functions", "sequences", "derivatives"], schoolLessonId: "derivative" },
       { id: "geometry", name: ["Геометрия", "Геометрия", "Geometry"], skills: ["plane-geometry", "solid-geometry"] },
     ],
-    source: "https://new.testcenter.kz/?lang=ru&page_id=15094",
+    source: "https://testcenter.kz/?page_id=15094&lang=ru",
     practiceSource: "https://new.testcenter.kz/?lang=ru&page_id=28651",
   },
   "unt-literacy": {
@@ -61,7 +61,7 @@ export const examTracks: Record<TrackId, ExamTrack> = {
       { id: "data", name: ["Данные и закономерности", "Деректер мен заңдылықтар", "Data and patterns"], skills: ["read-tables", "patterns", "logic"] },
       { id: "measurement", name: ["Измерения и геометрия", "Өлшемдер және геометрия", "Measurement and geometry"], skills: ["units", "area-volume"] },
     ],
-    source: "https://new.testcenter.kz/?lang=ru&page_id=15094",
+    source: "https://testcenter.kz/?page_id=15094&lang=ru",
     practiceSource: "https://new.testcenter.kz/?lang=ru&page_id=28651",
   },
 };

@@ -36,7 +36,7 @@ export function StudyTabs({ path, location }: { path: string; location: NonNulla
   // Track pages have their own lesson list, and lessons have a direct link back to that list.
   if (path.startsWith("/preparation/")) return null;
   return (
-    <nav className="preparation-tabs" aria-label={t(section.label)} lang={locale}>
+    <nav className="preparation-tabs" data-exams={section.href === "/preparation" || undefined} aria-label={t(section.label)} lang={locale}>
       {section.tabs.map(tab => (
         <Link href={tab.href} key={tab.href} aria-current={active === tab ? (path === tab.href ? "page" : "location") : undefined}>
           {t(tab.label)}
