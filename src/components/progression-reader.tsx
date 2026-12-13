@@ -105,6 +105,7 @@ export function SelfCheck({ questions = progressionCheck, onPass }: {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const score = questions.filter(question => isCorrectAnswer(answers[question.id] ?? "", question.answer)).length;
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -121,7 +122,7 @@ export function SelfCheck({ questions = progressionCheck, onPass }: {
   return (
     <>
       <p>Реши задачи самостоятельно. Разборы откроются после проверки ответов.</p>
-      <form className="exam-answer-form" onSubmit={submit}>
+      <form className="exam-answer-form" onSubmit={submit} ref={form}>
         {questions.map((question, index) => (
           <section key={question.id} className={styles.practice}>
             <h3>{index + 1}. {question.title}</h3>
@@ -133,8 +134,10 @@ export function SelfCheck({ questions = progressionCheck, onPass }: {
               }} />
             {checked && (
               <>
-                <p className="muted">{isCorrectAnswer(answers[question.id], question.answer)
-                  ? "Верно." : `Пока неверно. Правильный ответ: ${question.answer}.`}</p>
+                <div className="exam-feedback" data-correct={isCorrectAnswer(answers[question.id], question.answer)}>
+                  <p>{isCorrectAnswer(answers[question.id], question.answer)
+                    ? "Верно." : "Пока неверно. " + (question.feedback[parseNumericAnswer(answers[question.id])!] ?? question.retry)}</p>
+                </div>
                 <TaskSolution question={question} />
               </>
             )}
@@ -147,9 +150,14 @@ export function SelfCheck({ questions = progressionCheck, onPass }: {
         <div className="exam-feedback" data-correct={score === questions.length}>
           <p role="status">Верных ответов {score} из {questions.length}.</p>
           <button type="button" className="button secondary" onClick={() => {
-            setAnswers({});
+            const retry = score < questions.length;
+            setAnswers(retry ? Object.fromEntries(questions
+              .filter(q => isCorrectAnswer(answers[q.id], q.answer))
+              .map(q => [q.id, answers[q.id]])) : {});
             setChecked(false);
-          }}>Решить снова</button>
+            requestAnimationFrame(() => Array.from(form.current?.querySelectorAll("input") ?? [])
+              .find(input => !input.value)?.focus());
+          }}>{score < questions.length ? "Исправить ошибки" : "Решить снова"}</button>
         </div>
       )}
     </>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useProgress } from "@/lib/progress";
 import { untProgressionPracticePath } from "@/lib/lessons/unt-progressions";
 import {
@@ -58,8 +58,10 @@ export function ArithmeticTermLesson() {
   return <ProgressionPreview course={{ id: progressionProgressId(progressionLegacyTopic), next: progressionChapterPath + "/arithmetic-sum" }} />;
 }
 
-export function ChapterLesson({ lesson, next }: { lesson: ProgressionLesson; next: string }) {
-  const positionId = progressionProgressId(lesson.id);
+export function ChapterLesson({ lesson, next, children, chapterPath = progressionChapterPath,
+  positionId = progressionProgressId(lesson.id) }: {
+  lesson: ProgressionLesson; next: string; children?: ReactNode; chapterPath?: string; positionId?: string;
+}) {
   const { progress, setLessonPosition, completeLesson } = useProgress();
   const heading = useRef<HTMLHeadingElement>(null);
   const steps = [
@@ -82,7 +84,7 @@ export function ChapterLesson({ lesson, next }: { lesson: ProgressionLesson; nex
   }
   return (
     <article className={`stack lesson-reader exam-reader ${styles.preview}`} lang="ru">
-      <Link className="text-link" href={progressionChapterPath}>← К главе</Link>
+      <Link className="text-link" href={chapterPath}>← К главе</Link>
       <header className="page-header"><div>
         <p className="eyebrow">Алгебра · 9 класс · {lesson.reference}</p>
         <h1>{lesson.title}</h1><p className="muted">{lesson.goal}</p>
@@ -101,6 +103,7 @@ export function ChapterLesson({ lesson, next }: { lesson: ProgressionLesson; nex
             {step.id === "idea" && <>
               {level === "foundations" && <div className={styles.note}><p>{lesson.foundations}</p></div>}
               <ExplanationSteps steps={lesson.concept} />
+              {children}
               {level === "advanced" && <div className={styles.note}><ExplanationSteps steps={lesson.deeper} /></div>}
             </>}
             {step.id === "example" && <><ExplanationSteps steps={lesson.examples[0].steps} /><PracticeTask question={lesson.examples[0].task} /></>}

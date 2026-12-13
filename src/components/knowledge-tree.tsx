@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Check, GitBranch, Circle } from "lucide-react";
 import { lessons } from "@/lib/content";
+import { countingPath } from "@/lib/lessons/counting-map";
 import { useProgress } from "@/lib/progress";
 import { topicProgress } from "@/lib/learning";
 const branches = [
@@ -85,6 +86,9 @@ export function KnowledgeTree() {
               <p className="eyebrow">{branch.title}</p>
               <h2>{branch.base}</h2>
               <p>{branch.text}</p>
+              {branch.ids.includes("probability") && <Link href={countingPath} className="text-link">
+                Элементы комбинаторики <ArrowRight size={15} aria-hidden="true" />
+              </Link>}
             </div>
             <div className="lane-label">
               <ArrowDown size={16} /> эти знания пригодятся

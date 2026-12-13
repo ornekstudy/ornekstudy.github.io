@@ -16,6 +16,53 @@ const { activityHref, preparationStep } = require("../src/lib/preparation-flow.t
 const { scratchpadKey, readScratchpadDrawing, maxInkPoints, maxPaperHeight, paperWidth, paperHeight } = require("../src/lib/scratchpad.ts");
 const { drillQuestions, shuffleDrill } = require("../src/lib/exam-drill.ts");
 
+test("grade 9 combinatorics has 30 distinct exercises, valid formulas and a resumable chapter", () => {
+  const katex = require("katex");
+  const { countingLessons, countingReview } = require("../src/lib/lessons/counting.ts");
+  const { countingTopics, countingKey, resumeCounting } = require("../src/lib/lessons/counting-map.ts");
+  const expected = {
+    rules: [5+3,3*2*4,6+4,3*5], permutations: [120,120,720,8*7],
+    arrangements: [6*5,4*3*2,9*8,4*4*3], combinations: [35,28,36,28],
+    constraints: [15*3,28-10,15,36-10], binomial: [6*9,-2*4,15,4*(-27)],
+  };
+  const all = [...countingReview];
+  assert.deepEqual(countingReview.map(q => q.answer), [14,48,210,45,60,60]);
+  assert.deepEqual(countingTopics.map(t => t.id), Object.keys(expected));
+  for (const { id } of countingTopics) {
+    const lesson = countingLessons[id];
+    assert.ok(lesson.foundations && lesson.concept.length && lesson.deeper.length && lesson.takeaway);
+    const tasks = [...lesson.examples.map(e => e.task), ...lesson.check];
+    assert.deepEqual(tasks.map(q => q.answer), expected[id]);
+    all.push(...tasks);
+  }
+  assert.equal(new Set(all.map(q => q.id)).size, 30);
+  for (const question of all) {
+    assert.ok(question.solution.length && question.hints.length === 2 && question.retry);
+    assert.ok(isCorrectAnswer(String(question.answer), question.answer));
+    assert.ok(!isCorrectAnswer("", question.answer));
+  }
+  JSON.stringify([countingLessons, countingReview], (key, value) => {
+    if (key === "formula" && value) katex.renderToString(value, { throwOnError: true, trust: false });
+    return value;
+  });
+  const data = emptyProgress();
+  const date = "2026-12-13";
+  assert.equal(resumeCounting("probability", {}), undefined);
+  data.lastLesson = countingKey("rules");
+  data.lessonPositions[data.lastLesson] = "apply";
+  data.completedLessons.probability = date;
+  const saved = readProgress(JSON.stringify(data));
+  assert.equal(saved.lessonPositions[data.lastLesson], "apply");
+  assert.equal(saved.completedLessons.probability, date);
+  for (const { id } of countingTopics) {
+    assert.equal(resumeCounting(saved.lastLesson, saved.completedLessons).href, "/learn/combinatorics/" + id);
+    saved.completedLessons[countingKey(id)] = date;
+  }
+  assert.equal(resumeCounting(saved.lastLesson, saved.completedLessons).href, "/learn/combinatorics/review");
+  saved.completedLessons[countingKey("review")] = date;
+  assert.equal(resumeCounting(saved.lastLesson, saved.completedLessons), undefined);
+});
+
 test("an account link preserves the lesson and rejects unrelated destinations", () => {
   const { accountEntry, studyDestination } = require("../src/lib/study-entry.ts");
   const lesson = "/preparation/unt-literacy/study/?from=friend#lesson";
