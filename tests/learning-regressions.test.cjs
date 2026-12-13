@@ -606,13 +606,13 @@ test("independently checked answers for all v1 question families", () => {
   const { variantFamilies } = require("../src/lib/drill-variants.ts");
   // With a=4 and b=5, solve each family independently of its stored answer.
   const expected = {
-    "linear-equations": { brackets:8, expression:11, tickets:5 },
+    "linear-equations": { brackets:8, expression:11, tickets:5, bothsides:5 },
     "linear-systems": { eliminate:5, combination:9, tickets:4 },
     "linear-functions": { slope:5, intercept:5, input:5 },
-    "quadratic-equations": { root:4, sum:13, constant:36 },
+    "quadratic-equations": { root:4, sum:13, constant:36, rectangle:4 },
     "quadratic-inequalities": { count:4, largest:5, smallest:-3 },
     "quadratic-vertex": { axis:-4, maximum:5, minimum:5 },
-    percentages: { final:380, initial:400, rate:5 },
+    percentages: { final:380, initial:400, rate:5, remaining:1520 },
     proportions: { scale:20, unit:150, time:5 },
     "arithmetic-mean": { missing:14, combined:14, change:5 },
   };
@@ -622,6 +622,45 @@ test("independently checked answers for all v1 question families", () => {
       assert.equal(q.answer, expected[topic][family], topic + ":" + family);
       assert.ok(q.prompt.every(Boolean) && q.hint.every(Boolean) && q.steps[0].formula);
     }
+  }
+});
+
+test("all new drill variants have valid solutions and distinct diagnostic answers", () => {
+  const { resolveDrill } = require("../src/lib/exam-drill.ts");
+  const katex = require("katex");
+  const cases = [
+    ["sat-math", "linear-equations", "bothsides", (x,a,b) => (a+1)*x+a === a*x+a+b],
+    ["unt-profile", "quadratic-equations", "rectangle", (x,a,b) => x > 0 && x*(x+b) === a*(a+b)],
+    ["unt-literacy", "percentages", "remaining", (x,a,b) => x === (500*a-5*a*b)*4/5],
+  ];
+  for (const [track, topic, family, valid] of cases) {
+    for (let n = 0; n < 240; n++) {
+      const { question } = resolveDrill(track, topic, `variant1:${topic}:${family}:${n}`);
+      const a = 2 + Math.floor(n/16), b = 2 + n%16;
+      assert.ok(valid(question.answer, a, b));
+      assert.ok(!valid(question.mistake.answer, a, b));
+      assert.equal(question.steps.length, 3);
+      for (const step of question.steps) {
+        assert.ok(step.text.every(Boolean));
+        katex.renderToString(step.formula, { throwOnError: true });
+      }
+    }
+  }
+});
+
+test("every exam lesson starts and resumes its own five-question drill", () => {
+  const { lessonDrill, pendingLessonDrill, putRun } = require("../src/lib/training.ts");
+  const { resolveDrill } = require("../src/lib/exam-drill.ts");
+  let exam = emptyPreparation();
+  for (const topic of Object.values(examTopics).flat()) {
+    const run = lessonDrill(exam, topic.track, topic.id);
+    assert.equal(run.order.length, 5);
+    assert.ok(run.order.every(id => resolveDrill(topic.track, topic.id, id)?.topicId === topic.id));
+    exam = putRun(exam, { ...run, index: 2 });
+  }
+  for (const topic of Object.values(examTopics).flat()) {
+    assert.equal(pendingLessonDrill(exam, topic.track, topic.id).index, 2);
+    assert.equal(lessonDrill(exam, topic.track, topic.id).topic, topic.id);
   }
 });
 

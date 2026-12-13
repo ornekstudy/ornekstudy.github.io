@@ -12,5 +12,5 @@ export default async function Page({ params }: PageProps<"/preparation/[track]/s
   if (!isTrackId(track)) notFound();
   const topic = examTopics[track].slice(1).find(item => item.id === id);
   if (!topic) notFound();
-  return <ExamLessonPage key={topic.id} topic={topic} />;
+  return <ExamLessonPage key={topic.id} topicId={topic.id} />;
 }

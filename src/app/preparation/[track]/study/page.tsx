@@ -10,5 +10,5 @@ export function generateStaticParams() {
 export default async function Page({ params }: PageProps<"/preparation/[track]/study">) {
   const { track } = await params;
   if (!isTrackId(track)) notFound();
-  return <ExamLessonPage key={track} topic={examTopics[track][0]} />;
+  return <ExamLessonPage key={track} topicId={examTopics[track][0].id} />;
 }

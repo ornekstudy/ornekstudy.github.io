@@ -4,11 +4,11 @@ import { todayKey } from "@/lib/dates";
 import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { lessonDrill, putRun } from "@/lib/training";
+import { lessonDrill, pendingLessonDrill, putRun } from "@/lib/training";
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, RotateCcw } from "lucide-react";
 import { isCorrectAnswer } from "@/lib/answers";
-import { examLessonPositionId, examTopicHref, type ExamLessonQuestion, type ExamStudyStep, type ExamTopic } from "@/lib/exam-lessons";
+import { examLessonPositionId, examTopicHref, findExamTopic, type ExamLessonQuestion, type ExamStudyStep } from "@/lib/exam-lessons";
 import { examReaderSteps, examReadingPosition, type ExamReaderStep } from "@/lib/exam-reading";
 import { examReadingNotes } from "@/lib/exam-reader-content";
 import { examLessonProgress, examTrackTopics, localize, sampleResult, type Locale, type Localized } from "@/lib/exams";
@@ -112,7 +112,10 @@ function LessonQuestion({ question, questionLanguage, guided }: {
   );
 }
 
-export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
+export function ExamLessonPage({ topicId }: { topicId: string }) {
+  const topic = findExamTopic(topicId);
+  if (!topic) throw new Error("Unknown exam lesson");
+  const lesson = topic;
   const { progress, setLessonPosition, updateExam, ready } = useProgress();
   const router = useRouter();
   const { locale, t, trackName } = useExamText();
@@ -160,7 +163,8 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
   const awaitingAnswer = question !== undefined && progress.examPreparation.answers[question.id] === undefined;
   const canAdvance = !awaitingAnswer && (hasNextQuestion || (following !== undefined && !unavailable(following)));
 
-  const offersDrill = track === "unt-literacy" && lesson.id === "percentages";
+  const nextHref = nextLesson ? examTopicHref(nextLesson.topic) : lessonHref;
+  const pendingDrill = step === "summary" && pendingLessonDrill(progress.examPreparation, track, lesson.id);
   function startLessonDrill() {
     if (!ready) return;
     const run = lessonDrill(progress.examPreparation, track, lesson.id);
@@ -188,13 +192,13 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
         <span className="pill"><Clock3 size={15} aria-hidden="true" />{lesson.minutes} {t("minute")}</span>
       </header>
       <ExplanationSelector locale={locale} />
-      <LessonReadingLayout steps={steps.map(stage => ({ id: stage, title: t(stepTitles[stage]), disabled: unavailable(stage) }))}
+      <LessonReadingLayout nextHref={nextHref} steps={steps.map(stage => ({ id: stage, title: t(stepTitles[stage]), disabled: unavailable(stage) }))}
         index={current} onStep={i => go(steps[i])} outlineLabel={t("examLessonStages")}
         progressText={t("examReadStep") + " " + (current + 1) + " / " + steps.length}
         progressLabel={t("examLessonStages")} note={t("examReadSaved")} backLabel={t("examLessonBack")}
         onBack={index > 0 ? () => go(step, index - 1) : undefined}
         next={step === "summary"
-          ? <Link className={offersDrill || repair?.ready ? "button secondary" : "button"} href={nextLesson ? examTopicHref(nextLesson.topic) : lessonHref}>
+          ? <Link className="button secondary" href={nextHref}>
             {t(nextLesson ? "examTopicNext" : "examQuickCancel")}<ArrowRight size={16} aria-hidden="true" />
           </Link>
           : <button className="button" type="button" disabled={!canAdvance}
@@ -233,10 +237,10 @@ export function ExamLessonPage({ topic: lesson }: { topic: ExamTopic }) {
               {t("examLessonCheck")}: {status.correctChecks}/{lesson.check.length}
             </h3>
             <p>{t(allChecksCorrect ? "examLessonStrong" : reviewLesson(track)?.id === lesson.id ? "repairFirstScore" : "examLessonWeak")}</p>
-            {offersDrill && <p><button className="button" type="button" disabled={!ready} onClick={startLessonDrill}>
-              {t("percentLessonDrill")}<ArrowRight size={16} aria-hidden="true" />
-            </button></p>}
-            {repair && <p><Link className={offersDrill ? "text-link" : "button"} href={reviewHref(track)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
+            <p><button className="button" type="button" disabled={!ready} onClick={startLessonDrill}>
+              {t(pendingDrill ? "resumeRound" : "lessonDrill")}<ArrowRight size={16} aria-hidden="true" />
+            </button></p>
+            {repair && <p><Link className="text-link" href={reviewHref(track)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
             <button className="button secondary" type="button" onClick={() => go("check")}>{t("reviewSample")}</button>
           </div>
         </>}

@@ -98,6 +98,8 @@ export function ProgressProvider({
   const [conflict, setConflict] = useState(false);
   const [guestImport, setGuestImport] = useState<GuestImportState>("none");
   const acknowledged = useRef(emptyProgress());
+  // Compare the last validated payload before doing a full cross-tab merge.
+  const guestPayload = useRef<string | null>(null);
   const current = useRef(progress),
     loaded = useRef(false),
     revision = useRef(0),
@@ -125,9 +127,13 @@ export function ProgressProvider({
     if (!userId) {
       if (!pending.current) return;
       try {
-        const stored = readProgress(localStorage.getItem(STORAGE_KEY));
-        const merged = mergeProgress(acknowledged.current, current.current, stored, choice);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const merged = stored === guestPayload.current && !conflicted.current
+          ? readProgress(JSON.stringify(current.current))
+          : mergeProgress(acknowledged.current, current.current, readProgress(stored), choice);
+        const serialized = JSON.stringify(merged);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        guestPayload.current = serialized;
         current.current = merged;
         acknowledged.current = merged;
         setProgress(merged);
@@ -242,7 +248,11 @@ export function ProgressProvider({
           restored = readProgress(JSON.stringify(result.progress));
           revision.current = result.revision;
           acknowledged.current = restored;
-        } else restored = readProgress(localStorage.getItem(STORAGE_KEY));
+        } else {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          restored = readProgress(stored);
+          guestPayload.current = stored;
+        }
         if (cancelled) return;
         acknowledged.current = restored;
         if (userId) setGuestImport(guestImportState(userId));
@@ -313,7 +323,9 @@ export function ProgressProvider({
           return;
         }
         try {
-          const value = readProgress(localStorage.getItem(STORAGE_KEY));
+          const stored = localStorage.getItem(STORAGE_KEY);
+          const value = readProgress(stored);
+          guestPayload.current = stored;
           current.current = value;
           acknowledged.current = value;
           setProgress(value);

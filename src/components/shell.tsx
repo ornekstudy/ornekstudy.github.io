@@ -13,13 +13,13 @@ import { StudyIntro } from "./study-intro";
 import { accountEntry } from "@/lib/study-entry";
 import { BrandImage } from "./brand-image";
 import { LocaleControl, useExamText } from "./exam-locale";
-import { FocusToggle } from "./learning-feedback";
 import { StudyTabs, studyLocation } from "./study-navigation";
 import { useProgress } from "@/lib/progress";
 import { playSound } from "@/lib/sounds";
 import { accountsOrigin } from "@/lib/published-site";
 
 const Formula = dynamic(() => import("./explanations").then(module => module.Formula));
+const FocusToggle = dynamic(() => import("./learning-feedback").then(module => module.FocusToggle));
 
 const primary = [
   { href: "/today", label: "today", icon: House, tone: "today" },

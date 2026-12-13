@@ -88,7 +88,7 @@ export function ChapterLesson({ lesson, next }: { lesson: ProgressionLesson; nex
         <h1>{lesson.title}</h1><p className="muted">{lesson.goal}</p>
       </div></header>
       <ExplanationSelector />
-      <LessonReadingLayout steps={steps} index={index} onStep={go}
+      <LessonReadingLayout steps={steps} index={index} onStep={go} nextHref={next}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока" progressText={`Шаг ${index + 1} из ${steps.length}`}
         note={completed ? "Самопроверка пройдена" : "Шаг урока сохраняется"}
         next={isLast ? <Link className="button" href={next}>{next.endsWith("/review") ? "К самопроверке главы" : "Следующий урок"}

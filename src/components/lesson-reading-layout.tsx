@@ -1,12 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 type ReaderStep = { id: string; title: string; disabled?: boolean };
 
 export function LessonReadingLayout({ steps, index, onStep, outlineLabel, progressLabel, progressText,
-  note, backLabel = "Назад", onBack, next, outlineLink, children }: {
+  note, backLabel = "Назад", onBack, next, nextHref, outlineLink, children }: {
   steps: ReaderStep[];
   index: number;
   onStep: (index: number) => void;
@@ -17,9 +18,19 @@ export function LessonReadingLayout({ steps, index, onStep, outlineLabel, progre
   backLabel?: string;
   onBack?: () => void;
   next: ReactNode;
+  nextHref?: string;
   outlineLink?: ReactNode;
   children: ReactNode;
 }) {
+  const router = useRouter();
+  const nearEnd = index >= steps.length - 2;
+  useEffect(() => {
+    if (!nearEnd || !nextHref) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || connection?.effectiveType?.includes("2g")) return;
+    router.prefetch(nextHref);
+  }, [nearEnd, nextHref, router]);
+
   return (
     <>
       <div className="reader-progress">

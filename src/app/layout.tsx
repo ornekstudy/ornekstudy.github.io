@@ -30,7 +30,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      {accountsOrigin && <head><link rel="preconnect" href={accountsOrigin} crossOrigin="use-credentials" /></head>}
+      {accountsOrigin && <head>
+        <link rel="preload" as="fetch" href={accountsOrigin + "/api/site-session"} crossOrigin="use-credentials" />
+      </head>}
       <body>
         <AccountBoundary>
           <Shell compactAccount={Boolean(studySiteOrigin)}>{children}</Shell>

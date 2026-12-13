@@ -46,8 +46,8 @@ function useWords() {
 function IntroHeader({ destination = "/today" }: { destination?: string }) {
   const { t } = useExamText();
   return <header className="intro-nav">
-    <Link href="/" aria-label="Ornek Study"><BrandImage variant="wordmark" /></Link>
-    <div><LocaleControl /><Link className="intro-login" href={accountEntry(destination)}>{t("signIn")} <ArrowRight size={16} /></Link></div>
+    <Link href="/" prefetch={false} aria-label="Ornek Study"><BrandImage variant="wordmark" /></Link>
+    <div><LocaleControl /><Link className="intro-login" prefetch={false} href={accountEntry(destination)}>{t("signIn")} <ArrowRight size={16} /></Link></div>
   </header>;
 }
 
@@ -70,7 +70,7 @@ function CoursePreview() {
             <strong>{localize(first.title, locale)}</strong><ArrowRight size={20}/>
           </Link>
           <div className="course-next">{w("next")}</div>
-          {following.map(topic => <Link className="course-row" key={topic.id} href={examTopicHref(topic)}><span>{localize(topic.title, locale)}</span><ChevronRight size={15}/></Link>)}
+          {following.map(topic => <Link className="course-row" prefetch={false} key={topic.id} href={examTopicHref(topic)}><span>{localize(topic.title, locale)}</span><ChevronRight size={15}/></Link>)}
         </div>
       </div>
     </div>

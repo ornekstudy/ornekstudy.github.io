@@ -200,7 +200,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
         </div>
       </header>
       <ExplanationOptions value={level} onChange={course ? setExplanationLevel : setPreviewLevel} />
-      <LessonReadingLayout steps={stages} index={selected} onStep={go}
+      <LessonReadingLayout steps={stages} index={selected} onStep={go} nextHref={course?.next}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока"
         progressText={`Шаг ${selected + 1} из ${stages.length}`}
         note={course ? "Шаг урока сохраняется" : "Ответы хранятся до обновления страницы"}

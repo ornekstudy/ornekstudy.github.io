@@ -22,11 +22,14 @@ export function unfinishedDrill(run: TrainingRun) {
   return run.index < run.order.length - 1 || !answer || !trainingResult(run, id, answer.last);
 }
 
+export function pendingLessonDrill(exam: ExamPreparation, track: TrackId, topic: string) {
+  return latestRuns(exam).find(run => run.track === track && run.topic === topic && run.order.length === 5 && unfinishedDrill(run));
+}
+
 export function lessonDrill(exam: ExamPreparation, track: TrackId, topic: string) {
-  const runs = latestRuns(exam).filter(run => run.kind === "drill");
-  const active = runs.find(run => run.track === track && run.topic === topic && run.order.length === 5 && unfinishedDrill(run));
+  const active = pendingLessonDrill(exam, track, topic);
   if (active) return active;
-  const recent = runs.slice(0, 3).flatMap(run => run.order);
+  const recent = latestRuns(exam).filter(run => run.kind === "drill").slice(0, 3).flatMap(run => run.order);
   return createRun(track, "drill", topic, generateDrill(track, topic, 5, recent));
 }
 

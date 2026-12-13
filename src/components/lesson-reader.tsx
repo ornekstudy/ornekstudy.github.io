@@ -86,7 +86,7 @@ export function LessonDetail({ id }: { id: string }) {
       </header>
       <LessonWorkspaceAction lesson={lesson} />
       <ExplanationSelector />
-      <LessonReadingLayout steps={blocks} index={index} onStep={go}
+      <LessonReadingLayout steps={blocks} index={index} onStep={go} nextHref={`/practice?lesson=${id}`}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока"
         progressText={`Шаг ${index + 1} из ${blocks.length}`}
         note={complete ? "Урок отмечен изученным" : "Место сохраняется автоматически"}
