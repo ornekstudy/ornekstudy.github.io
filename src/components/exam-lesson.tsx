@@ -20,6 +20,7 @@ import { ExplanationSelector, ExplanationSteps, Formula } from "./explanations";
 import { FocusToggle } from "./learning-feedback";
 import { LessonReadingLayout } from "./lesson-reading-layout";
 import { PracticeScratchpad } from "./practice-scratchpad";
+import { ExamFigure } from "./exam-figures";
 
 const stepTitles = {
   idea: "examReadIdea",
@@ -38,6 +39,15 @@ function StepList({ steps, titles }: { steps: readonly ExamStudyStep[]; titles?:
   return <ExplanationSteps steps={steps.map(({ text, formula }, i) => ({
     title: titles?.[i] && localize(titles[i], locale), text: localize(text, locale), formula,
   }))} />;
+}
+
+function Translation({ prompt }: { prompt: Localized }) {
+  const { locale } = useExamText();
+  if (locale === "en" || localize(prompt, locale) === prompt[2]) return null;
+  return <details className="exam-disclosure exam-hint">
+    <summary>{locale === "kk" ? "Шарттың аудармасы" : "Перевод условия"}</summary>
+    <p>{localize(prompt, locale)}</p>
+  </details>;
 }
 
 function LessonQuestion({ question, questionLanguage, guided }: {
@@ -79,6 +89,7 @@ function LessonQuestion({ question, questionLanguage, guided }: {
     <>
       <p lang={questionLanguage} className="exam-lesson-question">{localize(question.prompt, questionLanguage)}</p>
       {question.formula && <Formula value={question.formula} />}
+      {guided && questionLanguage === "en" && <Translation prompt={question.prompt} />}
       {(saved === undefined || (guided && !correct)) && (
         <>
           <form className="exam-answer-form" noValidate onSubmit={check}>
@@ -136,8 +147,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
   const pool = step === "practice" || step === "check" ? lesson[step] : null;
   const question = pool?.[index];
   const examLanguage = progress.examPreparation.goals[track]?.language;
-  const questionLanguage = step === "check" && track === "sat-math" ? "en"
-    : track !== "sat-math" ? examLanguage ?? locale : locale;
+  const questionLanguage = track === "sat-math" ? "en" : examLanguage ?? locale;
   const lessonHref = "/preparation/" + track;
 
   function go(stage: ExamReaderStep, questionIndex?: number) {
@@ -218,8 +228,12 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
         {step === "basics" && <StepList steps={[notes.foundation]} />}
         {step === "theory" && <StepList steps={lesson.theory} titles={notes.theoryTitles} />}
         {step === "example" && <>
-          <p className="example-prompt">{localize(lesson.example.prompt, locale)}</p>
+          <p className="example-prompt" lang={track === "sat-math" ? "en" : locale}>
+            {localize(lesson.example.prompt, track === "sat-math" ? "en" : locale)}
+          </p>
           {lesson.example.formula && <Formula value={lesson.example.formula} />}
+          {track === "sat-math" && <Translation prompt={lesson.example.prompt} />}
+          <ExamFigure id={lesson.id} locale={locale} />
           <StepList steps={lesson.example.steps} titles={notes.exampleTitles} />
         </>}
         {step === "deeper" && <StepList steps={[notes.deeper]} />}

@@ -1,7 +1,9 @@
 import type { Localized } from "./exams";
 import type { ExamStudyStep } from "./exam-lessons";
 
-type ReadingNotes = {
+import { chapterNotes } from "./exam-chapters";
+
+export type ReadingNotes = {
   idea: Localized;
   foundation: ExamStudyStep;
   theoryTitles: readonly Localized[];
@@ -12,6 +14,7 @@ type ReadingNotes = {
 };
 
 export const examReadingNotes: Record<string, ReadingNotes> = {
+  ...chapterNotes,
   "linear-equations": {
     idea: ["Представь весы: две чаши уравновешены, но на одной лежит коробка с неизвестным весом. Чтобы узнать её вес, снимай с обеих чаш одинаковый груз. В уравнении это и есть действие с обеими частями.", "Таразының екі табағы тең тұр делік. Бірінде салмағы белгісіз қорап бар. Оның салмағын табу үшін екі табақтан да бірдей жүк ал. Теңдеуде дәл осылай екі жаққа бірдей амал қолданамыз.", "Imagine a balanced scale with a box of unknown weight. Remove the same weight from both pans to keep it balanced. In an equation, that means applying the same operation to both sides."],
     foundation: { text: ["x обозначает число, которое мы пока не знаем. В x + 4 = 11 прибавление 4 скрывает x. Вычти 4 слева и справа, чтобы его найти. Проверка: 7 + 4 = 11.", "x — әзірге белгісіз сан. x + 4 = 11 теңдеуінде x-ті табу үшін екі жақтан да 4-ті азайт. Тексеру: 7 + 4 = 11.", "x is a number we do not know yet. In x + 4 = 11, undo the addition by subtracting 4 on both sides. Check: 7 + 4 = 11."], formula: "x+4-4=11-4\\quad\\Rightarrow\\quad x=7" },

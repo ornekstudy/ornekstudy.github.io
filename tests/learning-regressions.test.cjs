@@ -376,6 +376,12 @@ test("exam study content has distinct practice and check questions with valid fo
     percentages: [13500, 13000, 17600, 15000, 22500], "linear-systems": [6, 4, 5, 3],
     "quadratic-inequalities": [2, 0, 6, 3], proportions: [2100, 60, 15, 120],
     "linear-functions": [2, -3], "quadratic-vertex": [-2, 9], "arithmetic-mean": [12, 9],
+    "sequence-term": [29,-3,20,19], "sequence-sum": [100,77,28,236],
+    "median-range": [7,8,22,5], "frequency-tables": [11,23,18,55],
+    "linear-models": [38,54,18,35], "linear-inequalities": [17,4,22,19],
+    "geometric-term": [16,18,3,-27], "geometric-sum": [13,18,-5,600],
+    "boundary-length": [18,18,19,81], "area-scale": [12,15,36,52],
+    "sat-factors": [5,4,7,3], "sat-vertex": [7,-18,4,1],
   };
   const ids = new Set(samples.map(item => item.id));
   for (const lesson of Object.values(examTopics).flat()) {
@@ -760,6 +766,18 @@ test("independently checked answers for all v1 question families", () => {
     percentages: { final:380, initial:400, rate:5, remaining:1520 },
     proportions: { scale:20, unit:150, time:5 },
     "arithmetic-mean": { missing:14, combined:14, change:5 },
+    "sequence-term": { forward:39, gap:-5, position:6, back:4 },
+    "sequence-sum": { ends:265, odd:133, last:29, pages:172 },
+    "median-range": { middle:14, even:14, range:9, shifted:8 },
+    "frequency-tables": { count:13, missing:10, total:23, share:90 },
+    "linear-models": { start:25, change:20, fee:4, predict:29 },
+    "linear-inequalities": { strict:4, negative:5, boxes:6, limit:5 },
+    "geometric-term": { next:100, shrink:4, ratio:5, alternate:-500 },
+    "geometric-sum": { three:124, first:4, signed:-416, savings:120 },
+    "boundary-length": { fence:26, width:4, wall:17, gate:31 },
+    "area-scale": { tiles:36, cut:42, scale:100, path:22 },
+    "sat-factors": { greater:5, smaller:4, constant:36, intercept:4 },
+    "sat-vertex": { peak:9, where:-4, axis:5, complete:5 },
   };
   for (const [topic, families] of Object.entries(variantFamilies)) {
     for (const [family, make] of Object.entries(families)) {
@@ -791,6 +809,106 @@ test("all new drill variants have valid solutions and distinct diagnostic answer
       }
     }
   }
+});
+
+test("new chapters validate every seed, diagnostic, equation and quick check", () => {
+  const { resolveDrill } = require("../src/lib/exam-drill.ts");
+  const { chapterFamilies } = require("../src/lib/exam-chapters");
+  const katex = require("katex");
+  const series = (a,b,n) => Array.from({length:n}, (_,i) => a + i*b);
+  const sum = numbers => numbers.reduce((v,x) => v+x,0);
+  const sorted = numbers => numbers.sort((x,y) => x-y);
+  const rules = {
+    "geometric-term": {
+      next:(x,a,b)=>x/(a*b)===b, shrink:(x,a,b)=>x*b**3===a*b*b*b,
+      ratio:(x,a,b)=>x>0 && a*x*x===a*b*b, alternate:(x,a,b)=>x===a*(-b)**3
+    },
+    "geometric-sum": {
+      three:(x,a,b)=>x===a+a*b+a*b*b, first:(x,a,b)=>x+x*b+x*b*b===a*(1+b+b*b),
+      signed:(x,a,b)=>x===a-a*b+a*b*b-a*b**3, savings:(x,a,b)=>x===a*b+a*b*b
+    },
+    "boundary-length": {
+      fence:(x,a,b)=>x===a+a+b+a+a+b, width:(x,a,b)=>2*(x+a+b)===4*a+2*b,
+      wall:(x,a,b)=>x+(a+b)===2*(a+a+b), gate:(x,a,b)=>x+b===4*(a+b)
+    },
+    "area-scale": {
+      tiles:(x,a,b)=>x/a===a+b, cut:(x,a,b)=>x+6===(a+2)*(b+3),
+      scale:(x,a,b)=>x/b**2===a, path:(x,a,b)=>x===2*(a+2)+2*b
+    },
+    "sat-factors": {
+      greater:(x,a,b)=>(x+a)*(x-b)===0 && x>0,
+      smaller:(x,a,b)=>x*x-(2*a+b)*x+a*(a+b)===0 && x<(2*a+b)/2,
+      constant:(x,a,b)=>a*a-(2*a+b)*a+x===0,
+      intercept:(x,a,b)=>x>0 && x*x+b*x-a*(a+b)===0
+    },
+    "sat-vertex": {
+      peak:(x,a,b)=>x===a+b, where:(x,a,b)=>(x+a)**2+b===b,
+      axis:(x,a,b)=>x+a===a+2*b-x, complete:(x,a,b)=>a*a-2*a*a+a*a+b===x
+    },
+    "sequence-term": {
+      forward:(x,a,b) => x === series(a,b,8).at(-1),
+      gap:(x,a,b) => a+5*b+5*x === a,
+      position:(x,a,b) => series(a,b,x).at(-1) === a+(a+1)*b,
+      back:(x,a,b) => series(x,b,6)[3] === a+3*b && x+5*b === a+5*b
+    },
+    "sequence-sum": {
+      ends:(x,a,b) => x === sum(series(a,b,10)),
+      odd:(x,a,b) => x === sum(series(a,b,7)),
+      last:(x,a,b) => sum(series(a,(x-a)/5,6)) === 3*(2*a+5*b),
+      pages:(x,a,b) => x === sum(series(a,b,8))
+    },
+    "median-range": {
+      middle:(x,a,b) => x === sorted([a+b,a+2*b,a,a+4*b,a+3*b])[2],
+      even:(x,a,b) => 2*x === sum(sorted([a+3*b,a,a+4*b+1,a+b]).slice(1,3)),
+      range:(x,a,b) => x === Math.max(-a,b,0)-Math.min(-a,b,0),
+      shifted:(x,a,b) => x === sorted([a,a+2,a+4,a+6,a+b+8])[2]
+    },
+    "frequency-tables": {
+      count:(x,a,b) => x === sum([a,b,4]),
+      missing:(x,a,b) => x+a+b === 2*a+2*b+1,
+      total:(x,a,b) => x === sum([a,b,b,3,3,3]),
+      share:(x,a,b) => 40*x === (b+(40-a-b))*100
+    },
+    "linear-models": {
+      start:(x,a,b) => x-5*a === b,
+      change:(x,a,b) => x === (a*(b+2)+12)-(a*2+12),
+      fee:(x,a,b) => 5*(a+2*b-x) === 2*(a+5*b-x),
+      predict:(x,a,b) => (x-a)*2 === (a+2*b-a)*5
+    },
+    "linear-inequalities": {
+      strict:(x,a,b) => a*x+3<a*b+3 && a*(x+1)+3>=a*b+3,
+      negative:(x,a,b) => a*b+7-a*x<=7 && a*b+7-a*(x-1)>7,
+      boxes:(x,a,b) => a*x>=a*b+1 && a*(x-1)<a*b+1,
+      limit:(x,a,b) => a*x+10<=a*b+11 && a*(x+1)+10>a*b+11
+    }
+  };
+  const quick = {
+    "geometric-term":[3,32], "geometric-sum":[15,42], "boundary-length":[18,15],
+    "area-scale":[24,32], "sat-factors":[-4,4], "sat-vertex":[2,-3],
+    "sequence-term":[19,-2], "sequence-sum":[34,70], "median-range":[5,8],
+    "frequency-tables":[9,50], "linear-models":[9,-2], "linear-inequalities":[4,6]
+  };
+  const seen = new Set();
+  for (const [id,families] of Object.entries(chapterFamilies)) {
+    const lesson = Object.values(examTopics).flat().find(t => t.id === id);
+    assert.deepEqual(lesson.quickCheck.map(q=>q.answer),quick[id]);
+    for (const family of Object.keys(families)) {
+      for (let i=0;i<240;i++) {
+        const {question:q} = resolveDrill(lesson.track,id,"variant1:"+id+":"+family+":"+i);
+        const a=2+Math.floor(i/16), b=2+i%16;
+        const valid=rules[id][family];
+        assert.ok(valid(q.answer,a,b),q.id);
+        assert.ok(!valid(q.mistake.answer,a,b),q.id);
+        const signature = q.prompt[0]+q.formula;
+        assert.ok(!seen.has(signature),q.id);
+        seen.add(signature);
+        assert.ok(q.steps.length>=2 && q.steps.every(s=>s.text.every(Boolean)));
+        for (const f of [q.formula,...q.steps.map(s=>s.formula)].filter(Boolean))
+          katex.renderToString(f,{throwOnError:true});
+      }
+    }
+  }
+  assert.equal(seen.size,11520);
 });
 
 test("every exam lesson starts and resumes its own five-question drill", () => {

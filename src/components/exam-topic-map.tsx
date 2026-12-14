@@ -31,7 +31,7 @@ function QuickCheck({ topic, onDismiss, onSkip }: { topic: ExamTopic; onDismiss:
   const dialogTitle = useRef<HTMLHeadingElement>(null);
   const questionHeading = useRef<HTMLParagraphElement>(null);
   const passed = result === topic.quickCheck.length;
-  const language = topic.track === "sat-math" ? locale : progress.examPreparation.goals[topic.track]?.language ?? locale;
+  const language = topic.track === "sat-math" ? "en" : progress.examPreparation.goals[topic.track]?.language ?? locale;
 
   useEffect(() => {
     const element = dialog.current;

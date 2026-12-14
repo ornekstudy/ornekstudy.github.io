@@ -1,6 +1,7 @@
 import type { Localized, TrackId } from "./exams";
 import { followupTopics } from "./exam-followup-lessons";
 import { thirdTopics } from "./exam-third-lessons";
+import { chapterTopics } from "./exam-chapters";
 
 export type ExamStudyStep = { text: Localized; formula?: string };
 
@@ -282,9 +283,9 @@ const starterTopics: Record<TrackId, ExamTopic> = {
 };
 
 export const examTopics: Record<TrackId, readonly [ExamTopic, ...ExamTopic[]]> = {
-  "sat-math": [starterTopics["sat-math"], followupTopics["sat-math"], thirdTopics["sat-math"]],
-  "unt-profile": [starterTopics["unt-profile"], followupTopics["unt-profile"], thirdTopics["unt-profile"]],
-  "unt-literacy": [starterTopics["unt-literacy"], followupTopics["unt-literacy"], thirdTopics["unt-literacy"]],
+  "sat-math": [starterTopics["sat-math"], followupTopics["sat-math"], thirdTopics["sat-math"], ...chapterTopics["sat-math"]],
+  "unt-profile": [starterTopics["unt-profile"], followupTopics["unt-profile"], thirdTopics["unt-profile"], ...chapterTopics["unt-profile"]],
+  "unt-literacy": [starterTopics["unt-literacy"], followupTopics["unt-literacy"], thirdTopics["unt-literacy"], ...chapterTopics["unt-literacy"]],
 };
 
 const allTopics = Object.values(examTopics).flat();

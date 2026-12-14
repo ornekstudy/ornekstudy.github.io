@@ -1,5 +1,6 @@
 import type { ExamLessonQuestion } from "./exam-lessons";
 import type { Localized } from "./exams";
+import { chapterFamilies } from "./exam-chapters";
 
 type Variant = Omit<ExamLessonQuestion, "id">;
 type Family = (a: number, b: number) => Variant;
@@ -11,6 +12,7 @@ function task(prompt: Localized, formula: string, answer: number, hint: Localize
 
 // The v1 ID encodes the family and both inputs. Keep these recipes stable for saved rounds.
 export const variantFamilies: Record<string, Record<string, Family>> = {
+  ...chapterFamilies,
   "linear-equations": {
     bothsides: (a, b) => ({
       prompt: words("Найди x.", "x-ті тап.", "What is the value of x?"),

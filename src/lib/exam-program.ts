@@ -6,32 +6,38 @@ const headings: Record<TrackId, Record<string, Localized>> = {
   "unt-profile": {
     "quadratic-equations": ["Уравнения и неравенства", "Теңдеулер мен теңсіздіктер", "Equations and inequalities"],
     "quadratic-vertex": ["Квадратичная функция", "Квадраттық функция", "Quadratic function"],
+    "sequence-term": ["Арифметическая прогрессия", "Арифметикалық прогрессия", "Arithmetic sequences"],
+    "geometric-term": ["Геометрическая прогрессия", "Геометриялық прогрессия", "Geometric sequences"],
   },
   "unt-literacy": {
     percentages: ["Величины и зависимости", "Шамалар мен тәуелділіктер", "Quantities and relationships"],
-    "arithmetic-mean": ["Анализ данных", "Деректерді талдау", "Data analysis"],
+    "arithmetic-mean": ["Среднее арифметическое", "Арифметикалық орта", "Arithmetic mean"],
+    "median-range": ["Статистика и таблицы", "Статистика және кестелер", "Statistics and tables"],
+    "boundary-length": ["Периметр и площадь", "Периметр және аудан", "Perimeter and area"],
   },
   "sat-math": {
     "linear-equations": ["Уравнения и системы", "Теңдеулер мен жүйелер", "Equations and systems"],
     "linear-functions": ["Линейные функции", "Сызықтық функциялар", "Linear functions"],
+    "linear-models": ["Модели и неравенства", "Модельдер мен теңсіздіктер", "Models and inequalities"],
+    "sat-factors": ["Квадратные уравнения и графики", "Квадрат теңдеулер мен графиктер", "Quadratic equations and graphs"],
   },
 };
 
 export const scope: Record<TrackId, Localized> = {
   "unt-profile": [
-    "Сейчас доступны квадратные уравнения, неравенства и вершина параболы. По прогрессиям есть отдельная практика. В ЕНТ также входят преобразования выражений, системы, тригонометрия, анализ, геометрия и векторы.",
-    "Қазір квадрат теңдеулер, теңсіздіктер және параболаның төбесі бойынша сабақтар бар. Прогрессияларға арналған жаттығулар бөлек берілген. ҰБТ-да өрнектерді түрлендіру, жүйелер, тригонометрия, анализ, геометрия және векторлар да кездеседі.",
-    "Current lessons cover quadratic equations, inequalities and the vertex of a parabola. Progressions have separate practice. The UNT also covers expressions, systems, trigonometry, analysis, geometry and vectors.",
+    "Сейчас доступны квадратные уравнения, неравенства, вершина параболы, арифметическая и геометрическая прогрессии. По прогрессиям есть отдельная практика. В ЕНТ также входят преобразования выражений, системы, тригонометрия, анализ, геометрия и векторы.",
+    "Қазір квадрат теңдеулер, теңсіздіктер, параболаның төбесі, арифметикалық және геометриялық прогрессиялар бойынша сабақтар бар. Прогрессияларға арналған жаттығулар бөлек берілген. ҰБТ-да өрнектерді түрлендіру, жүйелер, тригонометрия, анализ, геометрия және векторлар да кездеседі.",
+    "Current lessons cover quadratic equations, inequalities, the vertex of a parabola, arithmetic and geometric sequences. Progressions have separate practice. The UNT also covers expressions, systems, trigonometry, analysis, geometry and vectors.",
   ],
   "unt-literacy": [
-    "Сейчас доступны проценты, пропорции, скорость и среднее арифметическое. На ЕНТ также встречаются таблицы, диаграммы, логика, вероятность и геометрические задачи.",
-    "Қазір пайыз, пропорция, жылдамдық және арифметикалық орта бойынша сабақтар бар. ҰБТ-да кестелер, диаграммалар, логика, ықтималдық және геометриялық есептер де кездеседі.",
-    "Current lessons cover percentages, proportions, speed and the arithmetic mean. The UNT also includes tables, charts, logic, probability and geometry problems.",
+    "Сейчас доступны проценты, пропорции, скорость, среднее, медиана, размах, таблицы частот, периметр, площадь и масштаб. В ЕНТ также входят диаграммы, логика и вероятность.",
+    "Қазір пайыз, пропорция, жылдамдық, арифметикалық орта, медиана, өзгеріс ауқымы, жиілік кестелері, периметр, аудан және масштаб бойынша сабақтар бар. ҰБТ-да диаграммалар, логика және ықтималдық де кездеседі.",
+    "Current lessons cover percentages, proportions, speed, mean, median, range, frequency tables, perimeter, area and scale. The UNT also includes charts, logic and probability.",
   ],
   "sat-math": [
-    "Сейчас доступна часть раздела Algebra. В SAT Math ещё три раздела — Advanced Math, Problem-Solving and Data Analysis, Geometry and Trigonometry.",
-    "Қазір Algebra бөлімінің бір бөлігі қолжетімді. SAT Math емтиханында тағы үш бөлім бар — Advanced Math, Problem-Solving and Data Analysis, Geometry and Trigonometry.",
-    "Current lessons cover part of Algebra. SAT Math also tests Advanced Math, Problem-Solving and Data Analysis, and Geometry and Trigonometry.",
+    "В Ornek есть уроки из Algebra и Advanced Math про линейные и квадратные зависимости. На SAT Math также проверяют другие темы этих разделов, анализ данных, геометрию и тригонометрию.",
+    "Ornek-те Algebra және Advanced Math бөлімдерінен сызықтық және квадраттық тәуелділіктер бар. SAT Math бұл бөлімдердің басқа тақырыптарын, деректерді талдау, геометрия мен тригонометрияны да қамтиды.",
+    "These lessons cover linear and quadratic relationships from Algebra and Advanced Math. SAT Math also tests other topics in those domains, Problem-Solving and Data Analysis, and Geometry and Trigonometry.",
   ],
 };
 

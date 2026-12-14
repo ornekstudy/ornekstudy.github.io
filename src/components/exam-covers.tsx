@@ -74,12 +74,12 @@ function CourseLink({ track }: { track: TrackId }) {
   const skipped = entries.filter(item => item.skipped).length;
   const goal = progress.examPreparation.goals[track]?.target;
   const sat = track === "sat-math";
-  const title = sat ? localize(["Алгебра", "Алгебра", "Algebra"], locale) : trackName(track).split(" · ").at(-1);
+  const title = sat ? "Algebra · Advanced Math" : trackName(track).split(" · ").at(-1);
   return <Link className={css.course} href={"/preparation/" + track} prefetch={false}>
     <span>
       <span className={css.sr}>{sat ? "SAT Math" : t("unt")} · </span>
       <strong>{title}</strong>
-      {sat && <span className={css.syllabus}>{localize(["Уравнения, системы и наклон прямой", "Теңдеулер, жүйелер және түзудің көлбеулігі", "Equations, systems and slope"], locale)}</span>}
+      {sat && <span className={css.syllabus}>{localize(["Уравнения, неравенства и графики", "Теңдеулер, теңсіздіктер мен графиктер", "Equations, inequalities and graphs"], locale)}</span>}
       <small>{t("lessonsTab")} {done}/{entries.length}
         {skipped > 0 && " · " + localize(["Пропущено", "Өткізілді", "Skipped"], locale) + " " + skipped}
         {goal != null && " · " + t("target") + " " + goal + "/" + examTracks[track].target.max}
