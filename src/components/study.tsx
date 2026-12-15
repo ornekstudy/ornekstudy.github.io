@@ -207,7 +207,7 @@ function ProblemWorkspace({
           <p className="problem-prompt">{problem.prompt}</p>
         </div>
         <Formula value={problem.formula} />
-        <SavePracticeButton problemId={problem.id} />
+
         <form className="answer-form" onSubmit={submit}>
           <label htmlFor="answer">Твой ответ</label>
           <input
@@ -225,8 +225,7 @@ function ProblemWorkspace({
             onChange={(event) => editAnswer(event.target.value)}
           />
           <p id="answer-help" className="muted text-sm">
-            Введи число или дробь. При округлении сохрани хотя бы 6 знаков после
-            запятой.
+            Число или дробь. При округлении — 6 знаков после запятой.
           </p>
           <button
             type="submit"
@@ -237,6 +236,7 @@ function ProblemWorkspace({
             <ArrowRight size={16} />
           </button>
         </form>
+        <SavePracticeButton problemId={problem.id} />
         <div id="answer-feedback" aria-live="polite" aria-atomic="true">
           {feedback === "invalid" && (
             <p className="feedback error">
@@ -393,13 +393,7 @@ function PracticeSession() {
     <div className="stack practice-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">PRACTICE</p>
-          <h1>
-            {review ? "Вспомнить. И понять глубже." : "От понимания к решению."}
-          </h1>
-          <p className="muted">
-            Реши самостоятельно или открой разбор. Использование помощи учитывается в прогрессе.
-          </p>
+          <h1>{review ? "Повторение" : assessment ? "Самопроверка" : "Школьная практика"}</h1>
         </div>
         <div className="practice-heading-actions">
           <FocusToggle />
@@ -409,7 +403,8 @@ function PracticeSession() {
           </span>
         </div>
       </header>
-      <ExplanationSelector />
+      <details className="practice-options"><summary>Настройки и темы · {track}</summary>
+      <div className="stack"><ExplanationSelector />
       {lessonId && (
         <div className="flex flex-wrap items-center justify-between gap-3 card">
           <span>Тема урока · {linkedLesson?.title ?? "Урок не найден"}</span>
@@ -434,6 +429,7 @@ function PracticeSession() {
           {review ? "Вся практика" : "Пора повторить"}
         </Link>
       </div>
+      </div></details>
       {review && (
         <p className="muted">
           Здесь ошибки и задачи, которые уже пора вспомнить. Подборка

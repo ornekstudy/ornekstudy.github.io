@@ -1,5 +1,5 @@
 import { examTopicStarted, examTrackTopics, nextExamTopic, type ExamPreparation, type Localized, type TrackId } from "./exams";
-import { linearReview, reviewLesson } from "./linear-review";
+import { nextRepair } from "./linear-review";
 
 // Chapter boundaries refer to persistent lesson ids, never to a student's place in the course.
 const headings: Record<TrackId, Record<string, Localized>> = {
@@ -43,10 +43,9 @@ export const scope: Record<TrackId, Localized> = {
 
 export function examProgram(exam: ExamPreparation, track: TrackId, positions: Record<string, string>, today: string) {
   const entries = examTrackTopics(exam, track);
-  const target = reviewLesson(track);
-  const repair = target && linearReview(exam, today, target)[0];
-  const due = repair?.ready ? repair : undefined;
-  const active = due ? target?.id : nextExamTopic(exam, track, positions)?.topic.id;
+  const repair = nextRepair(exam,track,today);
+  const due = repair?.repair;
+  const active = repair?.topic.id ?? nextExamTopic(exam, track, positions)?.topic.id;
   const chapters: { title: Localized; items: { entry: typeof entries[number]; number: number; started: boolean }[] }[] = [];
   entries.forEach((entry, index) => {
     const title = headings[track][entry.topic.id];

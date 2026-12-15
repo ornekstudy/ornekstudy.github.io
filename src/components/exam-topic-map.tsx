@@ -1,6 +1,7 @@
 "use client";
 
-import { reviewHref } from "@/lib/linear-review";
+import { topicEvidence } from "@/lib/exam-evidence";
+import { linearReview, reviewHref } from "@/lib/linear-review";
 import { todayKey } from "@/lib/dates";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -109,7 +110,7 @@ export function ExamRoute({ track }: { track: TrackId }) {
   const { locale, t } = useExamText();
   const [quickTopic, setQuickTopic] = useState<ExamTopic | null>(null);
   const lessonList = useRef<HTMLElement>(null);
-  const { chapters, active, due, completed, total } = examProgram(progress.examPreparation, track, progress.lessonPositions, todayKey());
+  const { chapters, active, completed, total } = examProgram(progress.examPreparation, track, progress.lessonPositions, todayKey());
   const steps = examReaderSteps(progress.explanationLevel);
   const currentChapter = Math.max(0, chapters.findIndex(c => c.items.some(i => i.entry.topic.id === active)));
 
@@ -129,8 +130,10 @@ export function ExamRoute({ track }: { track: TrackId }) {
         <ol start={chapter.items[0].number}>
           {chapter.items.map(({ entry, number, started }) => {
             const { topic, status, skipped } = entry;
+            const evidence = topicEvidence(progress.examPreparation,topic);
             const highlight = active === topic.id;
-            const repair = highlight && due;
+            const queued = linearReview(progress.examPreparation, todayKey(), topic)[0];
+            const repair = queued?.ready && queued;
             const title = localize(topic.title, locale);
             const action = t(examTopicCta(entry, progress.lessonPositions));
             const position = examReadingPosition(topic, steps, status, progress.lessonPositions[examLessonPositionId(topic)]);
@@ -138,17 +141,19 @@ export function ExamRoute({ track }: { track: TrackId }) {
               : started ? t("examReadStep") + " " + (steps.indexOf(position.step)+1) + "/" + steps.length
               : highlight ? localize(["Следующий урок","Келесі сабақ","Up next"],locale)
               : localize(["Не начат","Басталмады","Not started"],locale);
-            return <li className={css.lesson} key={topic.id} data-current={highlight} data-complete={status.complete}>
+            return <li className={css.lesson} key={topic.id} data-current={highlight} data-complete={evidence.verified}>
               <span className={css.marker} aria-hidden="true">
-                {skipped ? <SkipForward size={15}/> : status.complete ? <Check size={17}/> : number}
+                {skipped ? <SkipForward size={15}/> : evidence.verified ? <Check size={17}/> : number}
               </span>
               <div className={css.lessonBody}>
-                <div className={css.meta}>{state} <span>·</span> {topic.minutes} {t("minute")}</div>
+                <div className={css.meta}>{state} · {status.complete ? t("examLessonCheck")+" "+status.correctChecks+"/"+status.answeredChecks : topic.minutes+" "+t("minute")}</div>
                 <h3><Link href={examTopicHref(topic)} prefetch={false}>{title}</Link></h3>
-                {highlight && <p>{localize(topic.goal,locale)}</p>}
+                {(status.complete || evidence.verified) && <span className="skill-state" data-weak={evidence.needsWork}>{t(evidence.label)}</span>}
+                {highlight && !status.complete && <p>{localize(topic.goal,locale)}</p>}
                 <div className={css.actions}>
-                  {repair && <Link className="button" href={reviewHref(track)}>{t(repair.round ? "repairDelayed" : "repairNew")}</Link>}
-                  {highlight && <Link className={repair ? "text-link" : "button"} href={examTopicHref(topic)}
+                  {!repair && (evidence.pending || evidence.needsWork) && <Link className={highlight ? "button" : "text-link"} href={evidence.practice}>{t(evidence.pending ? "resumeRound" : "fixTopic")}</Link>}
+                  {repair && <Link className={highlight ? "button" : "text-link"} href={reviewHref(track,topic)}>{t(repair.round ? "repairDelayed" : "repairNew")}</Link>}
+                  {highlight && <Link className={repair || evidence.needsWork || evidence.pending ? "text-link" : "button"} href={examTopicHref(topic)}
                     aria-label={action + " · " + title}>{action}<ArrowRight size={16} aria-hidden="true"/></Link>}
                   {!status.complete && !skipped && <button className={css.skip} type="button"
                     aria-label={t("examKnowTopic") + " · " + title} onClick={() => setQuickTopic(topic)}>{t("examKnowTopic")}</button>}

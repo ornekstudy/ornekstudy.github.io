@@ -431,3 +431,78 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
 /* The standalone account service also supports older published pages. */
 .account-frame-content { width: 100%; padding: 6px; }
 .account-frame-content .exam-page { padding: 0; }
+
+/* Entry points shared by the public welcome page and a fresh study day. */
+.first-lessons { scroll-margin-top: 86px; padding: clamp(17px,2.2vw,30px); background: var(--surface); border-radius: 13px; }
+.today-study .first-lessons { border:1px solid var(--line); }
+.intro-course .first-lessons { --surface:white; --line:#dce3ee; --accent:#244cb6; --muted:#53617a; color:#18243a; }
+.first-lessons h2 { font-size:clamp(20px,2vw,26px); letter-spacing:-.04em; font-weight:700; margin:0 0 10px; }
+.first-lessons a { display:flex; align-items:center; justify-content:space-between; padding:18px 0; gap:12px; border-top:1px solid var(--line); }
+.first-lessons a:last-child {padding-bottom:4px}
+.first-lessons strong {display:block;font-size:clamp(16px,1.35vw,20px);line-height:1.28;letter-spacing:-.025em}
+.first-lessons small {display:block;margin-top:5px;color:var(--muted);font-size:13px;line-height:1.45}
+.first-lessons svg {flex:none;color:var(--accent);transition:transform .18s}
+.first-lessons a:hover {color:var(--accent)}
+.first-lessons a:hover svg {transform:translateX(3px)}
+.today-layout.today-quiet {grid-template-columns:minmax(0,820px);gap:12px}
+.today-quiet .today-agenda {border:0;border-top:1px solid var(--line);padding:10px 0}
+.today-quiet .plan-empty .exam-actions {margin:0;justify-content:space-between}
+.skill-state,.run-progress { color:var(--accent); font-size:13px; font-weight:600; line-height:1.55 }
+.skill-state[data-weak=true] {color:var(--plan-ink)}
+.run-progress {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
+.run-progress a {padding-block:6px}
+.practice-options {border-block:1px solid var(--line);padding:0 3px}
+.practice-options summary {cursor:pointer;font-size:14px;color:var(--accent);font-weight:600;padding:13px 0}
+.practice-options>.stack {padding-bottom:15px}
+@media(max-width:900px) {
+  .practice-page.stack {gap:12px}
+  .practice-page .page-header {gap:8px;margin-bottom:0}
+  .practice-page .page-header h1 {font-size:24px}
+  .practice-page .practice-heading-actions {display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .practice-page .problem-picker {flex-direction:row;align-items:end;gap:6px}
+  .practice-page .problem-navigation {gap:4px;padding:0}
+  .practice-page .problem-navigation span {display:none}
+  .practice-page .problem-select-label {min-width:0;gap:3px}
+  .practice-page .problem-select-label select {width:100%;min-width:0;text-overflow:ellipsis}
+  .practice-page .problem-condition.stack {gap:12px;padding:16px}
+  .practice-page .problem-condition .formula {margin:0;padding:13px 5px}
+  .practice-page .problem-condition .eyebrow {display:none}
+  .practice-page .problem-prompt {margin:5px 0 0}
+  .first-lessons a {padding-block:13px}
+}
+
+.skill-help {font-size:13px;color:var(--muted);margin:12px 0}
+.skill-help summary {cursor:pointer;color:var(--accent)}
+.exam-result-list .result-open {display:inline-block;margin:10px 12px 0 0}
+.exam-result-list .skill-state {margin:6px 0}
+@media(max-width:540px) {
+  .practice-page .page-header {display:grid;grid-template-columns:1fr auto;align-items:center}
+  .practice-page .page-header h1 {font-size:21px}
+  .practice-page .practice-heading-actions {display:contents}
+  .practice-page .practice-heading-actions .pill {grid-column:1/-1;justify-self:start}
+  .practice-page .problem-condition .answer-form {gap:6px}
+  .practice-page .problem-condition .answer-form .muted {font-size:12px}
+}
+
+@media(max-width:540px){
+ .practice-page .practice-heading-actions .pill {font-size:11px;padding:2px 6px}
+ .practice-page .problem-condition .answer-form .button {margin-top:0}
+ .practice-page .problem-select-label {font-size:0;gap:0}
+ .practice-page .problem-select-label select {font-size:14px}
+ .practice-page .problem-condition .answer-form input {font-size:16px}
+ .practice-page .problem-condition .answer-form #answer-help {line-height:1.35}
+}
+
+.repair-page { max-width: 760px; }
+.repair-page .exam-feedback { padding: 0; border: 0; }
+.repair-task > p[lang] { color: inherit; }
+.repair-task { grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
+.repair-explanation { margin: 0 0 4px; padding: 4px 0 4px 16px; border-inline-start: 3px solid var(--accent); }
+.repair-explanation p { margin: 6px 0; line-height: 1.5; }
+.repair-explanation .formula { margin: 0; padding-block: 2px; }
+.repair-explanation .katex-display { margin-block: 4px; overflow-x: auto; }
+@media (max-width: 600px) {
+  .repair-page .exam-heading h1 { font-size: 22px; }
+  .repair-page .repair-task { gap: 10px; padding: 14px; }
+  .repair-explanation { padding: 0 0 0 12px; }
+}

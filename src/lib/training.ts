@@ -4,7 +4,7 @@ import { untProgressionTasks } from "./lessons/unt-progressions";
 
 export type TrainingAnswer = { first: string; last: string; helped: boolean };
 export type TrainingRun = {
-  id: string; started: number; track: TrackId; topic: string; kind: "drill" | "progressions";
+  finishedAt?: number; id: string; started: number; track: TrackId; topic: string; kind: "drill" | "progressions";
   order: string[]; index: number; answers: Record<string, TrainingAnswer>; hints: Record<string, true>;
 };
 type Runs = Record<string, TrainingRun>;
@@ -90,6 +90,7 @@ export function readRuns(raw: unknown): Runs {
       : track === "unt-profile" && topic === "progressions" && v.order.length === untProgressionTasks.length && v.order.every((id, i) => id === untProgressionTasks[i].id);
     if (!v.order.length || new Set(v.order).size !== v.order.length || !validOrder) throw new Error("Invalid training order");
     const run: TrainingRun = { id,started:v.started,track:v.track,topic:v.topic,kind:v.kind,order:v.order,index:v.index,answers:{},hints:{} };
+    if (typeof v.finishedAt === "number" && Number.isSafeInteger(v.finishedAt) && v.finishedAt >= v.started && v.finishedAt <= 8640000000000000) run.finishedAt = v.finishedAt;
     for (const [key,val] of Object.entries(v.hints)) {
       if (!run.order.includes(key) || val !== true) throw new Error("Invalid hint");
       run.hints[key] = true;

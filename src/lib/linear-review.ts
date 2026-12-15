@@ -1,7 +1,8 @@
 import { addDays, parseDate } from "./dates";
 import { isCorrectAnswer, parseNumericAnswer } from "./answers";
-import { examTopics } from "./exam-lessons";
-import type { ExamPreparation, Localized } from "./exams";
+import { replacement, type ReviewProblem } from "./review-variants";
+import { examTopics, type ExamTopic } from "./exam-lessons";
+import type { ExamPreparation, Localized, TrackId } from "./exams";
 
 export const linearLesson = examTopics["sat-math"][0];
 
@@ -14,10 +15,16 @@ export type ReviewAnswer = { answer: string; date: string };
 export type LessonFollowup = Record<string, ReviewAnswer>;
 
 export const percentLesson = examTopics["unt-literacy"][0];
-export function reviewLesson(track: string) {
-  return track === linearLesson.track ? linearLesson : track === percentLesson.track ? percentLesson : undefined;
+export function reviewHref(track: TrackId, topic: ExamTopic) {
+  return "/preparation/" + track + "/review" + (topic === examTopics[track][0] ? "" : "?topic=" + topic.id);
 }
-export function reviewHref(track: string) { return "/preparation/" + track + "/review"; }
+
+export function nextRepair(exam: ExamPreparation, track: TrackId, today: string) {
+  return examTopics[track].flatMap(topic => {
+    const repair = linearReview(exam,today,topic)[0];
+    return repair?.ready ? [{topic, repair}] : [];
+  }).sort((a,b) => a.repair.due.localeCompare(b.repair.due))[0];
+}
 
 const percentForms: { prompt: Localized; answer: number }[][] = [
   [
@@ -35,7 +42,11 @@ function reviewId(index: number, round: number, lesson = linearLesson) {
 export function readFollowup(raw: unknown): LessonFollowup {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Invalid lesson follow-up");
   const allowed = new Set(Object.values(examTopics).flatMap(topics => topics.flatMap(topic => topic.practice.map(q => q.id))));
-  for (const lesson of [linearLesson,percentLesson]) lesson.check.forEach((_, i) => forms[i].forEach((__, round) => allowed.add(reviewId(i, round,lesson))));
+  for (const lesson of Object.values(examTopics).flat()) {
+    lesson.check.forEach((_, i) => {
+      for (const round of [0,1]) allowed.add(reviewId(i, round, lesson));
+    });
+  }
   const result: LessonFollowup = {};
   for (const [id, value] of Object.entries(raw)) {
     if (!allowed.has(id) || !value || typeof value.answer !== "string" || parseNumericAnswer(value.answer) === null
@@ -47,15 +58,16 @@ export function readFollowup(raw: unknown): LessonFollowup {
 }
 
 export function linearReview(exam: ExamPreparation, today: string, lesson = linearLesson) {
-  const bank: readonly (readonly {formula?:string;prompt?:Localized;answer:number}[])[] = lesson === percentLesson ? percentForms : forms;
+  const variant = (i: number, round: number): ReviewProblem =>
+    lesson.id === percentLesson.id ? percentForms[i][round] : lesson.id === linearLesson.id ? forms[i][round] : replacement(lesson,i,round);
   const completed = [...lesson.practice, ...lesson.check].every(q => exam.answers[q.id] !== undefined);
   if (!completed) return [];
   return lesson.check.flatMap((q, i) => {
     if (isCorrectAnswer(exam.answers[q.id], q.answer)) return [];
     const first = exam.followup?.[reviewId(i, 0,lesson)];
-    const round = first && isCorrectAnswer(first.answer, bank[i][0].answer) ? 1 : 0;
+    const round = first && isCorrectAnswer(first.answer, variant(i,0).answer) ? 1 : 0;
     const id = reviewId(i, round,lesson);
-    const form = bank[i][round];
+    const form = variant(i,round);
     const recorded = exam.followup?.[id];
     if (recorded && isCorrectAnswer(recorded.answer, form.answer)) return [];
     const due = round === 1 && first ? addDays(first.date, 1) : today;

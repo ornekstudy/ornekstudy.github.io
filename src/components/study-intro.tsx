@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, BookOpen, Check, ChevronRight, Clock3, CornerDownRight, GraduationCap, Lightbulb, ListOrdered, Pencil, RotateCcw, Shapes, SquareRadical } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, Check, ChevronRight, CornerDownRight, GraduationCap, Lightbulb, Pencil, RotateCcw, Shapes, SquareRadical } from "lucide-react";
 import { BrandImage } from "./brand-image";
 import { LocaleControl, useExamText } from "./exam-locale";
 import { useProgress } from "@/lib/progress";
 import { hasStudyData } from "@/lib/progress-data";
 import { accountEntry } from "@/lib/study-entry";
 import { localize, type Localized } from "@/lib/exams";
-import { examTopics, examTopicHref } from "@/lib/exam-lessons";
+import { FirstLessons } from "./first-lessons";
+import { examTopics } from "@/lib/exam-lessons";
 
 const copy = {
   title: ["Подготовка к", "ҰБТ мен SAT Math", "Prepare for"],
@@ -52,29 +53,7 @@ function IntroHeader({ destination = "/today" }: { destination?: string }) {
 }
 
 function CoursePreview() {
-  const { t, locale } = useExamText();
-  const w = useWords();
-  const [track, setTrack] = useState<"unt-profile" | "sat-math">("sat-math");
-  const [first, ...following] = examTopics[track];
-  return <div className="intro-blueprint">
-    <div className="intro-course">
-      <div className="course-top"><ListOrdered size={18}/><strong>{t("prep")}</strong></div>
-      <div className="course-content">
-        <div className="course-switch" role="group" aria-label={t("prep")}>
-          <button aria-pressed={track === "unt-profile"} onClick={() => setTrack("unt-profile")}>{t("unt")}</button>
-          <button aria-pressed={track === "sat-math"} onClick={() => setTrack("sat-math")}>SAT Math</button>
-        </div>
-        <div className="course-route" key={track}>
-          <Link className="course-first" href={examTopicHref(first)}>
-            <span className="course-meta"><BookOpen size={15}/> {w("first")} <span><Clock3 size={13}/> {first.minutes} {t("minute")}</span></span>
-            <strong>{localize(first.title, locale)}</strong><ArrowRight size={20}/>
-          </Link>
-          <div className="course-next">{w("next")}</div>
-          {following.map(topic => <Link className="course-row" prefetch={false} key={topic.id} href={examTopicHref(topic)}><span>{localize(topic.title, locale)}</span><ChevronRight size={15}/></Link>)}
-        </div>
-      </div>
-    </div>
-  </div>;
+  return <div className="intro-blueprint"><div className="intro-course"><FirstLessons/></div></div>;
 }
 
 const stages = [
@@ -182,10 +161,11 @@ export function StudyIntro() {
         <div className="intro-lead"><h1>{w("title")} <span>{w("exams")}</span></h1>
           <p>{w("sub")}</p>
           <div className="intro-actions">
-            <Link className="intro-cta" href={returning ? "/today" : accountEntry("/today", true)}>{w(returning ? "resume" : "join")} <ArrowRight size={17}/></Link>
+            <Link className="intro-cta" href={returning ? "/today" : "#first-lessons"}>{returning ? w("resume") : t("todayChooseExam")} <ArrowRight size={17}/></Link>
             <Link className="intro-guest-link" href={returning ? accountEntry("/today") : "/today"}>{t(returning ? "signIn" : "studyAsGuest")}</Link>
           </div>
           <p className="intro-guest-note">{w("guestNote")}</p>
+          {!returning && <Link className="intro-explore" href={accountEntry("/today", true)}>{w("join")}</Link>}
           <a className="intro-explore" href="#lesson-story">{w("explore")} <ArrowDown size={15}/></a>
         </div>
         <CoursePreview/>

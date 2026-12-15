@@ -155,3 +155,8 @@
 .intro-guest-link {border:1px solid #aebbd1;border-radius:8px;padding:0 14px;}
 .intro-guest-link:hover {background:#edf2ff;}
 .intro-explore {display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.83rem;font-weight:600;}
+
+.study-intro .intro-lead .intro-explore + .intro-explore { margin-inline-start:18px; }
+@media(max-width:540px){.intro-hero{gap:22px;padding-top:20px}.study-intro .intro-lead>p{margin:12px 0 16px}.intro-lead .intro-guest-note{font-size:12px}.intro-blueprint{padding:12px}}
+
+.study-intro .first-lessons h2{font-size:clamp(20px,2vw,26px);letter-spacing:-.04em;line-height:1.22;margin-bottom:14px}

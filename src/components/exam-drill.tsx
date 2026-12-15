@@ -15,16 +15,19 @@ import { ExamQuestionForm } from "./exam-question-form";
 import { ExplanationSteps, Formula } from "./explanations";
 import { PracticeScratchpad } from "./practice-scratchpad";
 
-export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
+export function ExamDrillPage({ initialTrack, initialRun, initialTopic }: { initialTrack?: TrackId; initialRun?: string | null; initialTopic?: string | null }) {
   const { locale, t, trackName } = useExamText();
   const { progress, updateExam } = useProgress();
   const runs = latestRuns(progress.examPreparation).filter(r => r.kind === "drill");
+  const [chosenRun,setRun] = useState(initialRun);
+  const requested = runs.find(r=>r.id===chosenRun);
   const [selectedTrack, setTrack] = useState<TrackId>();
-  const track = selectedTrack ?? initialTrack ?? runs[0]?.track ?? "sat-math";
-  const previous = runs.find(r => r.track === track);
+  const track = selectedTrack ?? requested?.track ?? initialTrack ?? runs[0]?.track ?? "sat-math";
+  const previous = requested ?? runs.find(r => r.track === track);
   const [selectedTopic, setTopic] = useState<string>();
-  const topic = selectedTopic ?? previous?.topic ?? "";
-  const [selecting, setSelecting] = useState(false);
+  const preset = !requested ? examTopics[track].find(t=>t.id === initialTopic) : undefined;
+  const topic = selectedTopic ?? preset?.id ?? previous?.topic ?? "";
+  const [selecting, setSelecting] = useState(Boolean(initialTopic));
   const session = selecting ? undefined : previous;
   const active = runs.find(r => r.track === track && r.topic === topic && unfinishedDrill(r));
   const [length, setLength] = useState<number>(5);
@@ -32,7 +35,9 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
   const startButton = useRef<HTMLButtonElement>(null);
   const topics = examTopics[track];
   function openRun(run: TrainingRun) {
-    updateExam(exam => putRun(exam, { ...(exam.runs?.[run.id] ?? run), started: Date.now() }));
+    setRun(run.id);
+    updateExam(exam => putRun(exam, exam.runs?.[run.id] ?? run));
+    window.history.replaceState(null, "", "?track=" + run.track + "&run=" + run.id);
     setSelecting(false);
     requestAnimationFrame(() => questionHeading.current?.focus());
   }
@@ -56,7 +61,10 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
     if (!session) return;
     updateExam(exam => {
       const current = exam.runs?.[session.id];
-      return current && current.index === session.index ? putRun(exam,transform(current)) : exam;
+      if (!current || current.index !== session.index) return exam;
+      const next = transform(current);
+      if (!unfinishedDrill(next) && !next.finishedAt) return putRun(exam,{...next,finishedAt: Date.now()});
+      return putRun(exam,next);
     });
   }
   function advance() {
@@ -86,9 +94,11 @@ export function ExamDrillPage({ initialTrack }: { initialTrack?: TrackId }) {
           onHelp={() => change(run => run.hints[item.question.id] ? run : { ...run, hints: { ...run.hints,[item.question.id]:true } })} />
       </> : session && score ? <section className="exam-panel drill-result">
         <h2>{t("roundDone")}</h2>
+        {Object.keys(session.answers).length > 0 && <>
         <p className="drill-score"><strong>{score.correct} / {session.order.length}</strong> · {score.percent}%</p>
         <p>{t("drillScoreRule")}</p>
         <p>{t(score.percent >= 80 ? "drillPraiseHigh" : score.percent >= 50 ? "drillPraiseMid" : "drillPraiseLow")}</p>
+        </>}
         {score.corrected > 0 && <p>{t("drillWithPractice")} · {score.corrected}</p>}
         {score.skipped > 0 && <p>{t("drillSkipped")} · {score.skipped}</p>}
         <div className="exam-actions">

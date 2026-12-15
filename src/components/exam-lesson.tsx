@@ -1,7 +1,7 @@
 "use client";
 
 import { todayKey } from "@/lib/dates";
-import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
+import { linearReview, reviewHref } from "@/lib/linear-review";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { lessonDrill, pendingLessonDrill, putRun } from "@/lib/training";
@@ -137,7 +137,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
   const entries = examTrackTopics(progress.examPreparation, track);
   const indexInTrack = entries.findIndex(entry => entry.topic.id === lesson.id);
   const nextLesson = entries.slice(indexInTrack + 1).find(entry => !entry.status.complete && !entry.skipped);
-  const repair = reviewLesson(track)?.id === lesson.id ? linearReview(progress.examPreparation, todayKey(),lesson)[0] : undefined;
+  const repair = linearReview(progress.examPreparation, todayKey(),lesson)[0];
   const notes = examReadingNotes[lesson.id];
   const steps = examReaderSteps(progress.explanationLevel);
   const positionId = examLessonPositionId(lesson);
@@ -178,8 +178,8 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
   function startLessonDrill() {
     if (!ready) return;
     const run = lessonDrill(progress.examPreparation, track, lesson.id);
-    updateExam(exam => putRun(exam, { ...(exam.runs?.[run.id] ?? run), started: Date.now() }));
-    router.push("/questions?track=" + track);
+    updateExam(exam => putRun(exam, exam.runs?.[run.id] ?? run));
+    router.push("/questions?track=" + track + "&run=" + run.id);
   }
 
   function advance() {
@@ -208,7 +208,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
         progressLabel={t("examLessonStages")} note={t("examReadSaved")} backLabel={t("examLessonBack")}
         onBack={index > 0 ? () => go(step, index - 1) : undefined}
         next={step === "summary"
-          ? <Link className="button secondary" href={nextHref}>
+          ? <Link className={allChecksCorrect ? "button" : "button secondary"} href={nextHref}>
             {t(nextLesson ? "examTopicNext" : "examQuickCancel")}<ArrowRight size={16} aria-hidden="true" />
           </Link>
           : <button className="button" type="button" disabled={!canAdvance}
@@ -250,11 +250,11 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
               {allChecksCorrect ? <CheckCircle2 className="lesson-completion-mark" size={20} aria-hidden="true" /> : <RotateCcw size={20} aria-hidden="true" />}
               {t("examLessonCheck")}: {status.correctChecks}/{lesson.check.length}
             </h3>
-            <p>{t(allChecksCorrect ? "examLessonStrong" : reviewLesson(track)?.id === lesson.id ? "repairFirstScore" : "examLessonWeak")}</p>
-            <p><button className="button" type="button" disabled={!ready} onClick={startLessonDrill}>
+            <p>{t(allChecksCorrect ? "examLessonStrong" : "repairFirstScore")}</p>
+            <p><button className={repair || allChecksCorrect ? "button secondary" : "button"} type="button" disabled={!ready} onClick={startLessonDrill}>
               {t(pendingDrill ? "resumeRound" : "lessonDrill")}<ArrowRight size={16} aria-hidden="true" />
             </button></p>
-            {repair && <p><Link className="text-link" href={reviewHref(track)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
+            {repair && <p><Link className="button" href={reviewHref(track,lesson)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
             <button className="button secondary" type="button" onClick={() => go("check")}>{t("reviewSample")}</button>
           </div>
         </>}

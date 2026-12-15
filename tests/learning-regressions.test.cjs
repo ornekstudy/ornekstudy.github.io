@@ -152,7 +152,7 @@ test("exam chapters keep deep links, separate skips and prioritise a due review"
     const finished = examProgram(exam, track, {}, day);
     assert.equal(finished.completed, topics.length);
     assert.equal(finished.active, undefined);
-    if (track !== "unt-profile") {
+    {
       exam.answers[topics[0].check[0].id] = "999999";
       const repair = examProgram(exam, track, {}, day);
       assert.ok(repair.due.ready);
@@ -967,4 +967,109 @@ test("lesson practice resumes the matching five-question set and starts fresh af
   assert.notEqual(fresh.id, run.id);
   assert.ok(fresh.order.every(id => !run.order.includes(id)));
   assert.ok(saved.runs[other.id]);
+});
+
+test("progress distinguishes an untouched series, a correction and a completed zero", () => {
+  const { resumeIndex,runHref } = require("../src/lib/exam-evidence.ts");
+  const { createRun,recordAnswer,readRuns } = require("../src/lib/training.ts");
+  const ids = [0,1].map(i=>"variant1:percentages:initial:"+i);
+  let run = createRun("unt-literacy","drill","percentages",ids);
+  assert.equal(resumeIndex(run),0);
+  assert.ok(runHref(run).includes(run.id));
+  run = recordAnswer(run,ids[0],"0");
+  assert.equal(resumeIndex(run),0);
+  const { resolveDrill } = require("../src/lib/exam-drill.ts");
+  const correct = resolveDrill(run.track,run.topic,ids[0]).question.answer;
+  run = recordAnswer(run,ids[0],String(correct));
+  assert.equal(resumeIndex(readRuns({[run.id]:run})[run.id]),1);
+  assert.equal(run.answers[ids[0]].first,"0");
+  const failed = createRun(run.track,"drill",run.topic,ids);
+  failed.index=2;
+  for(const id of ids) failed.answers[id]={first:"0",last:"0",helped:false};
+  assert.equal(resumeIndex(failed),2);
+  assert.equal(require("../src/lib/training.ts").drillScore(failed).percent,0);
+});
+
+test("completion and independent check are distinct across all exam routes",()=>{
+  const {topicEvidence}=require("../src/lib/exam-evidence.ts");
+  for(const topic of Object.values(examTopics).flat()){
+    const exam=emptyPreparation();
+    for(const q of [...topic.practice,...topic.check])exam.answers[q.id]="999999";
+    const failed=topicEvidence(exam,topic);
+    assert.ok(failed.status.complete && failed.needsWork && !failed.passed && !failed.verified);
+    assert.equal(failed.label,"needsWork");
+    assert.equal(require("../src/lib/exam-program.ts").examProgram(exam,topic.track,{},"2026-12-15").active,topic.id);
+    for(const q of topic.check) exam.answers[q.id]=String(q.answer);
+    assert.equal(topicEvidence(exam,topic).label,"passedCheck");
+    assert.equal(topicEvidence(exam,topic).verified,false);
+  }
+});
+
+test("skill evidence needs two dated, disjoint, independent sets on different days",()=>{
+  const {topicEvidence}=require("../src/lib/exam-evidence.ts");
+  const {createRun,putRun}=require("../src/lib/training.ts");
+  const {resolveDrill}=require("../src/lib/exam-drill.ts");
+  const topic=examTopics["unt-literacy"][0];
+  function set(n,day){
+    const run=createRun(topic.track,"drill",topic.id,Array.from({length:5},(_,i)=>"variant1:percentages:initial:"+(n+i)));
+    run.started=new Date(2026,10,day,12).getTime();
+    run.finishedAt=run.started+10000;
+    run.index=5;
+    for(const id of run.order){
+      const answer=String(resolveDrill(run.track,run.topic,id).question.answer);
+      run.answers[id]={first:answer,last:answer,helped:false};
+    }
+    return run;
+  }
+  const exam=putRun(emptyPreparation(),set(0,1));
+  const verified=r=>topicEvidence(readPreparation(putRun(exam,r)),topic).verified;
+  assert.equal(verified(set(5,1)),false);
+  assert.equal(verified(set(4,2)),false);
+  const next=set(5,2);
+  assert.equal(verified(next),true);
+  next.answers[next.order[0]].helped=true;
+  assert.equal(verified(next),false);
+  next.answers[next.order[0]].helped=false;
+  delete next.finishedAt;
+  assert.equal(verified(next),false);
+});
+
+test("every failed check gets a distinct correction and a next-day problem without rewriting scores", () => {
+  const { linearReview, nextRepair, reviewHref } = require("../src/lib/linear-review.ts");
+  const { topicEvidence } = require("../src/lib/exam-evidence.ts");
+  const seen = new Set();
+  for (const topics of Object.values(examTopics)) for (const topic of topics) {
+    const url = reviewHref(topic.track,topic);
+    assert.ok(!seen.has(url));
+    seen.add(url);
+    for (const q of topic.check) {
+      const exam = emptyPreparation();
+      for (const x of [...topic.practice,...topic.check]) exam.answers[x.id] = String(x.answer);
+      exam.answers[q.id] = "99999";
+      const today = "2026-12-31", tomorrow = "2027-01-01";
+      const first = nextRepair(exam,topic.track,today);
+      assert.equal(first.topic.id, topic.id);
+      assert.equal(topic.check[first.repair.skill],q);
+      const a = first.repair;
+      exam.followup = {[a.id]: {date:today,answer:"9999"}};
+      assert.equal(linearReview(readPreparation(exam),today,topic)[0].id,a.id);
+      exam.followup[a.id].answer = String(a.answer);
+      assert.equal(nextRepair(readPreparation(exam),topic.track,today),undefined);
+      const b = nextRepair(readPreparation(exam),topic.track,tomorrow).repair;
+      assert.equal(b.round,1);
+      assert.equal(b.due,tomorrow);
+      assert.equal(new Set([q.answer,a.answer,b.answer]).size,3,topic.id);
+      for (const task of [a,b]) {
+        assert.ok(Number.isFinite(task.answer));
+        if (task.formula) require("katex").renderToString(task.formula);
+        if (task.prompt) assert.ok(task.prompt.length===3 && task.prompt.every(Boolean));
+      }
+      exam.followup[b.id] = {date:tomorrow,answer:String(b.answer)};
+      const restored = readPreparation(exam);
+      assert.deepEqual(linearReview(restored,tomorrow,topic),[]);
+      assert.equal(restored.answers[q.id],"99999");
+      const evidence = topicEvidence(restored,topic);
+      assert.ok(!evidence.needsWork && !evidence.verified && !evidence.passed);
+    }
+  }
 });

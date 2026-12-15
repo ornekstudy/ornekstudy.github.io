@@ -1,6 +1,8 @@
 "use client";
 
-import { reviewLesson, linearReview, reviewHref } from "@/lib/linear-review";
+import { nextRepair, linearReview, reviewHref } from "@/lib/linear-review";
+import { FirstLessons } from "./first-lessons";
+import { resumeIndex, runHref, topicEvidence } from "@/lib/exam-evidence";
 import { drillScore, latestRuns, trainingResult } from "@/lib/training";
 import { resolveDrill } from "@/lib/exam-drill";
 import { untProgressionTasks } from "@/lib/lessons/unt-progressions";
@@ -184,6 +186,15 @@ function SampleTracks() {
 }
 
 function todayExamStep(progress: Progress, track: TrackId, today: string, locale: Locale) {
+  const due = nextRepair(progress.examPreparation,track,today);
+  if (due) {
+    const {topic,repair} = due;
+    return {
+      track, href: reviewHref(track,topic), title: localize(topic.title,locale),
+      checkScore: examLessonProgress(progress.examPreparation,topic).correctChecks + "/" + topic.check.length,
+      cta: repair.round ? "repairDelayed" : "repairNew", scheduled:false, scheduledToday:false, school:false, planLink:undefined
+    } as const;
+  }
   const next = preparationStep(progress, track, today);
   if (!next) return undefined;
   const href = activityHref(next);
@@ -196,13 +207,6 @@ function todayExamStep(progress: Progress, track: TrackId, today: string, locale
   const cta = examEntry ? examTopicCta(examEntry, progress.lessonPositions) : next.kind === "lesson"
     ? progress.lessonPositions[next.id] ? "resumeLesson" : "openLesson"
     : progress.examPreparation.answers[next.id] === undefined ? "openQuestion" : "revisitQuestion";
-  const plannedToday = scheduled.some(task => task.date === today);
-  const target = reviewLesson(track);
-  const repair = target && !plannedToday ? linearReview(progress.examPreparation, today,target)[0] : undefined;
-  if (target && repair?.ready) return {
-    track, href: reviewHref(track), title: localize(target.title, locale), checkScore: examLessonProgress(progress.examPreparation,target).correctChecks + "/" + target.check.length,
-    cta: repair.round ? "repairDelayed" : "repairNew", scheduled: false, scheduledToday: false, school: false, planLink: undefined,
-  } as const;
   return {
     track, href, title, cta, scheduled: scheduled.length > 0,
     scheduledToday: scheduled.some(task => task.date === today), school: next.kind === "lesson",
@@ -221,11 +225,19 @@ export function TodayPage() {
   const grade9 = schoolResume(progress);
   const mathResume = grade9 ?? schoolLesson;
   const examSteps = tracks.flatMap(track => todayExamStep(progress, track, today, locale) ?? []);
-  const featured = examSteps.find(step => step.scheduledToday)
-    ?? examSteps.find(step => "checkScore" in step)
+  const recent = latestRuns(progress.examPreparation)[0];
+  const pending = recent && resumeIndex(recent)<recent.order.length ? recent : undefined;
+  const retry = !pending && recent?.kind === "drill" && drillScore(recent).retry.length && !examSteps.some(step => "checkScore" in step) ? recent : undefined;
+  const series = pending ?? retry;
+  const resume = series && {
+    track:series.track, title:series.kind === "progressions" ? t("progressing") : series.topic ? localize(examTopics[series.track].find(q=>q.id===series.topic)?.title ?? examTracks[series.track].name,locale) : t("drillMixed"),
+    href:runHref(series),cta:pending ? "resumeRound" as const : "drillRetry" as const,school:false,scheduled:false,planLink:undefined
+  };
+  const featured = resume ?? examSteps.find(step => "checkScore" in step)
+    ?? examSteps.find(step => step.scheduledToday)
     ?? examSteps.find(step => step.cta === "examLessonResume")
-    ?? (mathResume ? undefined : examSteps[0]);
-  const secondary = examSteps.filter(step => step !== featured);
+    ?? examSteps[0];
+  const secondary = examSteps.filter(step => step.track !== featured?.track || (pending && "checkScore" in step));
   const mathHref = grade9?.href ?? (schoolLesson ? "/learn/" + schoolLesson.id : "/learn");
   const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(parseDate(today));
 
@@ -235,16 +247,17 @@ export function TodayPage() {
         <h1>{t("today")}</h1>
         <time dateTime={today}>{date}</time>
       </header>
-      <div className="today-layout">
+      <div className={"today-layout"+(!tasks.length && !due.length ? " today-quiet" : "")}>
         <div className="today-study">
-          <section className="today-feature">
+          {!featured && !mathResume ? <FirstLessons/> : <section className="today-feature">
             <p className="today-feature-label">{t("next")}{featured && <> <span aria-hidden="true">/</span> <Link href={examHref(featured.track)}>{trackName(featured.track)}</Link></>}</p>
             <h2 lang={featured?.school || (!featured && mathResume) ? "ru" : undefined}>
               {featured?.title ?? mathResume?.title ?? t("learnMath")}
             </h2>
             {featured && "checkScore" in featured && <p className="exam-muted">{t("examLessonCheck")} · {t("repairFirst")} {
-              featured.checkScore}</p>}
-            {!featured && !mathResume && <p className="exam-muted">{t("mathIntro")}</p>}
+              featured.checkScore} · {t(featured.cta === "repairDelayed" ? "review" : "needsWork")}</p>}
+            {pending && <p className="exam-muted">{t("ongoing")} · {t("question")} {resumeIndex(pending)+1}/{pending.order.length}</p>}
+            {featured && featured !== resume && !("checkScore" in featured) && !featured.school && <p className="exam-muted">{localize(examTopics[featured.track].find(q=>examTopicHref(q)===featured.href)?.goal ?? examTracks[featured.track].name,locale)}</p>}
             {featured?.school && locale !== "ru" && <p className="exam-muted">{t("schoolLanguage")}</p>}
             <div className="exam-actions">
               <Action href={featured?.href ?? mathHref} primary>
@@ -252,7 +265,7 @@ export function TodayPage() {
               </Action>
               {featured?.planLink && !featured.scheduled && <Link className="text-link today-text-action" href={featured.planLink}>{t("planActivity")}</Link>}
             </div>
-          </section>
+          </section>}
           <section className="today-study-links">
             <h2>{t("todayStudy")}</h2>
             {secondary.map(step => <div className="today-row" key={step.track} data-tone="exam">
@@ -267,14 +280,14 @@ export function TodayPage() {
                 {step.planLink && !step.scheduled && <Link className="icon-button" href={step.planLink} title={t("planActivity")} aria-label={t("planActivity") + " · " + trackName(step.track)}><CalendarDays size={16} aria-hidden="true" /></Link>}
               </div>
             </div>)}
-            {featured && <Link className="today-row today-row-link" href={mathHref} data-tone="math">
+            {(featured || !mathResume) && <Link className="today-row today-row-link" href={mathHref} data-tone="math">
               <BookOpen size={18} aria-hidden="true" />
               <div><strong>{t("learnMath")}</strong>{mathResume && <p lang="ru">{mathResume.title}</p>}</div>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>}
             <Link className="today-row today-row-link" href="/preparation" data-tone="exam">
               <Route size={18} aria-hidden="true" />
-              <strong>{t(tracks.length ? "allExamTracks" : "todayChooseExam")}</strong>
+              <strong>{t("allExamTracks")}</strong>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link className="today-row today-row-link" href="/questions" data-tone="practice">
@@ -285,8 +298,8 @@ export function TodayPage() {
           </section>
         </div>
         <div className="today-agenda">
-          <section data-tone="plan">
-            <h2><CalendarDays size={17} aria-hidden="true" />{t("todayTasks")}</h2>
+          <section data-tone="plan" className={tasks.length ? "" : "plan-empty"}>
+            {tasks.length > 0 && <h2><CalendarDays size={17} aria-hidden="true" />{t("todayTasks")}</h2>}
             {tasks.length ? <ul className="exam-task-list">{tasks.map(task => {
               const taskHref = task.activity && activityHref(task.activity);
               return <li key={task.id}>
@@ -295,7 +308,7 @@ export function TodayPage() {
                   {taskHref && <Link className="text-link" href={taskHref} aria-label={t("open") + " · " + task.title}>{t("open")}</Link>}
                 </div>
               </li>;
-            })}</ul> : <p className="exam-muted">{t("noTasks")}</p>}
+            })}</ul> : null}
             <div className="exam-actions">
               <Link className="text-link today-text-action" href="/planner">
                 {t("openPlan")}<ArrowRight size={15} aria-hidden="true" />
@@ -486,18 +499,23 @@ export function ExamProgressPage() {
   const runs = latestRuns(progress.examPreparation);
   const tracks = trackIds.filter(id => trackPractice(progress.examPreparation, id).checked.length > 0);
   const lessons = trackIds.flatMap(id => examTrackTopics(progress.examPreparation, id))
-    .filter(({ status, skipped }) => status.answered > 0 || skipped);
+    .filter(({ status, skipped, topic }) => status.answered > 0 || skipped || topicEvidence(progress.examPreparation,topic).verified);
   return <div className="exam-page">
     <PageTitle title={t("progress")}>{t("sampleProgressHelp")}</PageTitle>
     {runs.length > 0 && <section className="exam-panel"><h2>{t("practiceHistory")}</h2>
       <ul className="exam-result-list">{runs.map(run => {
         const responses = Object.entries(run.answers);
+        const cursor = resumeIndex(run);
+        const pending = cursor < run.order.length;
         const topic = examTopics[run.track].find(entry => entry.id === run.topic);
         const drill = run.kind === "drill" ? drillScore(run) : undefined;
         const score = drill?.correct ?? responses.filter(([id,a]) => trainingResult(run,id,a.last)).length;
         return <li key={run.id}><h3>{trackName(run.track)} · {run.kind === "progressions" ? t("progressing") : topic ? localize(topic.title,locale) : t("drillMixed")}</h3>
-          <p>{new Intl.DateTimeFormat(locale,{day:"numeric",month:"short"}).format(run.started)} · {t("correctCount")} {score}/{run.order.length}{drill && ` · ${drill.percent}%`}</p>
-          <details><summary>{t("reviewSample")}</summary><ol>{run.order.map((id, i) => {
+          {!responses.length && !pending ? <p>{t("drillSkipped")} · {run.order.length}</p> : pending ? <div className="run-progress">
+            <span>{t("ongoing")} · {t("question")} {cursor+1}/{run.order.length}</span>
+            <Link className="button secondary" href={runHref(run)}>{t("resumeRound")} →</Link>
+          </div> : <p>{new Intl.DateTimeFormat(locale,{day:"numeric",month:"short"}).format(run.started)} · {t("correctCount")} {score}/{run.order.length}{drill && ` · ${drill.percent}%`}</p>}
+          {responses.length > 0 && <details><summary>{t("reviewSample")}</summary><ol>{run.order.map((id, i) => {
             const a = run.answers[id];
             if (!a) return null;
             const q = run.kind === "drill" ? resolveDrill(run.track,run.topic,id) : undefined;
@@ -507,27 +525,35 @@ export function ExamProgressPage() {
             const status = !trainingResult(run,id,a.last) ? "incorrect" : !trainingResult(run,id,a.first) ? "corrected" : a.helped ? "withHelp" : "firstTry";
             return <li key={id} value={i+1}>{title}{q?.question.formula && <Formula value={q.question.formula} />}
               <p>{t(status)}{status === "corrected" && a.helped && " · " + t("withHelp")} · {display(a.first)}{a.last !== a.first && " → " + display(a.last)}</p></li>;
-          })}</ol></details></li>;
+          })}</ol></details>}</li>;
       })}</ul></section>}
-    <section className="exam-panel">
+    {(lessons.length > 0 || (!runs.length && !tracks.length)) && <section className="exam-panel">
       <h2>{t("examLessons")}</h2>
-      {lessons.length ? <ul className="exam-result-list">{lessons.map(entry =>
+      {lessons.length > 0 && <details className="skill-help"><summary>{t("skillHelp")}</summary><p>{t("skillRule")}</p></details>}
+      {lessons.length ? <ul className="exam-result-list">{lessons.map(entry => {
+        const evidence = topicEvidence(progress.examPreparation,entry.topic);
+        return (
         <li key={entry.topic.id}><h3>{trackName(entry.topic.track)} · {localize(entry.topic.title, locale)}</h3>
+          {(entry.status.complete || evidence.verified) && <p className="skill-state" data-weak={evidence.needsWork}>
+            {entry.status.complete && t("examTopicDone")+" · "}{t(evidence.label)}
+          </p>}
           {entry.skipped && <p className="exam-muted">{t("examTopicSkipped")}</p>}
           {entry.status.answered > 0 && <dl className="exam-facts">
-            <div><dt>{t("checkedCount")}</dt><dd>{entry.status.answered}/{entry.status.total}</dd></div>
-            {entry.status.answeredChecks > 0 && <div><dt>{t("examLessonCheck")} · {t("correctCount")}</dt>
+            {!entry.status.complete && <div><dt>{t("checkedCount")}</dt><dd>{entry.status.answered}/{entry.status.total}</dd></div>}
+            {entry.status.answeredChecks > 0 && <div><dt>{t("examLessonCheck")}</dt>
               <dd>{entry.status.correctChecks}/{entry.status.answeredChecks}</dd></div>}
           </dl>}
-          {entry.topic.id === reviewLesson(entry.topic.track)?.id && entry.status.complete && entry.status.correctChecks < entry.status.answeredChecks &&
+          {entry.status.complete && entry.status.correctChecks < entry.status.answeredChecks &&
             <div><p>{t("repairProgress")} {(entry.status.answeredChecks - entry.status.correctChecks) -
                 linearReview(progress.examPreparation, todayKey(),entry.topic).filter(item => item.round === 0).length}/{
                 (entry.status.answeredChecks - entry.status.correctChecks)}</p>
-              <Action href={reviewHref(entry.topic.track)}>{t("review")}</Action></div>}
-          <Action href={examTopicHref(entry.topic)}>{t(examTopicCta(entry, progress.lessonPositions))}</Action>
+              {linearReview(progress.examPreparation,todayKey(),entry.topic).length > 0 &&
+                <Action href={reviewHref(entry.topic.track,entry.topic)}>{t("review")}</Action>}</div>}
+          {evidence.pending && <Action href={evidence.practice} primary>{t(evidence.pending ? "resumeRound" : "fixTopic")}</Action>}
+          <Link className="text-link result-open" href={examTopicHref(entry.topic)}>{t(examTopicCta(entry, progress.lessonPositions))} →</Link>
         </li>
-      )}</ul> : <>{!runs.length && <p>{t("noResults")}</p>}<Action href="/preparation" primary>{t("examLessons")}</Action></>}
-    </section>
+      );})}</ul> : <>{!tracks.length && !runs.length && <p>{t("noResults")}</p>}<Action href="/preparation" primary>{t("examLessons")}</Action></>}
+    </section>}
     {tracks.length > 0 && <section className="exam-panel">
       <h2>{t("demoResults")}</h2>
       <ul className="exam-result-list">{tracks.map(id => {
