@@ -1,4 +1,6 @@
 "use client";
+import { LessonMotion } from "./lesson-motion";
+import { schoolScenes } from "@/lib/school-scenes";
 import Link from "next/link";
 import { LessonWorkspaceAction } from "./workspace/integration";
 import { useEffect, useRef, useState } from "react";
@@ -134,6 +136,7 @@ export function LessonDetail({ id }: { id: string }) {
             )}
             {block.kind === "theory" && (
               <ExplanationSteps
+                afterFirst={block.index===0 ? <LessonMotion scene={schoolScenes[id==="sequences"?"legacy-sequences":id]} /> : undefined}
                 steps={lesson.theory.steps.slice(
                   block.index! * 2,
                   block.index! * 2 + 2,

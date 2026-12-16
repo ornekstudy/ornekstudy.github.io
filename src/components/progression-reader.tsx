@@ -1,4 +1,6 @@
 "use client";
+import { LessonMotion } from "./lesson-motion";
+import { schoolScenes } from "@/lib/school-scenes";
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -252,6 +254,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
                   {level === "foundations" && <p className={styles.note}>Буква n означает номер места. Для пятого члена подставь вместо n число 5, тогда n − 1 означает 5 − 1.</p>}
                   <Formula value="a_n=a_1+(n-1)d" />
                   <StepCounter />
+                  <LessonMotion scene={schoolScenes["arithmetic-term"]} />
                   {level === "advanced" && (
                     <div className={styles.note}>
                       <h3>Почему формула работает для любого номера</h3>

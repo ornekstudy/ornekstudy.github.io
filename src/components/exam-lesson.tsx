@@ -20,6 +20,9 @@ import { ExplanationSelector, ExplanationSteps, Formula } from "./explanations";
 import { FocusToggle } from "./learning-feedback";
 import { LessonReadingLayout } from "./lesson-reading-layout";
 import { PracticeScratchpad } from "./practice-scratchpad";
+import { LessonMotion } from "./lesson-motion";
+import { examScenes } from "@/lib/exam-scenes";
+import { RootExplorer, FractionExample, EquationWalkthrough } from "./quadratic-lab";
 import { ExamFigure } from "./exam-figures";
 
 const stepTitles = {
@@ -34,9 +37,9 @@ const stepTitles = {
   summary: "examLessonSummary",
 } as const satisfies Record<ExamReaderStep, ExamTextKey>;
 
-function StepList({ steps, titles }: { steps: readonly ExamStudyStep[]; titles?: readonly Localized[] }) {
+function StepList({ steps, titles, afterFirst }: { afterFirst?: React.ReactNode; steps: readonly ExamStudyStep[]; titles?: readonly Localized[] }) {
   const { locale } = useExamText();
-  return <ExplanationSteps steps={steps.map(({ text, formula }, i) => ({
+  return <ExplanationSteps afterFirst={afterFirst} steps={steps.map(({ text, formula }, i) => ({
     title: titles?.[i] && localize(titles[i], locale), text: localize(text, locale), formula,
   }))} />;
 }
@@ -220,13 +223,15 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
         </h2>
         {step === "idea" && <>
           <p className="reading-lead">{localize(notes.idea, locale)}</p>
+          {lesson.id === "quadratic-equations" && <RootExplorer />}
           <div className="learning-goals">
             <h3>{t("examReadGoal")}</h3>
             <ul><li><Check size={16} aria-hidden="true" /><span>{localize(lesson.goal, locale)}</span></li></ul>
           </div>
         </>}
         {step === "basics" && <StepList steps={[notes.foundation]} />}
-        {step === "theory" && <StepList steps={lesson.theory} titles={notes.theoryTitles} />}
+        {step === "theory" && <StepList steps={lesson.theory} titles={notes.theoryTitles}
+          afterFirst={lesson.id === "quadratic-equations" ? <EquationWalkthrough /> : <LessonMotion key={lesson.id} scene={examScenes[lesson.id]} locale={locale}/>} />}
         {step === "example" && <>
           <p className="example-prompt" lang={track === "sat-math" ? "en" : locale}>
             {localize(lesson.example.prompt, track === "sat-math" ? "en" : locale)}
@@ -235,6 +240,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
           {track === "sat-math" && <Translation prompt={lesson.example.prompt} />}
           <ExamFigure id={lesson.id} locale={locale} />
           <StepList steps={lesson.example.steps} titles={notes.exampleTitles} />
+          {lesson.id === "quadratic-equations" && <FractionExample />}
         </>}
         {step === "deeper" && <StepList steps={[notes.deeper]} />}
         {step === "mistake" && <StepList steps={[notes.mistake]} />}

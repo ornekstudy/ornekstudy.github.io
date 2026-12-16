@@ -92,7 +92,7 @@ export function ExplanationOptions({ locale = "ru", value, onChange }: {
   );
 }
 
-export function ExplanationSteps({ steps }: { steps: readonly (Omit<ExplanationStep, "title"> & { title?: string })[] }) {
+export function ExplanationSteps({ steps, afterFirst }: { afterFirst?: React.ReactNode; steps: readonly (Omit<ExplanationStep, "title"> & { title?: string })[] }) {
   return (
     <ol className="explanation-steps">
       {steps.map((step, index) => (
@@ -104,6 +104,7 @@ export function ExplanationSteps({ steps }: { steps: readonly (Omit<ExplanationS
             {step.title && <h3>{step.title}</h3>}
             <p>{step.text}</p>
             {step.formula && <Formula value={step.formula} />}
+            {index === 0 && afterFirst}
           </div>
         </li>
       ))}

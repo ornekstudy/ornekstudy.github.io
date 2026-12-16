@@ -119,7 +119,7 @@ const starterTopics: Record<TrackId, ExamTopic> = {
     id: "quadratic-equations",
     track: "unt-profile",
     title: ["Квадратные уравнения и теорема Виета", "Квадрат теңдеулер және Виет теоремасы", "Quadratic equations and Vieta’s formulas"],
-    goal: ["Найди числа, которые подходят под уравнение. Узнай, как быстро вычислить их сумму.", "Теңдеуге сай келетін сандарды тап. Олардың қосындысын жылдам есептеуді үйрен.", "Find the numbers that satisfy the equation and learn a shortcut for their sum."],
+    goal: ["Находить корни по отдельности и вычислять их сумму по коэффициентам.","Түбірлерді жеке табу және коэффициенттер арқылы қосындысын есептеу.","Find individual roots and calculate their sum from the coefficients."],
     domain: "equations",
     minutes: 15,
     quickCheck: [
@@ -127,16 +127,16 @@ const starterTopics: Record<TrackId, ExamTopic> = {
       { prompt: ["Найди произведение корней.", "Түбірлердің көбейтіндісін тап.", "Find the product of the roots."], formula: "3x^2-8x+4=0", answer: 4 / 3 },
     ],
     theory: [
-      { text: ["Сначала собери уравнение в форме ax² + bx + c = 0. Коэффициенты берутся вместе со знаками. Если a = 1, попробуй найти пару чисел с суммой −b и произведением c.", "Алдымен теңдеуді ax² + bx + c = 0 түріне келтір. Коэффициенттерді таңбаларымен ал. a = 1 болса, қосындысы −b, көбейтіндісі c болатын екі санды ізде.", "Put the equation in the form ax² + bx + c = 0. Include each coefficient’s sign. If a = 1, try looking for two numbers whose sum is −b and whose product is c."], formula: "ax^2+bx+c=0,\\qquad a\\ne0" },
-      { text: ["Если действительные корни существуют, их сумму и произведение можно найти без вычисления каждого корня. Если существование корней неизвестно, сначала проверь знак дискриминанта.", "Нақты түбірлер бар болса, олардың қосындысы мен көбейтіндісін әр түбірді есептемей табуға болады. Түбірлердің бар-жоғы белгісіз болса, алдымен дискриминанттың таңбасын тексер.", "If real roots exist, you can find their sum and product without solving for each root. If you do not know whether they exist, check the sign of the discriminant first."], formula: "x_1+x_2=-\\frac ba,\\qquad x_1x_2=\\frac ca" },
-      { text: ["Если нужен отдельный корень и множители трудно подобрать, вычисли D. При D > 0 знаки плюс и минус дают два корня. При D = 0 они совпадают. При D < 0 действительных корней нет.", "Бір түбір керек болып, көбейткіштерді табу қиын болса, D-ні есепте. D > 0 болса, плюс пен минус екі түбір береді. D = 0 болса, түбірлер бірдей. D < 0 болса, нақты түбір жоқ.", "If you need an individual root and cannot factor easily, compute D. When D > 0, the plus and minus signs give two roots. When D = 0, the two values coincide. When D < 0, there are no real roots."], formula: "D=b^2-4ac,\\qquad x_{1,2}=\\frac{-b\\pm\\sqrt D}{2a}\\quad(D\\ge 0)" },
+      { text: ["Сначала добейся нуля справа. Тогда a — число перед x², b — перед x, а c — число без x. Знак входит в коэффициент. Посмотрим, откуда берётся минус перед 5x.","Алдымен оң жақта нөл қалдыр. Сонда a — x² алдындағы, b — x алдындағы сан, ал c — бос мүше. Таңбаны да ескер. 5x алдында минус қалай пайда болатынын көрейік.","First make the right side zero. Then a multiplies x², b multiplies x and c is the constant. Keep each sign. Let’s see why 5x gets a minus sign."], formula: "\\begin{gathered}ax^2+bx+c=0,\\\\[3pt]a\\ne0\\end{gathered}" },
+      { text: ["На графике нули при 1 и 4. Их сумма 5, произведение 4. Теорема Виета даёт те же числа сразу из уравнения. Для суммы поменяй знак b и раздели на a. Для произведения раздели c на a. Если известна только сумма, по ней одной пару не определить.","Графиктің нөлдері 1 және 4. Қосындысы 5, көбейтіндісі 4. Виет теоремасы бойынша қосындыны табу үшін b таңбасын өзгертіп, a-ға бөл. Көбейтінді үшін c-ны a-ға бөл. Тек қосынды арқылы жұпты анықтау мүмкін емес.","The graph has zeros at 1 and 4. They add to 5 and multiply to 4. Vieta’s formulas give both results directly. Reverse the sign of b and divide by a for the sum. Divide c by a for the product. The sum alone cannot identify the pair."], formula: "\\begin{gathered}x_1+x_2=-\\frac ba,\\\\[3pt]x_1x_2=\\frac ca\\end{gathered}" },
+      { text: ["Если нужен отдельный корень и множители трудно подобрать, вычисли D. При D > 0 знаки плюс и минус дают два корня. При D = 0 они совпадают. При D < 0 действительных корней нет.", "Бір түбір керек болып, көбейткіштерді табу қиын болса, D-ні есепте. D > 0 болса, плюс пен минус екі түбір береді. D = 0 болса, түбірлер бірдей. D < 0 болса, нақты түбір жоқ.", "If you need an individual root and cannot factor easily, compute D. When D > 0, the plus and minus signs give two roots. When D = 0, the two values coincide. When D < 0, there are no real roots."], formula: "\\begin{gathered}D=b^2-4ac,\\\\[3pt]x_{1,2}=\\frac{-b\\pm\\sqrt D}{2a}\\,(D\\ge 0)\\end{gathered}" },
     ],
     example: {
       prompt: ["Найди оба корня, затем проверь их сумму.", "Екі түбірді тап, содан кейін қосындысын тексер.", "Find both roots, then check their sum."],
       formula: "x^2-7x+12=0",
       steps: [
-        { text: ["Ищем числа с суммой 7 и произведением 12. Подходят 3 и 4, поэтому левую часть можно разложить.", "Қосындысы 7, көбейтіндісі 12 болатын сандарды іздейміз. 3 пен 4 сәйкес келеді, сондықтан сол жақты жіктеуге болады.", "Look for numbers with sum 7 and product 12. The pair 3 and 4 lets us factor the left side."], formula: "(x-3)(x-4)=0" },
-        { text: ["Произведение равно нулю, когда один из множителей равен нулю. Корни 3 и 4.", "Көбейткіштердің кемінде бірі нөл болса, көбейтінді нөлге тең. Түбірлері 3 пен 4.", "A product is zero when at least one factor is zero. The roots are 3 and 4."], formula: "x\\in\\{3,4\\}" },
+        { text: ["Ищем два числа с произведением 12 и суммой 7. Проверим пары по очереди. 1 и 12 дают 13, 2 и 6 дают 8, а 3 и 4 дают ровно 7. При раскрытии скобок −3x и −4x сложатся в −7x.","Көбейтіндісі 12, қосындысы 7 болатын жұпты іздейміз. 1 мен 12 қосындысы 13, 2 мен 6 қосындысы 8, ал 3 пен 4 қосындысы 7. Жақшаларды ашқанда −3x пен −4x қосылып, −7x шығады.","We need a product of 12 and a sum of 7. The pairs 1 and 12, 2 and 6, and 3 and 4 add to 13, 8, and 7 respectively. Expanding the factors combines −3x and −4x into −7x."], formula: "(x-3)(x-4)=0" },
+        { text: ["Если x − 3 = 0, то x = 3 и первый множитель обнуляет всё произведение. Точно так же x = 4 обнуляет второй множитель. Это два разных способа получить ноль.","x − 3 = 0 болса, x = 3 және бірінші көбейткіш көбейтіндіні нөлге айналдырады. x = 4 болса, екінші көбейткіш нөл болады.","When x − 3 = 0, x = 3 and the first factor makes the whole product zero. Similarly x = 4 makes the second factor zero. Either is enough."], formula: "x\\in\\{3,4\\}" },
         { text: ["По Виету сумма должна быть −b/a. Получилось 7 и по формуле, и по найденным корням.", "Виет бойынша қосынды −b/a-ға тең. Формуладан да, түбірлерді қосқанда да 7 шығады.", "Vieta’s formula gives −b/a for the sum. Both the formula and the computed roots give 7."], formula: "3+4=7=-(-7)/1" },
       ],
     },
@@ -158,6 +158,7 @@ const starterTopics: Record<TrackId, ExamTopic> = {
         prompt: ["Найди отрицательный корень.", "Теріс түбірді тап.", "Find the negative root."],
         formula: "x^2+3x-10=0",
         answer: -5,
+        mistake: {answer: 2, note: ["2 действительно даёт ноль. Но просят отрицательный корень. Произведение равно −10. На какое число нужно умножить 2?", "2 шынында да түбір. Бірақ теріс түбірді табу керек. 2-ні қандай санға көбейтсең −10 шығады?", "2 is a root, but the question asks for the negative one. What number times 2 gives −10?"]},
         hint: ["Произведение корней отрицательно. Значит, числа разного знака, а их сумма равна −3.", "Түбірлердің көбейтіндісі теріс. Олардың таңбалары әртүрлі, қосындысы −3.", "The product is negative. The roots have opposite signs and their sum is −3."],
         steps: [
           { text: ["Числа −5 и 2 дают сумму −3 и произведение −10. Проверь разложение.", "−5 пен 2-нің қосындысы −3, көбейтіндісі −10. Жіктеуді тексер.", "−5 and 2 add to −3 and multiply to −10. Verify the factorization."], formula: "(x+5)(x-2)=0" },
@@ -194,9 +195,11 @@ const starterTopics: Record<TrackId, ExamTopic> = {
         prompt: ["Найди больший корень.", "Үлкен түбірді тап.", "Find the larger root."],
         formula: "2x^2+7x=-3",
         answer: -1 / 2,
+        mistake: {answer: -3, note: ["−3 подходит, но второй корень ближе к нулю. Среди отрицательных чисел он больше.", "−3 жарайды, бірақ екінші түбір нөлге жақынырақ, сондықтан үлкен.","−3 works, but the other negative root is closer to zero, so it is greater."]},
         steps: [
-          { text: ["Прибавь 3 к обеим частям. Проверь, что раскрытие скобок даёт 2x² + 7x + 3.", "Екі жаққа 3 қос. Жақшаларды ашқанда 2x² + 7x + 3 шығатынын тексер.", "Add 3 to both sides and verify that expanding the factors gives 2x² + 7x + 3."], formula: "2x^2+7x+3=(2x+1)(x+3)=0" },
-          { text: ["Корни −1/2 и −3. Число −1/2 ближе к нулю, поэтому оно больше.", "Түбірлер −1/2 және −3. −1/2 нөлге жақын, сондықтан ол үлкен.", "The roots are −1/2 and −3. Since −1/2 is closer to zero, it is larger."], formula: "-1/2>-3" },
+          { text: ["Прибавь 3 к обеим частям. Теперь a = 2, b = 7, c = 3.", "Екі жаққа 3 қос. Енді a = 2, b = 7, c = 3.", "Add 3 to both sides. Now a = 2, b = 7, c = 3."], formula: "2x^2+7x+3=0" },
+          { text: ["Вычисли дискриминант. Из 25 извлекаем корень и получаем 5.", "Дискриминантты есепте. 25-тің квадрат түбірі 5.", "Compute the discriminant. The square root of 25 is 5."], formula: "D=49-4\\cdot2\\cdot3=25" },
+          { text: ["Раздели каждую сумму на 4. Получатся −1/2 и −3. Ближе к нулю первое число, оно и больше.", "Әр алымды 4-ке бөл. −1/2 және −3 шығады. Біріншісі нөлге жақын, сондықтан үлкен.", "Divide each numerator by 4. Of the two negative roots, −1/2 is closer to zero and therefore greater."], formula: "(-7+5)/4=-1/2>-3" },
         ],
       },
     ],

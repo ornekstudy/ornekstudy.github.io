@@ -1,4 +1,6 @@
 "use client";
+import { LessonMotion } from "./lesson-motion";
+import { schoolScenes } from "@/lib/school-scenes";
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -69,6 +71,7 @@ export function ChapterLesson({ lesson, next, children, chapterPath = progressio
             {step.id === "idea" && <>
               {level === "foundations" && <div className={styles.note}><p>{lesson.foundations}</p></div>}
               <ExplanationSteps steps={lesson.concept} />
+              <LessonMotion key={lesson.id} scene={schoolScenes[lesson.id]} />
               {children}
               {level === "advanced" && <div className={styles.note}><ExplanationSteps steps={lesson.deeper} /></div>}
             </>}

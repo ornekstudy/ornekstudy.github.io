@@ -1,0 +1,88 @@
+.lab {
+  margin-block: 18px 24px;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.lab svg { display:block; width:100%; max-width:400px; margin:12px auto 0; fill:currentColor; font-size:13px; }
+.lab :global(.formula) { margin: 8px 0; padding: 0; overflow-x:auto; }
+.lab :global(.katex-display) { margin: 10px 0; }
+.choices { display:flex; max-width:400px; margin:4px auto 10px; gap:4px; }
+.choices button {
+  flex:1; min-width:0; min-height:44px;
+  background:var(--accent-soft); color:inherit;
+  border-radius:9px; border:1px solid transparent;
+  font-size:16px; font-weight:600; cursor:pointer;
+}
+.choices button:hover { border-color:var(--accent); }
+.choices button[aria-pressed=true] { background:var(--accent); color:var(--surface); }
+@media(max-width:460px){.lab :global(.katex){font-size:1em;}}
+
+.walk {
+  margin-top:16px; padding:clamp(12px,2vw,20px);
+  border-radius:14px; background:var(--surface); border:1px solid var(--line);
+  font-size:15px; line-height:1.5;
+}
+.spoken { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.top,.nav { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.top span { color:var(--muted); white-space:nowrap; font-size:13px; }
+.equation {
+  position:relative; margin:12px auto; max-width:370px; height:86px;
+  font:clamp(19px,4.8vw,26px)/1.2 KaTeX_Main,serif;
+}
+.equation span {
+  position:absolute; top:50%; transform:translate(-50%,-50%);
+  white-space:nowrap; transition:left .48s ease-in-out,opacity .19s;
+}
+.equation span:nth-child(1) {left:19%}
+.equation span:nth-child(2) {left:35%}
+.equation span:nth-child(3) {left:54%;color:var(--accent)}
+.equation span:nth-child(4) {left:70%}
+.equation span:nth-child(5),.equation span:nth-child(7) {left:83%}
+.equation span:nth-child(6) {left:90%;color:var(--accent)}
+.equation[data-frame="0"] span:nth-child(1) {left:26%}
+.equation[data-frame="0"] span:nth-child(2) {left:43%}
+.equation[data-frame="0"] span:nth-child(4) {left:59%}
+.equation[data-frame="0"] span:nth-child(5) {left:74%}
+.equation:not([data-frame="1"]) span:nth-child(6),
+.equation[data-frame="0"] span:nth-child(3),
+.equation:is([data-frame="0"],[data-frame="1"]) span:nth-child(7),
+.equation:is([data-frame="2"],[data-frame="3"]) span:nth-child(5) {opacity:0}
+.equation[data-frame="1"] span:nth-child(1) {left:6%}
+.equation[data-frame="1"] span:nth-child(2) {left:21%}
+.equation[data-frame="1"] span:nth-child(3) {left:40%}
+.equation[data-frame="1"] span:nth-child(4) {left:56%}
+.equation[data-frame="1"] span:nth-child(5) {left:70%}
+.equation[data-frame="1"] span:is(:nth-child(5),:nth-child(6))::after {
+  content:""; position:absolute; height:2px; background:var(--accent); top:50%;
+  left:-5%; width:110%; transform:rotate(-22deg); animation:cross .32s .52s both;
+}
+.equation[data-frame="3"] span:nth-child(2) {left:55%; animation:under .48s ease-in-out;}
+.equation[data-frame="3"] span:nth-child(3) {left:36%; animation:over .48s ease-in-out;}
+@keyframes cross { from {transform:rotate(-22deg) scaleX(0)} }
+@keyframes under {50% {top:73%}}
+@keyframes over {50% {top:27%}}
+.nav { margin:14px 0 18px; }
+.nav button { min-height:44px; padding:6px 12px; border-radius:9px; cursor:pointer; color:var(--accent); background:var(--accent-soft); font-weight:600; }
+.nav button:first-child { color:var(--muted); background:transparent; }
+.nav button:disabled {opacity:.5; cursor:default}
+.quiz { border-top:1px solid var(--line); padding-top:16px; }
+.quiz .choices { margin-top:12px; max-width:none; }
+.quiz [data-solved=true] { color:var(--success); }
+.quiz :global(.formula) {margin:8px 0; padding:2px;}
+.quiz :global(.katex-display) {margin:8px 0;}
+@media(max-width:480px){.walk {margin-left:-32px;}}
+@media(prefers-reduced-motion:reduce){
+  .equation span,.equation span::after { transition:none!important; animation:none!important; }
+}
+
+.caption {display:grid}
+.caption > span {grid-area:1/1}
+.equation[data-from="3"][data-frame="2"] span:nth-child(2) {animation:underBack .48s ease-in-out}
+.equation[data-from="3"][data-frame="2"] span:nth-child(3) {animation:overBack .48s ease-in-out}
+.equation[data-from="3"][data-frame="0"] span {transition:none}
+@keyframes underBack {50% {top:73%}}
+@keyframes overBack {50% {top:27%}}

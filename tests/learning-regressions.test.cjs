@@ -1073,3 +1073,43 @@ test("every failed check gets a distinct correction and a next-day problem witho
     }
   }
 });
+
+test("quadratic feedback distinguishes a valid root that misses the requested sign or order", () => {
+  const lesson = examTopics["unt-profile"][0];
+  for (const [question, evaluate] of [
+    [lesson.practice[0], x => x*x-6*x+8],
+    [lesson.practice[1], x => x*x+3*x-10],
+    [lesson.check[1], x => 2*x*x+7*x+3],
+  ]) {
+    const other = question.mistake.answer;
+    assert.equal(evaluate(other), 0);
+    assert.equal(evaluate(question.answer), 0);
+    assert.equal(sampleResult(question, String(other)), false);
+    assert.equal(sampleResult(question, String(question.answer)), true);
+    assert.ok(question.mistake.note.every(Boolean));
+  }
+  assert.equal(sampleResult(lesson.check[1], "-1/2"),true);
+});
+
+test("each lesson has a worked interaction and a single ungraded check",()=>{
+  const {examScenes}=require("../src/lib/exam-scenes.ts");
+  const {schoolScenes}=require("../src/lib/school-scenes.ts");
+  const {gradeNine}=require("../src/lib/lessons/grade9-map.ts");
+  const {lessons}=require("../src/lib/content.ts");
+  const schoolIds=gradeNine.flatMap(u=>u.lessons.map(t=>t.href.split("/").pop()))
+    .concat(lessons.map(l=>l.id==="sequences"?"legacy-sequences":l.id));
+  const examIds=Object.values(examTopics).flat().map(t=>t.id).filter(id=>id!=="quadratic-equations");
+  for(const [ids,bank] of [[schoolIds,schoolScenes],[examIds,examScenes]]) {
+    assert.deepEqual(Object.keys(bank).sort(),ids.sort());
+    for(const id of ids){
+      const item=bank[id];
+      assert.equal(new Set(item.frames).size,3,id);
+      assert.equal(new Set(item.options).size,3,id);
+      assert.ok(item.options[item.correct],id);
+      for(const words of [...item.notes,item.question,item.hint,item.reason]){
+        assert.equal(words.length,3,id);
+        assert.ok(words.every(w=>w.trim().length>0),id);
+      }
+    }
+  }
+});
