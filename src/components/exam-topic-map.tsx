@@ -12,6 +12,7 @@ import { useExamText } from "./exam-locale";
 import { Formula } from "./explanations";
 import { ArrowRight, Check, ChevronDown, SkipForward } from "lucide-react";
 import { examReaderSteps, examReadingPosition } from "@/lib/exam-reading";
+import { courseCount,courseSize } from "@/lib/course-counts";
 import { examProgram } from "@/lib/exam-program";
 import css from "./exam-route.module.css";
 
@@ -117,14 +118,14 @@ export function ExamRoute({ track }: { track: TrackId }) {
   return <section className={css.route} ref={lessonList} aria-label={t("examLessons")}>
     <div className={css.routeTitle}>
       <h2>{localize(["Маршрут подготовки", "Дайындық бағыты", "Study path"], locale)}</h2>
-      <span>{localize(["Пройдено", "Аяқталды", "Completed"], locale)} {completed}/{total}</span>
+      <span>{courseSize(chapters.length,total,locale)} · {localize(["Пройдено", "Аяқталды", "Completed"], locale)} {completed}/{total}</span>
     </div>
     {chapters.map((chapter, i) => (
       <details className={css.chapter} key={chapter.items[0].entry.topic.id} open={currentChapter === i}>
         <summary>
           <span>{localize(["Глава", "Тарау", "Chapter"],locale)} {i+1}</span>
           <strong>{localize(chapter.title, locale)}</strong>
-          <small>{chapter.items.reduce((sum, item) => sum + item.entry.topic.minutes, 0)} {t("minute")}</small>
+          <small>{courseCount(chapter.items.length,"lesson",locale)} · {chapter.items.reduce((sum, item) => sum + item.entry.topic.minutes, 0)} {t("minute")}</small>
           <ChevronDown size={18} aria-hidden="true"/>
         </summary>
         <ol start={chapter.items[0].number}>

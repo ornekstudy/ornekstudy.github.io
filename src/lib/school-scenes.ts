@@ -8,7 +8,9 @@ function school(picture:Picture, frames: Scene["frames"], notes: [string,string,
   return scene(picture, frames, [ru(notes[0]),ru(notes[1]),ru(notes[2])],ru(question),options,correct,ru(hint),ru(reason));
 }
 
+import {schoolMotions} from "./series/school";
 export const schoolScenes: Record<string,Scene> = {
+  ...schoolMotions,
   "points": school("steps", ["x + 2y = 8","2 + 2y = 8","y = 3 → (2, 3)"],
     ["В паре первое число заменяет x.","Выбрали x = 2. Для двух y осталось 6.","Каждый y равен 3. Проверка даёт 2 + 6 = 8."],
     "При x = 4 в уравнении x + 2y = 8 чему равен y?", ["2","4","6"], 0,

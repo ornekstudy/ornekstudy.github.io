@@ -79,11 +79,20 @@ export function generateDrill(track: TrackId, topic: string, count: number, prev
     while (schedule.length < count) schedule.push(...shuffled([...skills]));
   }
   const excluded = new Set([...previous, ...(retry ?? [])]);
+  const signature=(id:string)=>{
+    const item=resolveDrill(track,"",id);
+    return item?.kind==="lesson" ? JSON.stringify([item.topicId,item.question.prompt[2],item.question.formula]) : id;
+  };
+  const seen=new Set<string>();
+  const recent=new Set([...excluded].map(signature));
   return schedule.slice(0, count).map(({topic, family}) => {
     const offset = Math.floor(Math.random() * variantsPerFamily);
-    for (let step = 0; step < variantsPerFamily; step++) {
+    for (const allowPrevious of [false,true]) for (let step = 0; step < variantsPerFamily; step++) {
       const id = variantId(topic, family, (offset + step) % variantsPerFamily);
       if (!excluded.has(id)) {
+        const text=signature(id);
+        if(seen.has(text)||(!allowPrevious && recent.has(text)))continue;
+        seen.add(text);
         excluded.add(id);
         return id;
       }

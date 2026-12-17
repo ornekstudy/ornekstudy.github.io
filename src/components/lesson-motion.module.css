@@ -36,3 +36,10 @@
 .options button[data-right=true] {border-color:var(--success);background:var(--success-bg)}
 @media(max-width:480px){.lab {padding:12px;font-size:14px} :global(.step-content) > .lab {margin-left:-32px}}
 @media(prefers-reduced-motion:reduce){.lab *,.lab *::before {transition:none!important;animation:none!important}}
+.sheet {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:12px 0}
+.sheet > div {background:transparent;color:var(--muted);border-radius:8px;font-size:clamp(14px,2vw,17px)}
+.sheet > div[data-active=true]{background:var(--accent-soft);color:var(--text)}
+.sheet :global(.formula) {padding:8px 4px;background:transparent;color:inherit;margin:0;border:none;min-height:0;overflow-x:auto;font-size:inherit}
+.sheet :global(.katex-display){margin:0}
+@media(prefers-reduced-motion:no-preference){.sheet > div[data-active=true]{animation:formula .4s ease-out}}
+.sheet > div:not([data-active=true]){color:var(--text);opacity:.82}

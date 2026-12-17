@@ -16,7 +16,7 @@ import type { ExamTextKey } from "@/lib/exam-text";
 import { useProgress } from "@/lib/progress";
 import { playSound } from "@/lib/sounds";
 import { useExamText } from "./exam-locale";
-import { ExplanationSelector, ExplanationSteps, Formula } from "./explanations";
+import { ReaderTools, ExplanationSelector, ExplanationSteps, Formula } from "./explanations";
 import { FocusToggle } from "./learning-feedback";
 import { LessonReadingLayout } from "./lesson-reading-layout";
 import { PracticeScratchpad } from "./practice-scratchpad";
@@ -149,8 +149,9 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const pool = step === "practice" || step === "check" ? lesson[step] : null;
   const question = pool?.[index];
+  const series=examScenes[lesson.id]?.picture==="math";
   const examLanguage = progress.examPreparation.goals[track]?.language;
-  const questionLanguage = track === "sat-math" ? "en" : examLanguage ?? locale;
+  const questionLanguage = track === "sat-math" ? "en" : series ? "ru" : examLanguage ?? locale;
   const lessonHref = "/preparation/" + track;
 
   function go(stage: ExamReaderStep, questionIndex?: number) {
@@ -191,7 +192,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
   }
 
   return (
-    <article className="stack lesson-reader exam-page exam-reader" lang={locale}>
+    <article className="stack lesson-reader exam-page exam-reader" data-series={series} lang={locale}>
       <div className="reader-top">
         <Link className="text-link" href={lessonHref}><ArrowLeft size={16} aria-hidden="true" />{t("examQuickCancel")}</Link>
         <FocusToggle />
@@ -200,11 +201,11 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
         <div>
           <p className="eyebrow">{trackName(track)}</p>
           <h1>{localize(lesson.title, locale)}</h1>
-          <p className="muted">{localize(lesson.goal, locale)}</p>
+          {!series ? <p className="muted">{localize(lesson.goal, locale)}</p> : locale!=="ru" && <p className="muted">{locale==="kk"?"Түсіндірме орыс тілінде":"Explanations in Russian"}</p>}
         </div>
         <span className="pill"><Clock3 size={15} aria-hidden="true" />{lesson.minutes} {t("minute")}</span>
       </header>
-      <ExplanationSelector locale={locale} />
+      {series?<ReaderTools locale={locale}/>:<ExplanationSelector locale={locale} />}
       <LessonReadingLayout nextHref={nextHref} steps={steps.map(stage => ({ id: stage, title: t(stepTitles[stage]), disabled: unavailable(stage) }))}
         index={current} onStep={i => go(steps[i])} outlineLabel={t("examLessonStages")}
         progressText={t("examReadStep") + " " + (current + 1) + " / " + steps.length}

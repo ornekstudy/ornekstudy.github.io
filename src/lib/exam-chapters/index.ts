@@ -1,3 +1,4 @@
+import { additions } from "../series/exam";
 import { terms, nth } from "./terms";
 import { sums, sum } from "./sums";
 import { median, medianTasks } from "./median";
@@ -12,13 +13,13 @@ import { factorLesson, factors } from "./factors";
 import { vertexLesson, vertices } from "./vertex";
 
 export const chapterTopics = {
-  "unt-profile": [nth.topic, sum.topic, geometric.topic, geometricSum.topic],
-  "unt-literacy": [median.topic, frequency.topic, perimeter.topic, area.topic],
-  "sat-math": [model.topic, bound.topic, factorLesson.topic, vertexLesson.topic],
+  "unt-profile": [nth.topic, sum.topic, geometric.topic, geometricSum.topic, ...additions["unt-profile"].map(item=>item.topic)],
+  "unt-literacy": [median.topic, frequency.topic, perimeter.topic, area.topic, ...additions["unt-literacy"].map(item=>item.topic)],
+  "sat-math": [model.topic, bound.topic, factorLesson.topic, vertexLesson.topic, ...additions["sat-math"].map(item=>item.topic)],
 };
 
 export const chapterNotes = Object.fromEntries(
-  [nth, sum, median, frequency, model, bound, geometric, geometricSum, perimeter, area, factorLesson, vertexLesson]
+  [nth, sum, median, frequency, model, bound, geometric, geometricSum, perimeter, area, factorLesson, vertexLesson,...Object.values(additions).flat()]
     .map(({ topic, notes }) => [topic.id, notes]),
 );
 

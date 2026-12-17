@@ -268,11 +268,11 @@ test("old progress migrates and malformed saves are rejected", () => {
   ];
   assert.throws(() => readProgress(JSON.stringify(malformed)));
 });
-test("eight lessons, linked tasks, examples and formulas are valid", () => {
-  assert.equal(lessons.length, 8);
-  assert.equal(problems.length, 16);
-  assert.equal(new Set(lessons.map((l) => l.id)).size, 8);
-  assert.equal(new Set(problems.map((p) => p.id)).size, 16);
+test("all school and olympiad lessons, linked tasks, examples and formulas are valid", () => {
+  assert.equal(lessons.length, 29);
+  assert.equal(problems.length, 100);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, 29);
+  assert.equal(new Set(problems.map((p) => p.id)).size, 100);
   let count = 0;
   function formulas(value) {
     if (!value || typeof value !== "object") return;

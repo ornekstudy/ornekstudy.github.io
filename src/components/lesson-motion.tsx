@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import type { Picture, Scene } from "@/lib/lesson-motion";
 import { localize, type Locale, type Localized } from "@/lib/exams";
+import { Formula } from "./explanations";
+import { SeriesFigure } from "./series-figure";
 import css from "./lesson-motion.module.css";
 
 const ink = "var(--accent)";
@@ -142,7 +144,12 @@ export function LessonMotion({scene, locale="ru"}:{scene:Scene;locale?:Locale}) 
   const last=step===2;
   return <div className={css.lab} data-lesson-motion="">
     <div className={css.top}><strong>{t(["Пример по шагам","Қадамдық мысал","Worked example"])}</strong><span>{step+1} / 3</span></div>
-    {scene.picture==="steps" ? <Derivation frames={scene.frames} step={step}/> : <>
+    {scene.picture==="math" ? <>
+      <SeriesFigure id={scene.figure} i={step} />
+      <div className={css.sheet} aria-hidden>
+        {scene.frames.map((frame,j)=><div key={j} data-active={j===step} style={{visibility:step<j?"hidden":"visible"}}><Formula value={frame}/></div>)}
+      </div>
+    </> : scene.picture==="steps" ? <Derivation frames={scene.frames} step={step}/> : <>
       <svg aria-hidden="true" viewBox="0 0 300 126" className={css.diagram}><Diagram kind={scene.picture} i={step}/></svg>
       <div className={css.expression} aria-hidden="true" key={step}>{scene.frames[step]}</div>
     </>}

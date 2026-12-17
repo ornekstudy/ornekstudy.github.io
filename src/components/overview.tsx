@@ -141,7 +141,7 @@ export function AnalyticsPage() {
           <div className="section-title">
             <h2>По направлениям</h2>
           </div>
-          {(["10 класс", "11 класс", "Олимпиада"] as const).map((track) => {
+          {(["9 класс", "10 класс", "11 класс", "Олимпиада"] as const).map((track) => {
             const items = problems.filter((p) => p.track === track);
             const count = items.filter((p) => solved.has(p.id)).length;
             return (

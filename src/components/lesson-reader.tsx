@@ -19,6 +19,7 @@ import { ConceptLab } from "./concept-lab";
 import {
   ExplanationBody,
   ExplanationSelector,
+  ReaderTools,
   ExplanationSteps,
   Formula,
 } from "./explanations";
@@ -49,6 +50,7 @@ export function LessonDetail({ id }: { id: string }) {
     blocks.findIndex((b) => b.id === progress.lessonPositions[id]),
   );
   const block = blocks[index];
+  const series = schoolScenes[id]?.picture==="math";
   const complete = !!progress.completedLessons[id];
   const example =
     block.kind === "example" ? lesson.examples[block.index!] : null;
@@ -66,11 +68,11 @@ export function LessonDetail({ id }: { id: string }) {
     playSound("correct", !progress.soundMuted, progress.soundVolume);
   }
   return (
-    <article className="stack lesson-reader">
+    <article className="stack lesson-reader" data-series={series}>
       <div className="reader-top">
-        <Link className="text-link" href="/learn">
+        <Link className="text-link" href={"/learn?track="+encodeURIComponent(lesson.track)}>
           <ArrowLeft size={16} />
-          Все уроки
+          {lesson.track} · Все главы
         </Link>
         <FocusToggle />
       </div>
@@ -80,14 +82,14 @@ export function LessonDetail({ id }: { id: string }) {
             {lesson.track} · {lesson.topic}
           </p>
           <h1>{lesson.title}</h1>
-          <p className="muted">{lesson.description}</p>
+          {(!series || index===0) && <p className="muted">{lesson.description}</p>}
         </div>
         <span className="pill">
           <Clock3 size={15} />~{lesson.minutes} мин
         </span>
       </header>
-      <LessonWorkspaceAction lesson={lesson} />
-      <ExplanationSelector />
+      {series ? <ReaderTools><LessonWorkspaceAction lesson={lesson}/></ReaderTools> : <><LessonWorkspaceAction lesson={lesson} />
+      <ExplanationSelector /></>}
       <LessonReadingLayout steps={blocks} index={index} onStep={go} nextHref={`/practice?lesson=${id}`}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока"
         progressText={`Шаг ${index + 1} из ${blocks.length}`}
@@ -114,8 +116,7 @@ export function LessonDetail({ id }: { id: string }) {
             {block.kind === "intro" && (
               <>
                 <p className="reading-lead">
-                  Начнём с наглядной идеи, а затем разберём, почему она
-                  работает.
+                  {series ? lesson.theory.foundations[0].text : "Начнём с наглядной идеи, а затем разберём, почему она работает."}
                 </p>
                 <div className="learning-goals">
                   <h3>После урока ты сможешь</h3>

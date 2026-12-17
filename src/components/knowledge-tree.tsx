@@ -5,19 +5,20 @@ import { lessons } from "@/lib/content";
 import { gradeNine } from "@/lib/lessons/grade9-map";
 import { useProgress } from "@/lib/progress";
 import { topicProgress } from "@/lib/learning";
+const branchIds = (topic:string)=>lessons.filter(l=>l.topic===topic && l.problemIds.length===4).map(l=>l.id);
 const branches = [
   {
     title: "Алгебра",
     base: "Действия с числами и буквами",
     text: "Дроби, отрицательные числа, раскрытие скобок",
-    ids: ["quadratic", "logarithms", "sequences"],
+    ids: ["quadratic", "logarithms", "sequences", ...branchIds("Алгебра")],
     chapters: ["systems", "progressions"],
   },
   {
     title: "Функции и геометрия",
     base: "Координаты и зависимости",
     text: "Оси, график функции, прямоугольный треугольник",
-    ids: ["trigonometry", "derivative"],
+    ids: ["trigonometry", "derivative", ...branchIds("Геометрия")],
     chapters: ["angles"],
   },
   {
@@ -126,7 +127,7 @@ export function KnowledgeTree() {
                     <h3>{lesson.title}</h3>
                     <p className="prerequisite">
                       <span>Опираемся на</span>
-                      {prerequisites[id]}
+                      {prerequisites[id] ?? lesson.theory.foundations[0].text}
                     </p>
                     <small>
                       Теория {stat.read ? "✓" : "○"} · Самостоятельно {stat.count}/

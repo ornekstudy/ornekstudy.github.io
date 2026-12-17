@@ -1,6 +1,8 @@
 import { scene, words as w, type Scene } from "./lesson-motion";
 
+import { examMotions } from "./series/exam";
 export const examScenes: Record<string, Scene> = {
+  ...examMotions,
   "linear-equations": scene("steps", ["3x + 6 = 21","3x = 21 − 6 = 15","x = 15 ÷ 3 = 5"], [
     w("Нужно получить x слева. Как отменить прибавление 6?", "x-ті жеке қалдыру үшін алдымен нені алып тастаймыз?", "What should we undo first to isolate x?"),
     w("Вычти 6 из обеих частей. Останется три одинаковых x.", "Екі жақтан 6 азайт. Үш бірдей x қалады.", "Subtract 6 from both sides. Three equal copies of x remain."),

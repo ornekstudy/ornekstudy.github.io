@@ -25,8 +25,10 @@ import { answerGuidance } from "@/lib/problem-guidance";
 import { canAnswerIndependently, isIndependent, orderedAttempts, problemMastery } from "@/lib/mastery";
 import { todayKey } from "@/lib/dates";
 import { playSound } from "@/lib/sounds";
-import { gradeNine } from "@/lib/lessons/grade9-map";
-import { CourseGroup } from "./course-group";
+import { courseSize } from "@/lib/course-counts";
+import { courseState, schoolCatalog } from "@/lib/school-catalog";
+import { MorePractice } from "./more-practice";
+import { CourseCovers, CourseGroup } from "./course-group";
 import catalog from "./course.module.css";
 
 type TrackFilter = "Все" | "9 класс" | Track;
@@ -35,7 +37,7 @@ const tracks: TrackFilter[] = ["Все", "9 класс", "10 класс", "11 к
 function TrackTabs({
   value,
   onChange,
-  includeGrade9 = false,
+  includeGrade9 = true,
 }: {
   value: TrackFilter;
   onChange: (track: TrackFilter) => void;
@@ -64,23 +66,20 @@ export function LearnPage() {
   const track = tracks.find((item) => item === params.get("track")) ?? "Все";
   const { progress } = useProgress();
   const { locale, t } = useExamText();
-  const groups = tracks.filter(item => item !== "Все" && (track === "Все" || track === item));
-  const keys = [
-    ...(groups.includes("9 класс") ? gradeNine.flatMap(unit => unit.lessons.map(t => t.key)) : []),
-    ...lessons.filter(l => groups.includes(l.track)).map(l => l.id),
-  ];
-  const completed = keys.filter(key => progress.completedLessons[key]).length;
+  const courses=schoolCatalog.filter(c=>track==="Все" || c.track===track).map(c=>courseState(c,progress));
+  const total=courses.reduce((sum,c)=>sum+c.total,0);
+  const completed=courses.reduce((sum,c)=>sum+c.done,0);
   return (
-    <div className="stack">
+    <div className={"stack "+catalog.catalog}>
       <header className="page-header">
         <div lang={locale}>
           <h1>{t("learnMath")}</h1>
-          <p className="muted">{t("mathIntro")}</p>
+          <p className={"muted "+catalog.intro}>{t("mathIntro")}</p>
           {locale !== "ru" && <p className="muted">{t("schoolLanguage")}</p>}
         </div>
-        <span className="pill">
+        <span className="pill" title={"Изучено "+completed+" из "+total}>
           <BookOpen size={16} />
-          {completed} из {keys.length} изучено
+          {track==="Все" ? courseSize(courses.reduce((sum,c)=>sum+c.chapters.length,0),total,locale) : "Изучено "+completed+" из "+total}
         </span>
       </header>
       <div className={catalog.filters}>
@@ -88,7 +87,7 @@ export function LearnPage() {
         value={track}
         includeGrade9
         onChange={(nextTrack) =>
-          router.replace(
+          router.push(
             nextTrack === "Все"
               ? "/learn"
               : `/learn?track=${encodeURIComponent(nextTrack)}`,
@@ -101,7 +100,7 @@ export function LearnPage() {
         <ExplanationSelector locale={locale} />
       </details>
       </div>
-      {groups.map(group => <CourseGroup key={group} group={group} />)}
+      {track==="Все" ? <CourseCovers courses={courses}/> : <CourseGroup key={track} course={courses[0]}/> }
     </div>
   );
 }
@@ -247,7 +246,7 @@ function ProblemWorkspace({
           {feedback === "incorrect" && (
             <div className="feedback error">
               <strong>{answerGuidance(problem.id, submitted ?? "").recognized ? "В этом ответе можно проверить конкретный шаг." : "Ответ не совпал. Проверь следующий шаг."}</strong>
-              <p>{answerGuidance(problem.id, submitted ?? "").text}</p>
+              <p>{problem.hints.length && problem.id.includes("-task-") ? problem.hints[0].text : answerGuidance(problem.id, submitted ?? "").text}</p>
             </div>
           )}
           {feedback === "correct" && (
@@ -491,6 +490,7 @@ function PracticeSession() {
                 : undefined
             }
           />
+          {!assessment && <MorePractice key={"more-"+selected.lessonId} lessonId={selected.lessonId} />}
           <div className="practice-next">
             <span className="muted">
               Можно возвращаться к разборам в любое время.

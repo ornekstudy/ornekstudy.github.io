@@ -47,6 +47,16 @@ const levels: {
   },
 ];
 
+export function ReaderTools({locale="ru",children}:{locale?:Locale;children?:React.ReactNode}){
+  const {progress}=useProgress();
+  const current=levels.find(level=>level.value===progress.explanationLevel)!;
+  return <details className="reader-tools">
+    <summary>{localize(children?["Объяснение и инструменты","Түсіндіру және құралдар","Explanation and tools"]:["Объяснение","Түсіндіру","Explanation"],locale)} · {localize(current.title,locale)}</summary>
+    <ExplanationSelector locale={locale}/>
+    {children}
+  </details>;
+}
+
 export function ExplanationSelector({ locale = "ru" }: { locale?: Locale }) {
   const { progress, setExplanationLevel } = useProgress();
   return <ExplanationOptions locale={locale} value={progress.explanationLevel} onChange={setExplanationLevel} />;

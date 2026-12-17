@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { examTrackTopics, examTracks, localize, type TrackId } from "@/lib/exams";
+import { courseSize } from "@/lib/course-counts";
+import { examProgram } from "@/lib/exam-program";
+import { todayKey } from "@/lib/dates";
+import { examTracks, localize, type TrackId } from "@/lib/exams";
 import { useProgress } from "@/lib/progress";
 import { useExamText } from "./exam-locale";
 import css from "./exam-route.module.css";
@@ -69,9 +72,7 @@ export function ExamLandscape({ sat }: { sat: boolean }) {
 function CourseLink({ track }: { track: TrackId }) {
   const { progress } = useProgress();
   const { locale, trackName, t } = useExamText();
-  const entries = examTrackTopics(progress.examPreparation, track);
-  const done = entries.filter(item => item.status.complete).length;
-  const skipped = entries.filter(item => item.skipped).length;
+  const {chapters, total, completed:done, skipped} = examProgram(progress.examPreparation, track, progress.lessonPositions, todayKey());
   const goal = progress.examPreparation.goals[track]?.target;
   const sat = track === "sat-math";
   const title = sat ? "Algebra · Advanced Math" : trackName(track).split(" · ").at(-1);
@@ -80,7 +81,8 @@ function CourseLink({ track }: { track: TrackId }) {
       <span className={css.sr}>{sat ? "SAT Math" : t("unt")} · </span>
       <strong>{title}</strong>
       {sat && <span className={css.syllabus}>{localize(["Уравнения, неравенства и графики", "Теңдеулер, теңсіздіктер мен графиктер", "Equations, inequalities and graphs"], locale)}</span>}
-      <small>{t("lessonsTab")} {done}/{entries.length}
+      <small>{courseSize(chapters.length,total,locale)}
+        {done>0 && " · "+localize(["Пройдено","Аяқталды","Completed"],locale)+" "+done+"/"+total}
         {skipped > 0 && " · " + localize(["Пропущено", "Өткізілді", "Skipped"], locale) + " " + skipped}
         {goal != null && " · " + t("target") + " " + goal + "/" + examTracks[track].target.max}
       </small>

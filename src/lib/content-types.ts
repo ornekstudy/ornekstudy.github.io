@@ -1,4 +1,4 @@
-export type Track = "10 класс" | "11 класс" | "Олимпиада";
+export type Track = "9 класс" | "10 класс" | "11 класс" | "Олимпиада";
 export type ExplanationLevel = "foundations" | "standard" | "advanced";
 
 export interface ExplanationStep {

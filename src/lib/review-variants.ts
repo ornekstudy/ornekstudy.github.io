@@ -1,4 +1,5 @@
 import { chapterFamilies } from "./exam-chapters";
+import { expandedFamilies } from "./series/exam";
 import type { Family } from "./exam-chapters/chapter";
 import type { ExamTopic } from "./exam-lessons";
 import type { Localized } from "./exams";
@@ -54,6 +55,17 @@ const fixed: Record<string, Pair[]> = {
 export function replacement(topic: ExamTopic, index: number, round: number): ReviewProblem {
   const pair = fixed[topic.id]?.[index];
   if (pair) return { prompt: topic.check[index].prompt, ...pair[round] };
+  if (expandedFamilies[topic.id]) {
+    const make = expandedFamilies[topic.id][index ? "transfer" : "direct"];
+    const used = new Set(topic.check.map(q=>q.answer));
+    for (const [a,b] of [[8,5],[12,6],[9,7],[6,10],[13,8]]) {
+      const { prompt, formula, answer, hint } = make(a,b);
+      if (used.has(answer)) continue;
+      if (used.size === new Set(topic.check.map(q=>q.answer)).size + round) return { prompt, formula, answer, hint };
+      used.add(answer);
+    }
+    throw new Error("Missing review variants for "+topic.id);
+  }
   const key = skills[topic.id][index];
   const family: Family = (chapterFamilies[topic.id] as Record<string, Family>)[key];
   const small = key === "alternate" || key === "signed";

@@ -5,7 +5,19 @@ export function CourseArt({ id }: { id: string }) {
   const dot = (x: number, y: number, r = 4) => <circle key={x + ":" + y} cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
   const circle = id === "angles" || id === "remainders";
   return <svg viewBox="0 0 120 72" width="100" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-    {circle ? <>
+    {id==="solid"?<>
+      <path d="M16 23H78V63H16ZM16 23L42 7H104V47L78 63M78 23L104 7" fill="currentColor" fillOpacity=".07"/>
+      <path d="M16 63L42 47H104M42 47V7" strokeDasharray="4 5" opacity=".55"/>
+      <path d="M16 63L104 7"/>{dot(16,63)}{dot(104,7)}
+    </>:id==="cone"?<>
+      <ellipse cx="60" cy="55" rx="38" ry="10"/>
+      <path d="M22 55L60 5L98 55" />
+      <path d="M60 5V55H98" strokeDasharray="4 4"/>
+      <ellipse cx="60" cy="35" rx="23" ry="6" fill="currentColor" fillOpacity=".2"/>
+    </>:id==="pairs"?<>
+      <circle cx="43" cy="36" r="30" fill="currentColor" fillOpacity=".12"/>
+      <circle cx="77" cy="36" r="30" fill="currentColor" fillOpacity=".12"/>{dot(60,11)}{dot(60,61)}
+    </>:circle ? <>
       <circle cx="60" cy="36" r="30" strokeOpacity=".55" />
       {id === "angles" ? <>
         <path d="M20 36H100M60 2V70M78 12V36" strokeOpacity=".5" strokeDasharray="3 4"/>

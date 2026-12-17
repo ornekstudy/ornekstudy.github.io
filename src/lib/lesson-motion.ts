@@ -1,8 +1,9 @@
 import type { Localized } from "./exams";
 
-export type Picture = "steps" | "boxes" | "cycle" | "coins" | "circle" | "system" | "slope" | "growing" | "decay" | "roots" | "speed" | "line" | "hill" | "valley" | "interval" | "terms" | "pairs" | "bar" | "mean" | "median" | "frequency" | "fence" | "area";
+export type Picture = "math" | "steps" | "boxes" | "cycle" | "coins" | "circle" | "system" | "slope" | "growing" | "decay" | "roots" | "speed" | "line" | "hill" | "valley" | "interval" | "terms" | "pairs" | "bar" | "mean" | "median" | "frequency" | "fence" | "area";
 export type Scene = {
   picture: Picture;
+  figure?: string;
   frames: readonly [string, string, string];
   notes: readonly [Localized, Localized, Localized];
   question: Localized;

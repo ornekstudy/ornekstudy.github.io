@@ -1,4 +1,30 @@
 require("./register.cjs");
+
+// A second calculation from the problem statements, independent of the lesson factories.
+function referenceSeries(a,b){
+  return {
+    "unt-powers":[a,2*a+b], "unt-cancel":[2*a+b,a+b], "unt-radical":[a*a-b,b*b+b],
+    "unt-exponential":[a*2-b,a+b], "unt-log":[2**a-b,2**a*b],
+    "unt-triangle":[a*b,2*b], "unt-cosine":[(a-b)**2+a*b,(a+b)**2-a*b],
+    "chart-parts":[a*b,a*10], "overlap-count":[a+b+2,a+5],
+    "chance-complement":[a/(a+b),(b+2)/(a+b+2)], "pattern-cycle":[b,(a+1)*b],
+    fare:[a,b+1],litres:[a*b,b*5],packing:[a+1,b],
+    "sat-rates":[b,a*(b+3)],"sat-change":[b,a*100],"sat-conditional":[a/(a+b),a/(a+b)],
+    "sat-growth":[4*a,8*a],"sat-similar":[2*b,9*a],"sat-right":[a/b,a*b],"sat-circle":[-a,2*b],
+    "pair-product":[a,a+b],"pair-squares":[a*a+b*b,a*b],"plane-vector":[a+b,a-b],"plane-dot":[a*b-2,-a*b],
+    "similar-shadows":[2*b,b*a],"circle-angle":[3*a+b,180-(a+b)],"sector-area":[a*b/3,a*a*b],
+    "input-domain":[b,a-1],nested:[(a+b)**2,(2*a-1)*b],"inverse-map":[b,2*b],"sine-wave":[a+b,a],
+    projection:[5*(a+b),12*(a+b)],"box-diagonal":[a*a+b*b+4,a],"space-point":[a+b,2*b-a],
+    primitive:[a,4*a+b],integral:[a*b*b,(a+b)**2-a*a],"between-curves":[a*b,b*b],"exp-derivative":[a*b,-a*b],
+    cylinder:[2*a*b,a*a*b],cone:[4*(a+b),a*a*b],"sphere-cut":[(a+b)**2-a*a,b]
+  };
+}
+function seriesAnswers(){
+  return Object.fromEntries(Object.keys(referenceSeries(2,3)).map(id=>[id,[
+    referenceSeries(4,5)[id][0],referenceSeries(3,7)[id][1],
+    referenceSeries(7,3)[id][0],referenceSeries(5,4)[id][1]]]));
+}
+
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { emptyProgress, readProgress } = require("../src/lib/progress-data.ts");
@@ -15,6 +41,60 @@ const { examReadingNotes } = require("../src/lib/exam-reader-content.ts");
 const { activityHref, preparationStep } = require("../src/lib/preparation-flow.ts");
 const { scratchpadKey, readScratchpadDrawing, maxInkPoints, maxPaperHeight, paperWidth, paperHeight } = require("../src/lib/scratchpad.ts");
 const { drillQuestions, shuffleDrill } = require("../src/lib/exam-drill.ts");
+
+test("the catalog lists each lesson once, keeps grade-nine reviews separate, and resumes the actual step",()=>{
+  const {schoolCatalog,courseState}=require("../src/lib/school-catalog.ts");
+  const {gradeNine}=require("../src/lib/lessons/grade9-map.ts");
+  const {lessons}=require("../src/lib/content.ts");
+  const p=emptyProgress();
+  const all=schoolCatalog.map(c=>courseState(c,p));
+  assert.deepEqual(all.map(c=>[c.chapters.length,c.total]),[[7,38],[4,11],[3,9],[1,2]]);
+  const listed=all.flatMap(c=>c.chapters.flatMap(ch=>ch.lessons.map(l=>l.key)));
+  const keys=lessons.map(l=>l.id).concat(gradeNine.flatMap(ch=>ch.lessons.map(l=>l.key)));
+  assert.deepEqual(listed.sort(),keys.sort());
+  assert.equal(new Set(listed).size,60);
+  for(const course of schoolCatalog) {
+    const data=emptyProgress();
+    const state=courseState(course,data);
+    assert.equal(state.active,0);
+    assert.equal(state.resume,undefined);
+    for(const [index,ch] of state.chapters.entries()){
+      assert.ok(ch.lessons.length>0);
+      const entry=ch.lessons.at(-1);
+      data.lastLesson=entry.key;
+      data.lessonPositions[entry.key]="theory-0";
+      const current=courseState(course,data);
+      assert.equal(current.active,index);
+      assert.equal(current.resume.href,entry.href);
+      data.completedLessons[entry.key]="2026-12-17";
+      assert.notEqual(courseState(course,data).resume?.key,entry.key);
+    }
+  }
+  const unit=gradeNine[0];
+  for(const lesson of unit.lessons)p.completedLessons[lesson.key]="2026-12-17";
+  p.lastLesson=unit.review.key;
+  assert.equal(courseState(schoolCatalog[0],p).resume.href,unit.review.href);
+  p.completedLessons[unit.review.key]="2026-12-17";
+  const state=courseState(schoolCatalog[0],p);
+  assert.equal(state.done,unit.lessons.length);
+  assert.equal(state.active,1);
+});
+
+test("course counters use real chapter boundaries, locale and plural forms",()=>{
+  const {courseSize,courseCount}=require("../src/lib/course-counts.ts");
+  const {examProgram}=require("../src/lib/exam-program.ts");
+  const sizes={"unt-profile":"7 глав · 14 уроков","unt-literacy":"6 глав · 14 уроков","sat-math":"7 глав · 14 уроков"};
+  for(const [track,size] of Object.entries(sizes)){
+    const {chapters,total}=examProgram(emptyPreparation(),track,{},"2026-12-17");
+    assert.equal(total,chapters.reduce((sum,c)=>sum+c.items.length,0));
+    assert.equal(courseSize(chapters.length,total),size);
+  }
+  assert.equal(courseSize(1,2),"1 глава · 2 урока");
+  assert.equal(courseSize(4,11),"4 главы · 11 уроков");
+  assert.equal(courseSize(1,14,"kk"),"1 тарау · 14 сабақ");
+  assert.equal(courseSize(1,14,"en"),"1 chapter · 14 lessons");
+  assert.equal(courseCount(21,"lesson"),"21 урок");
+});
 
 test("grade 9 combinatorics has 30 distinct exercises, valid formulas and a resumable chapter", () => {
   const katex = require("katex");
@@ -382,6 +462,7 @@ test("exam study content has distinct practice and check questions with valid fo
     "geometric-term": [16,18,3,-27], "geometric-sum": [13,18,-5,600],
     "boundary-length": [18,18,19,81], "area-scale": [12,15,36,52],
     "sat-factors": [5,4,7,3], "sat-vertex": [7,-18,4,1],
+    ...seriesAnswers(),
   };
   const ids = new Set(samples.map(item => item.id));
   for (const lesson of Object.values(examTopics).flat()) {
@@ -757,6 +838,7 @@ test("independently checked answers for all v1 question families", () => {
   const { variantFamilies } = require("../src/lib/drill-variants.ts");
   // With a=4 and b=5, solve each family independently of its stored answer.
   const expected = {
+    ...Object.fromEntries(Object.entries(referenceSeries(4,5)).map(([id,[direct,transfer]])=>[id,{direct,transfer}])),
     "linear-equations": { brackets:8, expression:11, tickets:5, bothsides:5 },
     "linear-systems": { eliminate:5, combination:9, tickets:4 },
     "linear-functions": { slope:5, intercept:5, input:5 },
@@ -1091,6 +1173,57 @@ test("quadratic feedback distinguishes a valid root that misses the requested si
   assert.equal(sampleResult(lesson.check[1], "-1/2"),true);
 });
 
+test("six courses add seven lessons each with verified fixed answers, diagrams and generated practice",()=>{
+  const katex=require("katex");
+  const {schoolSeries}=require("../src/lib/series/school.ts");
+  const {exercises,motion}=require("../src/lib/series/model.ts");
+  const groups=["profile","literacy","sat","nine","ten","eleven"].map(k=>require("../src/lib/series/"+k+".ts")[k]);
+  const all=groups.flat();
+  assert.deepEqual(groups.map(g=>g.length),[7,7,7,7,7,7]);
+  assert.equal(new Set(all.map(u=>u.id)).size,42);
+  const expected=seriesAnswers();
+  for(const {lesson,tasks} of schoolSeries)assert.deepEqual(tasks.map(t=>t.answer),expected[lesson.id]);
+  for(const unit of all){
+    const {id}=unit;
+    const tasks=exercises(unit);
+    assert.deepEqual(tasks.map(t=>t.answer),expected[id]);
+    assert.equal(new Set(tasks.map(t=>t.prompt+t.given)).size,4,id);
+    const isExam=groups.slice(0,3).some(g=>g.includes(unit));
+    const shown=isExam?[unit.direct(2,3),unit.transfer(4,6),unit.direct(3,4),unit.transfer(6,5)]
+      :[unit.direct(2,3),unit.transfer(5,6),unit.direct(6,7),unit.transfer(8,4)];
+    assert.equal(new Set([...shown,...tasks].map(t=>t.prompt+t.given)).size,8,id);
+    if(groups[2].includes(unit)){
+      for(const p of [...tasks,...shown])assert.ok(p.translation && p.translation!==p.prompt);
+    }
+    if(isExam){
+      const {generateDrill,resolveDrill}=require("../src/lib/exam-drill.ts");
+      const track=Object.values(examTopics).flat().find(t=>t.id===id).track;
+      const drill=generateDrill(track,id,30);
+      assert.equal(new Set(drill.map(key=>{
+        const p=resolveDrill(track,id,key).question;
+        return p.prompt[2]+p.formula;
+      })).size,30,id);
+    }
+    const scene=motion(unit);
+    assert.equal(scene.options[scene.correct],unit.quiz[1]);
+    assert.equal(scene.frames.length,3);
+    const seen=new Set();
+    for(let n=0;n<240;n++){
+      const a=2+Math.floor(n/16),b=2+n%16;
+      const pair=referenceSeries(a,b)[id];
+      for(const [j,p] of [unit.direct(a,b),unit.transfer(a,b)].entries()){
+        assert.equal(p.answer,pair[j],id);
+        assert.ok(p.prompt && p.hint && p.method);
+        seen.add(p.prompt+p.given);
+        for(const f of [p.given,p.setup,p.calculation]){
+          assert.doesNotMatch(f,/NaN|undefined|Infinity/);
+          katex.renderToString(f,{throwOnError:true,trust:false});
+        }
+      }
+    }
+    assert.ok(seen.size>=50,id);
+  }
+});
 test("each lesson has a worked interaction and a single ungraded check",()=>{
   const {examScenes}=require("../src/lib/exam-scenes.ts");
   const {schoolScenes}=require("../src/lib/school-scenes.ts");
