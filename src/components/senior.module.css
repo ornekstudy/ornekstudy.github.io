@@ -1,0 +1,33 @@
+.plot {
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:380px;
+  margin:auto;
+  font:550 14px var(--font-sans);
+  text-anchor:middle;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.control {
+  display:grid;
+  max-width:350px;
+  margin:10px auto 0;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+}
+.control input {
+  margin:0;
+  min-width:0;
+  height:38px;
+  width:100%;
+  cursor:pointer;
+  accent-color:var(--accent);
+}
+.control output {color:var(--math-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.reset {display:block;background:none;border:0;color:var(--accent);font-size:14px;padding:10px 0;text-align:left;min-height:42px}
+@media (prefers-reduced-motion:no-preference){
+  .plot :is(path,circle,rect,g) {transition:opacity .3s, fill .25s, stroke .25s}
+  .plot:not([data-adjusting]) :is(path,circle) {transition:opacity .3s, fill .25s, stroke .25s, d .35s ease, cx .35s ease, cy .35s ease, r .35s ease}
+}

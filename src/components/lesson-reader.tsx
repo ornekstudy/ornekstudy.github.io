@@ -29,8 +29,10 @@ import type { Guide } from "@/lib/lessons/nine-guides";
 import type { ProgressionQuestion } from "@/lib/lessons/progression-preview";
 import { Meaning, NineStart } from "./nine-start";
 import { PracticeTask } from "./progression-reader";
+import type { SeniorIntro } from "@/lib/lessons/senior";
+import { SeniorStart } from "./senior-start";
 
-export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide; practice:ProgressionQuestion[]} }) {
+export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide | SeniorIntro; practice:ProgressionQuestion[]} }) {
   const { progress, ready, completeLesson, setLastLesson, setLessonPosition } =
     useProgress();
   const lesson = lessons.find((l) => l.id === id);
@@ -54,7 +56,9 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
     blocks.findIndex((b) => b.id === progress.lessonPositions[id]),
   );
   const block = blocks[index];
-  const series = schoolScenes[id]?.picture==="math";
+  const senior = guided && "slides" in guided.intro ? guided.intro : undefined;
+  const series = !!senior || schoolScenes[id]?.picture==="math";
+  const sceneId = id==="sequences" ? "legacy-sequences" : id;
   const complete = !!progress.completedLessons[id];
   const example =
     block.kind === "example" ? lesson.examples[block.index!] : null;
@@ -118,7 +122,9 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
               {block.title}
             </h2>
             {block.kind === "intro" && (
-              guided ? <NineStart key={id} guide={guided.intro} id={id}/> : <>
+              guided ? ("slides" in guided.intro
+                ? <SeniorStart key={id} intro={guided.intro} id={id} sceneId={sceneId} />
+                : <NineStart key={id} guide={guided.intro} id={id}/>) : <>
                 <p className="reading-lead">
                   {series ? lesson.theory.foundations[0].text : "Начнём с наглядной идеи, а затем разберём, почему она работает."}
                 </p>
@@ -140,13 +146,19 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
               <ExplanationSteps steps={lesson.theory.foundations} />
             )}
             {block.kind === "theory" && (
-              <ExplanationSteps
-                afterFirst={!guided && block.index===0 ? <LessonMotion scene={schoolScenes[id==="sequences"?"legacy-sequences":id]} /> : undefined}
+              <><ExplanationSteps
+                afterFirst={!guided && block.index===0 ? <LessonMotion scene={schoolScenes[sceneId]} /> : undefined}
                 steps={lesson.theory.steps.slice(
                   block.index! * 2,
                   block.index! * 2 + 2,
                 )}
               />
+              {senior && block.index===0 && <details className="exam-disclosure">
+                <summary>{schoolScenes[sceneId].picture==="math"?"Ещё один пример по шагам":"Поэкспериментировать с числами"}</summary>
+                {schoolScenes[sceneId].picture==="math"
+                  ? <LessonMotion scene={schoolScenes[sceneId]} showCheck={false}/>
+                  : <ConceptLab id={id}/>}
+              </details>}</>
             )}
             {block.kind === "advanced" && (
               <ExplanationSteps steps={lesson.theory.advanced} />
@@ -155,7 +167,7 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
               <>
                 <p className="example-prompt">{example.prompt}</p>
                 <Formula value={example.formula} />
-                {guided && <Meaning text={guided.intro.meanings[block.index!]} />}
+                {guided && <Meaning text={("slides" in guided.intro ? guided.intro.examples : guided.intro.meanings)[block.index!]} />}
                 <ExplanationBody explanation={example.explanation} />
                 {guided && <PracticeTask question={guided.practice[block.index!]} />}
               </>

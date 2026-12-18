@@ -37,17 +37,23 @@ function Solid() {
   </g>;
 }
 
-function Puzzle(){
-  return <g transform="translate(111 74) rotate(-8)">
-    <circle r="54" strokeDasharray="2 4" opacity=".6"/>
-    <path d="M0 -54 31.74 43.69 -51.36 -16.69H51.36L-31.74 43.69Z" fill="currentColor" fillOpacity=".14" strokeWidth="2.2" strokeLinejoin="round"/>
-    {Array.from({length:10},(_,i)=><circle key={i} transform={"rotate("+36*i+")"} cy="-54" r={i%2?3:5} fill={i%2?"var(--spot)":"currentColor"} stroke="var(--paper)" strokeWidth="1.6"/>)}
-    <circle r="7" fill="var(--spot)" stroke="none"/>
+function OlympiadCup(){
+  return <g transform="translate(107 0)" strokeWidth="2.6" strokeLinejoin="round">
+    <path d="M-72 26H72M-60 124H60M0 9V138" strokeDasharray="3 5" strokeWidth="1.3" opacity=".34"/>
+    <path d="M-36 37H-58C-58 61-47 73-25 75M36 37H58C58 61 47 73 25 75" strokeWidth="3.4"/>
+    <path d="M-6 91Q-5 108-19 114H19Q5 108 6 91Z" fill="var(--paper)"/>
+    <path d="M-37 28C-36 69-26 94 0 94S36 69 37 28Z" fill="var(--paper)"/>
+    <path d="M-37 28C-36 69-26 94 0 94S36 69 37 28Z" fill="currentColor" fillOpacity=".10"/>
+    <rect x="-41" y="21" width="82" height="9" rx="4.5" fill="var(--spot)" stroke="none"/>
+    <path d="M-15 54Q-13 49-8 49H15M-6 49Q-6 65-11 73M7 49Q4 65 7 70Q10 75 15 70" strokeWidth="4.5"/>
+    <rect x="-27" y="114" width="54" height="12" rx="3" fill="var(--paper)"/>
+    <path d="M-9 120H9" stroke="var(--spot)" strokeWidth="4"/>
+    <path d="M-33 126H33"/>
   </g>;
 }
 
 export function CourseIllustration({kind}:{kind:CourseState["illustration"]}){
   return <svg viewBox="0 0 210 148" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
-    {kind==="plane"?<Plane/>:kind==="wave"?<Wave/>:kind==="solid"?<Solid/>:<Puzzle/>}
+    {kind==="plane"?<Plane/>:kind==="wave"?<Wave/>:kind==="solid"?<Solid/>:<OlympiadCup/>}
   </svg>;
 }

@@ -173,6 +173,43 @@ test("all five grade nine chapters preserve lesson keys, links and review progre
   assert.equal(schoolResume(readProgress(JSON.stringify(data))).key, unit.lessons[3].key);
 });
 
+test("each senior lesson has three visual steps, targeted corrections and two independently checked exercises",()=>{
+  const {seniorLesson}=require("../src/lib/lessons/senior.ts");
+  const {schoolCatalog}=require("../src/lib/school-catalog.ts");
+  const {schoolScenes}=require("../src/lib/school-scenes.ts");
+  const reference={
+    quadratic:[Math.min(2,7),20/4],sequences:[8+4*3,4+7+10+13],logarithms:[-2,3**2-2],
+    trigonometry:[-4/5,3/-4],derivative:[2*4-6,4**2-8*4+19],probability:[1-1/4,2/4*1/3],
+    "input-domain":[12/3,9-1],nested:[(3+2)**2,3*5-4],"inverse-map":[(20-2)/3,28/4+2],
+    "sine-wave":[3+5,4/2],projection:[Math.hypot(6,8),Math.sqrt(13**2-12**2)],
+    "box-diagonal":[4+9+36,100-36-16],"space-point":[(9-3)/2,2*2-7],
+    primitive:[8/2,2*4+3],integral:[4*(7-2),25-4],"between-curves":[(4-1)*(5-1),6*3/2],
+    "exp-derivative":[2*3,-2*3],cylinder:[2*3*4,3**2*5],cone:[Math.sqrt(169-25),4**2*6/3],
+    "sphere-cut":[100-36,Math.sqrt(169-25)]
+  };
+  const ids=schoolCatalog.slice(1,3).flatMap(c=>c.chapters.flatMap(ch=>ch.lessons.map(l=>l.key)));
+  assert.deepEqual([...ids].sort(),Object.keys(reference).sort());
+  for(const id of ids){
+    const {intro,practice}=seniorLesson(id);
+    assert.equal(intro.slides.length,3);
+    assert.equal(new Set(intro.slides.map(s=>s[1])).size,3);
+    assert.equal(intro.examples.length,2);
+    const scene=schoolScenes[id==="sequences"?"legacy-sequences":id];
+    const distractors=scene.options.filter((_,i)=>i!==scene.correct);
+    assert.deepEqual(Object.keys(intro.misses).sort(),distractors.sort(),id);
+    assert.equal(new Set(Object.values(intro.misses)).size,2);
+    assert.deepEqual(practice.map(p=>p.answer),reference[id],id);
+    for(const p of practice){
+      assert.ok(p.meaning && p.hints.length===2 && p.solution.length===3);
+      assert.ok(Object.keys(p.feedback).length>0);
+      for(const wrong of Object.keys(p.feedback))assert.ok(!isCorrectAnswer(wrong,p.answer));
+    }
+  }
+  assert.equal(seniorLesson("pair-product"),undefined);
+  assert.equal(seniorLesson("remainders"),undefined);
+  assert.ok(isCorrectAnswer("1/6",seniorLesson("probability").practice[1].answer));
+});
+
 test("every grade nine introduction has a specific correction for every distractor and help for every exercise", () => {
   const {guides} = require("../src/lib/lessons/nine-guides.ts");
   const {schoolCatalog} = require("../src/lib/school-catalog.ts");

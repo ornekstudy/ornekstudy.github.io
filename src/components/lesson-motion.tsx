@@ -136,7 +136,7 @@ function Derivation({frames, step}: {frames:Scene["frames"]; step:number}) {
   </div>;
 }
 
-export function LessonMotion({scene, locale="ru"}:{scene:Scene;locale?:Locale}) {
+export function LessonMotion({scene, locale="ru",showCheck=true}:{scene:Scene;locale?:Locale;showCheck?:boolean}) {
   const [step,move]=useState(0);
   const [choice,pick]=useState<number>();
   const t=(words:Localized)=>localize(words,locale);
@@ -160,10 +160,10 @@ export function LessonMotion({scene, locale="ru"}:{scene:Scene;locale?:Locale}) 
       <button type="button" disabled={!step} onClick={()=>move(step-1)}><ArrowLeft size={15}/>{t(["Назад","Артқа","Back"])}</button>
       <button type="button" onClick={()=>move(last?0:step+1)}>{last?t(["Сначала","Басынан","Replay"]):t(["Дальше","Әрі қарай","Next"])}{last?<RotateCcw size={15}/>:<ArrowRight size={15}/>}</button>
     </div>
-    <div className={css.quiz} role="group" aria-label={t(scene.question)}>
+    {showCheck && <div className={css.quiz} role="group" aria-label={t(scene.question)}>
       <strong>{t(scene.question)}</strong>
       <div className={css.options}>{scene.options.map((v,i)=><button type="button" key={v} onClick={()=>pick(i)} aria-pressed={choice===i} data-right={choice===i&&done}>{v}</button>)}</div>
       <div role="status" data-right={done}>{choice!==undefined && <><b>{done?t(["Верно. ","Дұрыс. ","Correct. "]):t(["Попробуй ещё. ","Тағы көр. ","Try again. "])}</b>{t(done?scene.reason:scene.hint)}</>}</div>
-    </div>
+    </div>}
   </div>;
 }

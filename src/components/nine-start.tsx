@@ -12,9 +12,7 @@ import css from "./nine-guide.module.css";
 export function NineStart({ id, guide, basics }: { id: string; guide: Guide; basics?: string }) {
   const {progress} = useProgress();
   const [frame, setFrame] = useState(0);
-  const [answer, setAnswer] = useState<number>();
   const scene = schoolScenes[id];
-  const correct = answer === scene.correct;
   const statement = scene.frames[frame];
   return <div className={css.start}>
     <p className={css.question}>{guide.question}</p>
@@ -47,7 +45,15 @@ export function NineStart({ id, guide, basics }: { id: string; guide: Guide; bas
         </button>
       </div>
     </div>
-    <div className={css.quiz} role="group" aria-label="Короткая проверка">
+    <ChoiceCheck id={id} misses={guide.misses}/>
+  </div>;
+}
+
+export function ChoiceCheck({id,misses}:{id:string;misses:Guide["misses"]}) {
+  const [answer, setAnswer] = useState<number>();
+  const scene = schoolScenes[id];
+  const correct = answer === scene.correct;
+  return <div className={css.quiz} role="group" aria-label="Короткая проверка">
       <h3>{scene.question[0]}</h3>
       <div className={css.options}>
         {scene.options.map((label,i)=><button key={label} type="button" aria-pressed={i===answer}
@@ -55,10 +61,9 @@ export function NineStart({ id, guide, basics }: { id: string; guide: Guide; bas
       </div>
       <div role="status" data-right={correct}>
         {answer!==undefined && <><strong>{correct?"Верно. ":"Попробуй ещё. "}</strong>
-          {correct?scene.reason[0]:guide.misses[scene.options[answer]]}</>}
+          {correct?scene.reason[0]:misses[scene.options[answer]]}</>}
       </div>
-    </div>
-  </div>;
+    </div>;
 }
 
 export function Meaning({text}:{text:string}) {
