@@ -7,9 +7,8 @@ const sections = [
   {
     href: "/preparation", label: "prepNav",
     tabs: [
-      { href: "/preparation", label: "allExamTracks", paths: ["/preparation", "/path", "/setup"] },
+      { href: "/preparation", label: "allExamTracks", paths: ["/preparation", "/path", "/setup", "/demo", "/training"] },
       { href: "/mock-exams", label: "mock", paths: ["/mock-exams"] },
-      { href: "/demo", label: "examSampleExtra", paths: ["/demo", "/training"] },
     ],
   },
   {
