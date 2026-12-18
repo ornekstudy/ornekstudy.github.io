@@ -25,8 +25,12 @@ import {
 } from "./explanations";
 import { FocusToggle } from "./learning-feedback";
 import { LessonReadingLayout } from "./lesson-reading-layout";
+import type { Guide } from "@/lib/lessons/nine-guides";
+import type { ProgressionQuestion } from "@/lib/lessons/progression-preview";
+import { Meaning, NineStart } from "./nine-start";
+import { PracticeTask } from "./progression-reader";
 
-export function LessonDetail({ id }: { id: string }) {
+export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide; practice:ProgressionQuestion[]} }) {
   const { progress, ready, completeLesson, setLastLesson, setLessonPosition } =
     useProgress();
   const lesson = lessons.find((l) => l.id === id);
@@ -82,7 +86,7 @@ export function LessonDetail({ id }: { id: string }) {
             {lesson.track} · {lesson.topic}
           </p>
           <h1>{lesson.title}</h1>
-          {(!series || index===0) && <p className="muted">{lesson.description}</p>}
+          {!guided && (!series || index===0) && <p className="muted">{lesson.description}</p>}
         </div>
         <span className="pill">
           <Clock3 size={15} />~{lesson.minutes} мин
@@ -114,7 +118,7 @@ export function LessonDetail({ id }: { id: string }) {
               {block.title}
             </h2>
             {block.kind === "intro" && (
-              <>
+              guided ? <NineStart key={id} guide={guided.intro} id={id}/> : <>
                 <p className="reading-lead">
                   {series ? lesson.theory.foundations[0].text : "Начнём с наглядной идеи, а затем разберём, почему она работает."}
                 </p>
@@ -137,7 +141,7 @@ export function LessonDetail({ id }: { id: string }) {
             )}
             {block.kind === "theory" && (
               <ExplanationSteps
-                afterFirst={block.index===0 ? <LessonMotion scene={schoolScenes[id==="sequences"?"legacy-sequences":id]} /> : undefined}
+                afterFirst={!guided && block.index===0 ? <LessonMotion scene={schoolScenes[id==="sequences"?"legacy-sequences":id]} /> : undefined}
                 steps={lesson.theory.steps.slice(
                   block.index! * 2,
                   block.index! * 2 + 2,
@@ -151,7 +155,9 @@ export function LessonDetail({ id }: { id: string }) {
               <>
                 <p className="example-prompt">{example.prompt}</p>
                 <Formula value={example.formula} />
+                {guided && <Meaning text={guided.intro.meanings[block.index!]} />}
                 <ExplanationBody explanation={example.explanation} />
+                {guided && <PracticeTask question={guided.practice[block.index!]} />}
               </>
             )}
             {block.kind === "mistakes" && (

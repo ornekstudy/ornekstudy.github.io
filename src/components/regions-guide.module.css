@@ -1,0 +1,156 @@
+.lab {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.plane {
+  width: 100%;
+  max-width: 380px;
+  max-height: 270px;
+  justify-self: center;
+  display: block;
+  overflow: visible;
+  font-variant-numeric: tabular-nums;
+}
+.controls, .tryIt, .summary {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.controls p, .tryIt p, .help p, .summary p {
+  line-height: 1.55;
+  margin: 0;
+  color: inherit;
+  font-size: 14px;
+}
+.controls h3, .tryIt h3 { line-height: 1.45; }
+.equation {
+  display: block;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+.controls .numbers {
+  padding-block: 8px;
+  color: var(--math-ink);
+  font-weight: 600;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.choices button {
+  flex: 1 1 auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 7px 9px;
+  background: var(--surface);
+  color: var(--text);
+}
+.choices button:hover { border-color: var(--accent); }
+.choices[data-graphs=true] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choices[data-graphs=true] button {
+  overflow-wrap: anywhere;
+  font-size: clamp(12px, 1.4vw, 14px);
+}
+.choices button svg {
+  display: block;
+  width: 100%;
+  max-width: 112px;
+  margin: 0 auto 6px;
+}
+.choices button[aria-pressed=true] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--accent-soft);
+}
+.choices button[data-right=true], .verdict[data-right=true] {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.choices button[data-right=false], .verdict[data-right=false] {
+  color: var(--answer-error);
+  background: var(--answer-error-bg);
+}
+.verdict:empty { display: none; }
+.verdict { padding: 10px 13px; border-radius: 10px; }
+.help summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 550;
+  color: var(--accent);
+}
+.help summary::-webkit-details-marker { display: none; }
+.help[open] svg:last-child { transform: rotate(180deg); }
+.help p { padding: 4px 0 6px; }
+.tryIt {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.summary p {
+  display: grid;
+  grid-template-columns: 72px 1fr 32px 1fr;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.summary p:last-child {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  border: none;
+}
+.summary strong { color: var(--accent); }
+.summary svg { align-self: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .marker { transition: transform .38s cubic-bezier(.25,.8,.3,1); }
+  .sample { transform-box: fill-box; transform-origin: center; animation: mark .26s ease-out both; }
+  .curve { animation: draw .72s .36s ease-in-out both; }
+  .reveal { animation: draw .44s .96s ease-out both; }
+  .wash { animation: paint .5s ease-out both; }
+  .choices button { transition: background .18s, border-color .18s; }
+}
+@keyframes mark { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes paint { from { opacity: 0; } to { opacity: .16; } }
+
+@media (max-width: 1100px) {
+  .lab { gap: 12px; padding: 12px; }
+}
+@media (max-width: 520px) {
+  .lab { padding: 10px; gap: 8px; }
+  .plane { max-height: 210px; }
+  .summary p { grid-template-columns: 60px 1fr 22px 1fr; gap: 5px; font-size: 13px; }
+  .summary svg { max-width: 20px; }
+  .choices button { padding-inline: 6px; }
+  .choices[data-graphs=true] button { padding-inline: 2px; }
+}
+@media (max-width: 364px) {
+  .choices[data-graphs=true] { grid-template-columns: 1fr; }
+  .choices[data-graphs=true] button { display: flex; align-items: center; gap: 12px; }
+  .choices button svg { width: 70px; margin: 0 0 0 4px; }
+  .summary p { grid-template-columns: 56px 1fr 1fr; }
+  .summary p:not(:last-child) svg { display: none; }
+}

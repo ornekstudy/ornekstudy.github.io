@@ -14,6 +14,12 @@ export function CourseArt({ id }: { id: string }) {
       <path d="M22 55L60 5L98 55" />
       <path d="M60 5V55H98" strokeDasharray="4 4"/>
       <ellipse cx="60" cy="35" rx="23" ry="6" fill="currentColor" fillOpacity=".2"/>
+    </>:id==="inscribed"?<>
+      <circle cx="60" cy="36" r="30" strokeOpacity=".55"/>
+      <path d="M30 36L78 12L84 54Z" fill="currentColor" fillOpacity=".12" strokeLinejoin="round"/>
+      <path d="M30 36H60L78 12" strokeDasharray="3 4"/>
+      <path d="M78 12L76 21M78 12L69 14"/>
+      {dot(60,36,3)}
     </>:id==="pairs"?<>
       <circle cx="43" cy="36" r="30" fill="currentColor" fillOpacity=".12"/>
       <circle cx="77" cy="36" r="30" fill="currentColor" fillOpacity=".12"/>{dot(60,11)}{dot(60,61)}

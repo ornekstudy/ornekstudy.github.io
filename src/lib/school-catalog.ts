@@ -28,7 +28,7 @@ export const schoolCatalog:Course[]=[
     chapters:[
       ...gradeNine.map(u=>({...u,art:u.id})),
       chapter("9 класс","pairs","Системы и симметрия",l=>!geometry(l)),
-      chapter("9 класс","angles","Векторы, подобие и окружность",geometry)
+      chapter("9 класс","inscribed","Векторы, подобие и окружность",geometry)
     ]},
   {track:"10 класс", illustration:"wave",description:"Функции, тригонометрия и геометрия в пространстве",
     chapters:[

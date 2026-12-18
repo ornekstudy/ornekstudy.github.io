@@ -49,6 +49,7 @@ test("the catalog lists each lesson once, keeps grade-nine reviews separate, and
   const p=emptyProgress();
   const all=schoolCatalog.map(c=>courseState(c,p));
   assert.deepEqual(all.map(c=>[c.chapters.length,c.total]),[[7,38],[4,11],[3,9],[1,2]]);
+  assert.equal(new Set(all[0].chapters.map(ch=>ch.art)).size,7);
   const listed=all.flatMap(c=>c.chapters.flatMap(ch=>ch.lessons.map(l=>l.key)));
   const keys=lessons.map(l=>l.id).concat(gradeNine.flatMap(ch=>ch.lessons.map(l=>l.key)));
   assert.deepEqual(listed.sort(),keys.sort());
@@ -170,6 +171,91 @@ test("all five grade nine chapters preserve lesson keys, links and review progre
   delete data.completedLessons[unit.lessons[3].key];
   data.lastLesson = unit.review.key;
   assert.equal(schoolResume(readProgress(JSON.stringify(data))).key, unit.lessons[3].key);
+});
+
+test("every grade nine introduction has a specific correction for every distractor and help for every exercise", () => {
+  const {guides} = require("../src/lib/lessons/nine-guides.ts");
+  const {schoolCatalog} = require("../src/lib/school-catalog.ts");
+  const {schoolScenes} = require("../src/lib/school-scenes.ts");
+  const {nine} = require("../src/lib/series/nine.ts");
+  const course = schoolCatalog.find(c=>c.track==="9 класс");
+  const ids = course.chapters.flatMap(c=>c.lessons.map(l=>l.href.split("/").at(-1)));
+  assert.equal(ids.length,38);
+  assert.deepEqual([...Object.keys(guides),"regions"].sort(),ids.sort());
+  for(const [id,guide] of Object.entries(guides)){
+    const scene = schoolScenes[id];
+    assert.ok(guide.question.includes("?"),id);
+    assert.equal(new Set(guide.narration).size,3,id);
+    assert.ok(guide.anotherWay.length>30,id);
+    const distractors=scene.options.filter((_,i)=>i!==scene.correct);
+    assert.deepEqual(Object.keys(guide.misses).sort(),distractors.sort(),id);
+    assert.equal(new Set(Object.values(guide.misses)).size,2,id);
+    assert.equal(guide.meanings.length,id==="arithmetic-term"?5:nine.some(u=>u.id===id)?2:4,id);
+    assert.ok(guide.meanings.every(s=>s.length>=24),id);
+  }
+});
+
+test("grade nine guided exercises have independent answers and differ from the examples", () => {
+  const katex = require("katex");
+  const {guidedSeries} = require("../src/lib/lessons/nine-series.ts");
+  const {nine} = require("../src/lib/series/nine.ts");
+  const first = referenceSeries(5,7), second = referenceSeries(6,5);
+  for(const unit of nine){
+    const {practice} = guidedSeries(unit.id);
+    assert.deepEqual(practice.map(q=>q.answer),[first[unit.id][0],second[unit.id][1]],unit.id);
+    const seen = [unit.direct(6,7),unit.transfer(8,4)].map(q=>q.given);
+    for(const q of practice){
+      assert.ok(!seen.includes(q.formula),unit.id);
+      assert.ok(q.meaning && q.hints.length===2);
+      for(const value of [q.formula,...q.solution.map(s=>s.formula)]) katex.renderToString(value,{throwOnError:true,trust:false});
+    }
+  }
+  assert.equal(guidedSeries("cylinder"),undefined);
+});
+
+test("inequality pictures distinguish side and equality, including boundary points", () => {
+  const {describeRegion,integerHeights} = require("../src/lib/lessons/regions.ts");
+  for (const [sign, compare] of [[">",(a,b)=>a>b],["≥",(a,b)=>a>=b],["<",(a,b)=>a<b],["≤",(a,b)=>a<=b]]) {
+    const graph = describeRegion(sign);
+    for (const x of [-2,-1.5,0,1,2]) for (const y of [x*x-.1,x*x,x*x+.1]) {
+      assert.equal(y===x*x ? graph.inclusive : graph.above === (y>x*x), compare(y,x*x));
+    }
+    assert.equal(graph.line, compare(4,4) ? "сплошная" : "пунктирная");
+    assert.equal(graph.side, compare(5,4) ? "выше" : "ниже");
+  }
+  assert.deepEqual(integerHeights(3,5,true), [-4,-3,-2,-1,0,1,2,3,4]);
+  assert.deepEqual(integerHeights(3,5,false), [-3,-2,-1,0,1,2,3]);
+  assert.deepEqual(integerHeights(-5,5,true), [0]);
+  assert.deepEqual(integerHeights(5,5,false), []);
+});
+
+test("grade 9 regions keeps the lesson key, explains the answer type and handles common errors", () => {
+  const {topics} = require("../src/lib/lessons/grade9-systems.ts");
+  const {schoolScenes} = require("../src/lib/school-scenes.ts");
+  const {identify} = require("../src/lib/lessons/grade9-tools.ts");
+  const {unitKey} = require("../src/lib/lessons/grade9-map.ts");
+  const key = unitKey("systems","regions");
+  const lesson = identify(key,topics.regions);
+  const scene = schoolScenes.regions;
+  assert.equal(scene.options[scene.correct], "(3; 10)");
+  const [first,second] = lesson.examples.map(item=>item.task);
+  assert.match(first.feedback[7], /границ/);
+  assert.match(second.feedback[4], /ноль/);
+  const integers = Array.from({length:41},(_,i)=>i-20);
+  const expected = [integers.find(y=>y>3**2-2), integers.filter(y=>2**2+y*y<13).length,
+    Math.max(...integers.filter(y=>y<=12-(-3)**2)),integers.filter(y=>y*y<=4).length];
+  [first, second, ...lesson.check].forEach((item,i) => {
+    assert.ok(item.meaning?.length);
+    assert.equal(item.answer, expected[i]);
+  });
+  for (const step of ["idea","boundary","example","apply","check","recap"]) {
+    const progress = emptyProgress();
+    progress.lessonPositions[key] = step;
+    progress.completedLessons[key] = "2026-12-17";
+    const saved = readProgress(JSON.stringify(progress));
+    assert.equal(saved.lessonPositions["school-9-systems-regions"], step);
+    assert.ok(saved.completedLessons[key]);
+  }
 });
 
 test("grade nine systems, trigonometry and probability have complete lessons and 84 checked answers", () => {

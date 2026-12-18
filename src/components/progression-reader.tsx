@@ -1,6 +1,6 @@
 "use client";
-import { LessonMotion } from "./lesson-motion";
-import { schoolScenes } from "@/lib/school-scenes";
+import { NineStart, Meaning } from "./nine-start";
+import { guides } from "@/lib/lessons/nine-guides";
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -10,7 +10,7 @@ import type { ExplanationLevel } from "@/lib/content-types";
 import {
   firstExample, progressionCheck, progressionPractice, storyExample, type ProgressionQuestion,
 } from "@/lib/lessons/progression-preview";
-import { ExplanationOptions, ExplanationSteps, Formula } from "@/components/explanations";
+import { ExplanationOptions, ExplanationSteps, Formula, ReaderTools } from "@/components/explanations";
 import { LessonReadingLayout } from "@/components/lesson-reading-layout";
 import { useProgress } from "@/lib/progress";
 import styles from "./progression.module.css";
@@ -48,6 +48,14 @@ function AnswerInput({ label, value, onChange, readOnly = false }: {
   );
 }
 
+function TaskPrompt({ question }: { question: ProgressionQuestion }) {
+  return <>
+    <p>{question.prompt}</p>
+    {question.formula && <Formula value={question.formula} />}
+    {question.meaning && <Meaning text={question.meaning} />}
+  </>;
+}
+
 function TaskSolution({ question }: { question: ProgressionQuestion }) {
   return (
     <details className="exam-disclosure">
@@ -79,7 +87,7 @@ export function PracticeTask({ question }: { question: ProgressionQuestion }) {
   return (
     <section className={styles.practice}>
       <h3>{question.title}</h3>
-      <p>{question.prompt}</p>
+      <TaskPrompt question={question} />
       <form className="exam-answer-form" onSubmit={check}>
         <AnswerInput label="Твой ответ" value={input} onChange={value => {
           setInput(value);
@@ -135,7 +143,7 @@ export function SelfCheck({ questions = progressionCheck, onPass }: {
         {questions.map((question, index) => (
           <section key={question.id} className={styles.practice}>
             <h3>{index + 1}. {question.title}</h3>
-            <p>{question.prompt}</p>
+            <TaskPrompt question={question} />
             <AnswerInput label={`Ответ на задачу ${index + 1}`} value={answers[question.id] ?? ""}
               readOnly={checked} onChange={value => {
                 setError(false);
@@ -192,7 +200,9 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
   const [previewLevel, setPreviewLevel] = useState<ExplanationLevel>("standard");
   const [run, setRun] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { progress, setExplanationLevel, setLessonPosition, completeLesson } = useProgress();
+  const { progress, setLessonPosition, completeLesson } = useProgress();
+  const intro = guides["arithmetic-term"];
+  const tasks = progressionPractice.map((q,i)=>({...q,meaning:intro.meanings[i]}));
   useReadingPosition(course?.id);
   const selected = course ? Math.max(0, stages.findIndex(step => step.id === progress.lessonPositions[course.id])) : index;
   const level = course ? progress.explanationLevel : previewLevel;
@@ -217,7 +227,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
           <p className="muted">Научись узнавать ряды с постоянной разностью и находить любой член ряда. Около 12 минут.</p>
         </div>
       </header>
-      <ExplanationOptions value={level} onChange={course ? setExplanationLevel : setPreviewLevel} />
+      {course ? <ReaderTools locale="ru"/> : <ExplanationOptions value={level} onChange={setPreviewLevel} />}
       <LessonReadingLayout steps={stages} index={selected} onStep={go} nextHref={course?.next}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока"
         progressText={`Шаг ${selected + 1} из ${stages.length}`}
@@ -235,7 +245,8 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
               <h2 ref={stageIndex === selected ? heading : undefined} className="block-heading" tabIndex={-1}>{item.title}</h2>
               {item.id === "recognize" && (
                 <>
-                  <p>У двух соседних чисел можно измерить разницу. Если она одинакова для всех соседних пар, перед тобой арифметическая прогрессия.</p>
+                  <NineStart id="arithmetic-term" guide={intro}/>
+                  <p>В примере каждый ряд длиннее предыдущего на 4. Ряд чисел с постоянной разностью соседних членов называется арифметической прогрессией. Посмотрим, что изменится, если теперь прибавлять по 3.</p>
                   {level === "foundations" && (
                     <div className={styles.note}>
                       <h3>Как читать запись</h3>
@@ -245,7 +256,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
                   <Formula value={String.raw`4 \xrightarrow{+3} 7 \xrightarrow{+3} 10 \xrightarrow{+3} 13`} />
                   <p>Здесь каждый раз прибавляем 3. В ряду 4, 7, 11 разности равны 3 и 4, поэтому он не подходит. Разность обозначают буквой d.</p>
                   {level === "advanced" && <p>Разность может быть отрицательной или нулевой. Например, 8, 8, 8, … — прогрессия с d = 0.</p>}
-                  <PracticeTask question={progressionPractice[0]} />
+                  <PracticeTask question={tasks[0]} />
                 </>
               )}
               {item.id === "formula" && (
@@ -254,7 +265,6 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
                   {level === "foundations" && <p className={styles.note}>Буква n означает номер места. Для пятого члена подставь вместо n число 5, тогда n − 1 означает 5 − 1.</p>}
                   <Formula value="a_n=a_1+(n-1)d" />
                   <StepCounter />
-                  <LessonMotion scene={schoolScenes["arithmetic-term"]} />
                   {level === "advanced" && (
                     <div className={styles.note}>
                       <h3>Почему формула работает для любого номера</h3>
@@ -270,7 +280,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
                   <p>Найдём шестой член прогрессии 14, 9, 4, …</p>
                   {level === "foundations" && <p className={styles.note}>Чтобы не перепутать знак, всегда вычитай более ранний член из более позднего: 9 − 14.</p>}
                   <ExplanationSteps steps={firstExample} />
-                  <PracticeTask question={progressionPractice[1]} />
+                  <PracticeTask question={tasks[1]} />
                 </>
               )}
               {item.id === "apply" && (
@@ -278,10 +288,10 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
                   <p>В третьем ряду зала 12 мест, в седьмом — 24. В каждом следующем ряду число мест увеличивается на одну и ту же величину. Сколько мест в десятом ряду?</p>
                   {level === "foundations" && <p className={styles.note}>Можно отметить ряды 3 → 4 → 5 → 6 → 7. Между ними четыре стрелки.</p>}
                   <ExplanationSteps steps={storyExample} />
-                  <PracticeTask question={progressionPractice[2]} />
+                  <PracticeTask question={tasks[2]} />
                 </>
               )}
-              {item.id === "check" && <SelfCheck onPass={course ? () => completeLesson(course.id) : undefined} />}
+              {item.id === "check" && <SelfCheck questions={progressionCheck.map((q,i)=>({...q,meaning:intro.meanings[3+i]}))} onPass={course ? () => completeLesson(course.id) : undefined} />}
               {item.id === "recap" && (
                 <>
                   <ul className={styles.recap}>

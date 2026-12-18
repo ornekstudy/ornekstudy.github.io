@@ -4,6 +4,8 @@ export type ProgressionQuestion = {
   id: string;
   title: string;
   prompt: string;
+  meaning?: string;
+  formula?: string;
   answer: number;
   feedback: Record<number, string>;
   retry: string;

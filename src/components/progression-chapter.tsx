@@ -1,6 +1,6 @@
 "use client";
-import { LessonMotion } from "./lesson-motion";
-import { schoolScenes } from "@/lib/school-scenes";
+import { NineStart } from "./nine-start";
+import { guides } from "@/lib/lessons/nine-guides";
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -11,7 +11,7 @@ import {
   progressionChapterPath, progressionLegacyTopic, progressionModule, progressionProgressId, progressionReview,
   type ProgressionLesson,
 } from "@/lib/lessons/progression-chapter";
-import { ExplanationSelector, ExplanationSteps } from "./explanations";
+import { ExplanationSteps, ReaderTools } from "./explanations";
 import { LessonReadingLayout } from "./lesson-reading-layout";
 import { SchoolChapter } from "./school-chapter";
 import { PracticeTask, ProgressionPreview, SelfCheck, useReadingPosition } from "./progression-reader";
@@ -25,15 +25,25 @@ export function ArithmeticTermLesson() {
   return <ProgressionPreview course={{ id: progressionProgressId(progressionLegacyTopic), next: progressionChapterPath + "/arithmetic-sum" }} />;
 }
 
-export function ChapterLesson({ lesson, next, children, chapterPath = progressionChapterPath,
+export function ChapterLesson({ lesson, next, children, guide, chapterPath = progressionChapterPath,
   positionId = progressionProgressId(lesson.id) }: {
   lesson: ProgressionLesson; next: string; children?: ReactNode; chapterPath?: string; positionId?: string;
+  guide?: {
+    idea: ReactNode;
+    boundary: ReactNode;
+    example: ReactNode;
+    apply: ReactNode;
+    recap: ReactNode;
+  };
 }) {
   const { progress, setLessonPosition, completeLesson } = useProgress();
   useReadingPosition(positionId);
   const heading = useRef<HTMLHeadingElement>(null);
+  const intro = guides[lesson.id];
+  const meanings = intro?.meanings;
   const steps = [
-    { id: "idea", title: "Разберём идею" },
+    { id: "idea", title: guide ? lesson.concept[0].title : "Разберём на примере" },
+    guide ? { id: "boundary", title: lesson.concept[1].title } : {id:"rule", title:"Почему это работает"},
     { id: "example", title: lesson.examples[0].title },
     { id: "apply", title: lesson.examples[1].title },
     { id: "check", title: "Самопроверка" },
@@ -51,13 +61,13 @@ export function ChapterLesson({ lesson, next, children, chapterPath = progressio
     });
   }
   return (
-    <article className={`stack lesson-reader exam-reader ${styles.preview}`} lang="ru">
+    <article className={`stack lesson-reader exam-reader ${styles.preview}`} data-series="true" lang="ru">
       <Link className="text-link" href={chapterPath}>← К главе</Link>
       <header className="page-header"><div>
         <p className="eyebrow">Алгебра · 9 класс · {lesson.reference}</p>
         <h1>{lesson.title}</h1><p className="muted">{lesson.goal}</p>
       </div></header>
-      <ExplanationSelector />
+      <ReaderTools locale="ru" />
       <LessonReadingLayout steps={steps} index={index} onStep={go} nextHref={next}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока" progressText={`Шаг ${index + 1} из ${steps.length}`}
         note={completed ? "Самопроверка пройдена" : "Шаг урока сохраняется"}
@@ -68,17 +78,29 @@ export function ChapterLesson({ lesson, next, children, chapterPath = progressio
         {steps.map((step, stepIndex) => (
           <section key={step.id} hidden={index !== stepIndex} className={`card reading-block ${styles.step}`}>
             <h2 className="block-heading" tabIndex={-1} ref={index === stepIndex ? heading : undefined}>{step.title}</h2>
-            {step.id === "idea" && <>
-              {level === "foundations" && <div className={styles.note}><p>{lesson.foundations}</p></div>}
+            {guide && (step.id === "idea" || step.id === "boundary") && <>
+              <p>{lesson.concept[stepIndex].text}</p>
+              {step.id === "idea" && level === "foundations" && <p className={styles.note}>{lesson.foundations}</p>}
+              {guide[step.id]}
+              {step.id === "boundary" && level === "advanced" && <div className={styles.note}><ExplanationSteps steps={lesson.deeper} /></div>}
+            </>}
+            {!guide && step.id === "idea" && <NineStart guide={intro} id={lesson.id} basics={lesson.foundations} />}
+            {step.id === "rule" && <>
               <ExplanationSteps steps={lesson.concept} />
-              <LessonMotion key={lesson.id} scene={schoolScenes[lesson.id]} />
-              {children}
+              {children && <details className="exam-disclosure">
+                <summary>Исследовать на рисунке</summary>
+                {children}
+              </details>}
               {level === "advanced" && <div className={styles.note}><ExplanationSteps steps={lesson.deeper} /></div>}
             </>}
-            {step.id === "example" && <><ExplanationSteps steps={lesson.examples[0].steps} /><PracticeTask question={lesson.examples[0].task} /></>}
-            {step.id === "apply" && <><ExplanationSteps steps={lesson.examples[1].steps} /><PracticeTask question={lesson.examples[1].task} /></>}
-            {step.id === "check" && <SelfCheck questions={lesson.check} onPass={() => completeLesson(positionId)} />}
-            {step.id === "recap" && <p>{lesson.takeaway}</p>}
+            {(step.id === "example" || step.id === "apply") && (() => {
+              const n = step.id === "example" ? 0 : 1;
+              const {steps,task} = lesson.examples[n];
+              return <><ExplanationSteps steps={steps} />{guide?.[step.id]}
+                <PracticeTask question={{...task,meaning:task.meaning ?? meanings?.[n]}} /></>;
+            })()}
+            {step.id === "check" && <SelfCheck questions={lesson.check.map((q,i)=>({...q,meaning:q.meaning ?? meanings?.[i+2]}))} onPass={() => completeLesson(positionId)} />}
+            {step.id === "recap" && <><p>{lesson.takeaway}</p>{guide?.recap}</>}
           </section>
         ))}
       </LessonReadingLayout>

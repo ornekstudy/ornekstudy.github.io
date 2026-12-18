@@ -25,7 +25,7 @@ function Systems({ topic }: { topic: string }) {
     <output>Площадь {side} × {11-side} = {side*(11-side)} м²</output>
     <p>Сумма соседних сторон всегда 11 м. При каких двух значениях ширины площадь равна 24 м²?</p>
   </>;
-  const region = topic === "regions" || topic === "overlap";
+  const region = topic === "overlap";
   const roots = c > 0 ? [-Math.sqrt(c), Math.sqrt(c)] : c === 0 ? [0] : [];
   const height = (y: number) => 144 - y * 14;
   const limit = height(c);

@@ -15,7 +15,7 @@ function explain(u:Unit,p:ReturnType<typeof q>):Explanation {
     advanced:[step("Связь с теорией",u.deeper)]
   };
 }
-function exact(n:number){
+export function exact(n:number){
   if(Number.isInteger(n))return String(n);
   for(let d=2;d<=100;d++){
     const numerator=Math.round(n*d);
