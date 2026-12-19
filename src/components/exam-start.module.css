@@ -1,0 +1,11 @@
+.figure {min-width:0}
+.figure svg {margin:auto}
+.figure svg text {font-variant-numeric:tabular-nums}
+.label {font-size:13px;font-weight:550;color:var(--muted);margin-bottom:6px}
+@container (max-width:380px){
+  .figure svg {max-width:265px}
+  .figure > div {font-size:16px;margin-block:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .figure * {transition:none!important;animation:none!important}
+}

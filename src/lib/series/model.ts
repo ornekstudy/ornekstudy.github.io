@@ -1,6 +1,11 @@
 import type { Scene } from "../lesson-motion";
 import type { Localized } from "../exams";
 export const f = String.raw;
+const ru = new Intl.PluralRules("ru");
+export function quantity(n:number, one:string, few:string, many:string) {
+  const form = ru.select(n);
+  return n + " " + (form === "one" ? one : form === "few" ? few : many);
+}
 export const local = (s:string):Localized => [s,s,s];
 export function q(prompt:string, given:string, hint:string, setup:string, method:string, calculation:string, answer:number, translation?:string) {
   return {prompt, given, hint, setup, method, calculation, answer, translation};

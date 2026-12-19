@@ -24,6 +24,9 @@ import { LessonMotion } from "./lesson-motion";
 import { examScenes } from "@/lib/exam-scenes";
 import { RootExplorer, FractionExample, EquationWalkthrough } from "./quadratic-lab";
 import { ExamFigure } from "./exam-figures";
+import { ExamStart } from "./exam-start";
+import { examGuides } from "@/lib/exam-guides";
+import { practiceGoals } from "@/lib/exam-practice-goals";
 
 const stepTitles = {
   idea: "examReadIdea",
@@ -67,6 +70,7 @@ function LessonQuestion({ question, questionLanguage, guided }: {
   const saved = (guided && progress.examPreparation.followup?.[question.id]?.answer) || first;
   const correct = saved !== undefined && sampleResult(question, saved);
   const mistake = question.mistake;
+  const meaning = guided && (locale === "ru" || question.prompt[0] === question.prompt[1]) && practiceGoals[question.id];
 
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,6 +97,10 @@ function LessonQuestion({ question, questionLanguage, guided }: {
       <p lang={questionLanguage} className="exam-lesson-question">{localize(question.prompt, questionLanguage)}</p>
       {question.formula && <Formula value={question.formula} />}
       {guided && questionLanguage === "en" && <Translation prompt={question.prompt} />}
+      {meaning && !correct && <details className="exam-disclosure exam-hint" lang="ru">
+        <summary>Что от меня требуется?</summary>
+        <p>{meaning}</p>
+      </details>}
       {(saved === undefined || (guided && !correct)) && (
         <>
           <form className="exam-answer-form" noValidate onSubmit={check}>
@@ -114,7 +122,9 @@ function LessonQuestion({ question, questionLanguage, guided }: {
       {saved !== undefined && (
         <div ref={feedback} tabIndex={-1} className="exam-feedback" data-correct={Boolean(correct)}>
           <p role="status"><strong>{t(correct ? "correct" : "incorrect")}</strong> · {t("answer")} <bdi>{saved}</bdi></p>
-          {!correct && <p>{mistake && isCorrectAnswer(saved, mistake.answer) ? localize(mistake.note, locale) : t(guided ? "drillTryAgain" : "examLessonMistake")}</p>}
+          {!correct && <p>{mistake && isCorrectAnswer(saved, mistake.answer) ? localize(mistake.note, locale)
+            : guided && question.hint ? localize(question.hint, locale)
+            : t(guided ? "drillTryAgain" : "examLessonMistake")}</p>}
           {first !== saved && <p>{t("repairFirst")} · {first}</p>}
           {guided ? <details className="exam-disclosure"><summary>{t("worked")}</summary>
             <StepList steps={question.steps} /></details>
@@ -150,6 +160,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
   const pool = step === "practice" || step === "check" ? lesson[step] : null;
   const question = pool?.[index];
   const series=examScenes[lesson.id]?.picture==="math";
+  const guide = (locale === "ru" || series) && examGuides[lesson.id];
   const examLanguage = progress.examPreparation.goals[track]?.language;
   const questionLanguage = track === "sat-math" ? "en" : series ? "ru" : examLanguage ?? locale;
   const lessonHref = "/preparation/" + track;
@@ -222,17 +233,21 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
         <h2 id="exam-lesson-stage" ref={heading} tabIndex={-1} className="block-heading">
           {t(stepTitles[step])}{pool && " · " + (index + 1) + "/" + pool.length}
         </h2>
-        {step === "idea" && <>
-          <p className="reading-lead">{localize(notes.idea, locale)}</p>
+        {step === "idea" && (guide ? <ExamStart id={lesson.id} guide={guide} scene={examScenes[lesson.id]}
+          context={notes.idea[0]} sat={track === "sat-math"}/> : <>
+          <p className="reading-lead">{lesson.id === "quadratic-equations" && locale === "ru"
+            ? "Какие значения x превращают x² − 5x + 4 в ноль? Их называют корнями. На графике нулевая высота означает, что точка лежит на горизонтальной оси. Выбери число под каждым из двух пересечений."
+            : localize(notes.idea, locale)}</p>
           {lesson.id === "quadratic-equations" && <RootExplorer />}
           <div className="learning-goals">
             <h3>{t("examReadGoal")}</h3>
             <ul><li><Check size={16} aria-hidden="true" /><span>{localize(lesson.goal, locale)}</span></li></ul>
           </div>
-        </>}
+        </>)}
         {step === "basics" && <StepList steps={[notes.foundation]} />}
         {step === "theory" && <StepList steps={lesson.theory} titles={notes.theoryTitles}
-          afterFirst={lesson.id === "quadratic-equations" ? <EquationWalkthrough /> : <LessonMotion key={lesson.id} scene={examScenes[lesson.id]} locale={locale}/>} />}
+          afterFirst={lesson.id === "quadratic-equations" ? <EquationWalkthrough /> : guide ? undefined :
+            <LessonMotion key={lesson.id} scene={examScenes[lesson.id]} locale={locale}/>} />}
         {step === "example" && <>
           <p className="example-prompt" lang={track === "sat-math" ? "en" : locale}>
             {localize(lesson.example.prompt, track === "sat-math" ? "en" : locale)}

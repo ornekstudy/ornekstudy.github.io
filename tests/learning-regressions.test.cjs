@@ -38,6 +38,42 @@ const { emptyPreparation, examLessonProgress, examTrackTopics, examTracks, impor
 const { examLessonPositionId, examTopicHref, examTopics } = require("../src/lib/exam-lessons.ts");
 const { examReaderSteps, examReadingPosition } = require("../src/lib/exam-reading.ts");
 const { examReadingNotes } = require("../src/lib/exam-reader-content.ts");
+
+test("each exam warmup explains both wrong choices and keeps the interactive roots lesson", () => {
+  const {examGuides} = require("../src/lib/exam-guides.ts");
+  const {examScenes} = require("../src/lib/exam-scenes.ts");
+  const topics = Object.values(examTopics).flat().filter(t => t.id !== "quadratic-equations");
+  assert.deepEqual(Object.keys(examGuides).sort(),topics.map(t=>t.id).sort());
+  for(const {id,track} of topics){
+    const guide = examGuides[id], scene = examScenes[id];
+    assert.ok(guide.task.length > 20,id);
+    assert.equal(new Set(guide.steps).size,3,id);
+    assert.equal(guide.steps.length,3,id);
+    const wrong = scene.options.filter((_,i)=>i!==scene.correct);
+    assert.deepEqual(Object.keys(guide.misses).sort(),wrong.sort(),id);
+    assert.equal(new Set(Object.values(guide.misses)).size,2,id);
+    if(track==="sat-math"){
+      assert.match(guide.task,/[A-Za-z]{3}/,id);
+      assert.match(guide.translation,/[а-я]/i,id);
+    }
+  }
+});
+
+test("plain-language targets apply only to guided practice, never the independent assessment", () => {
+  const {practiceGoals} = require("../src/lib/exam-practice-goals.ts");
+  const topics = Object.values(examTopics).flat();
+  assert.deepEqual(Object.keys(practiceGoals).sort(),topics.flatMap(t=>t.practice.map(q=>q.id)).sort());
+  for(const t of topics){
+    for(const q of t.practice) assert.ok(practiceGoals[q.id].length > 25,q.id);
+    for(const q of t.check) assert.equal(practiceGoals[q.id],undefined,q.id);
+  }
+});
+
+test("generated Russian quantities respect endings and teens",()=>{
+  const {quantity}=require("../src/lib/series/model.ts");
+  const pages = n=>quantity(n,"страница","страницы","страниц");
+  assert.deepEqual([2,11,14,21,34,100].map(pages),["2 страницы","11 страниц","14 страниц","21 страница","34 страницы","100 страниц"]);
+});
 const { activityHref, preparationStep } = require("../src/lib/preparation-flow.ts");
 const { scratchpadKey, readScratchpadDrawing, maxInkPoints, maxPaperHeight, paperWidth, paperHeight } = require("../src/lib/scratchpad.ts");
 const { drillQuestions, shuffleDrill } = require("../src/lib/exam-drill.ts");

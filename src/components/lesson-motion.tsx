@@ -11,7 +11,7 @@ import css from "./lesson-motion.module.css";
 const ink = "var(--accent)";
 const grid = "var(--line)";
 const axis = <path d="M18 104H286 M32 8V114" stroke="currentColor" opacity=".5" fill="none"/>;
-function Diagram({kind, i}:{kind:Picture;i:number}) {
+export function Diagram({kind, i}:{kind:Picture;i:number}) {
   const dot = (x:number,y:number) => <circle style={{transform:"translate("+x+"px,"+y+"px)"}} r="5" fill={ink} stroke="var(--surface)" strokeWidth="1.5"/>;
   const trace = (d:string,portion=1) => <path d={d} pathLength="1" fill="none" stroke={ink} strokeWidth="2.7" strokeDasharray="1" strokeDashoffset={1-portion} strokeLinecap="round"/>;
   if(kind==="boxes") return <>
@@ -110,7 +110,7 @@ function Diagram({kind, i}:{kind:Picture;i:number}) {
 }
 
 // Carry unchanged terms to the next line while the new operations are written.
-function Derivation({frames, step}: {frames:Scene["frames"]; step:number}) {
+export function Derivation({frames, step}: {frames:Scene["frames"]; step:number}) {
   const rows = useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
     const lines=rows.current?.children;

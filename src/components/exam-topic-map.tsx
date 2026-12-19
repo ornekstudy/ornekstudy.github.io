@@ -15,6 +15,7 @@ import { examReaderSteps, examReadingPosition } from "@/lib/exam-reading";
 import { courseCount,courseSize } from "@/lib/course-counts";
 import { examProgram } from "@/lib/exam-program";
 import css from "./exam-route.module.css";
+import { ExamChapterArt } from "./exam-chapter-art";
 
 type TopicState = ReturnType<typeof examTrackTopics>[number];
 
@@ -123,6 +124,9 @@ export function ExamRoute({ track }: { track: TrackId }) {
     {chapters.map((chapter, i) => (
       <details className={css.chapter} key={chapter.items[0].entry.topic.id} open={currentChapter === i}>
         <summary>
+          <span className={css.chapterArt} data-sat={track === "sat-math"} aria-hidden="true">
+            <ExamChapterArt topic={chapter.items[0].entry.topic.id}/>
+          </span>
           <span>{localize(["Глава", "Тарау", "Chapter"],locale)} {i+1}</span>
           <strong>{localize(chapter.title, locale)}</strong>
           <small>{courseCount(chapter.items.length,"lesson",locale)} · {chapter.items.reduce((sum, item) => sum + item.entry.topic.minutes, 0)} {t("minute")}</small>
