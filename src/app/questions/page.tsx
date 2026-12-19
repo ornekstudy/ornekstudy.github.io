@@ -13,5 +13,5 @@ function QueryPage() {
   const params = useSearchParams();
   const track = params.get("track");
   const selectedTrack = isTrackId(track) ? track : undefined;
-  return <ExamDrillPage key={selectedTrack ?? "default"} initialRun={params.get("run")} initialTopic={params.get("topic")} initialTrack={selectedTrack} />;
+  return <ExamDrillPage course={params.get("course")} key={params.toString()} initialRun={params.get("run")} initialTopic={params.get("topic")} initialTrack={selectedTrack} />;
 }

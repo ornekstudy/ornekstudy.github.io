@@ -8,7 +8,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint src",
-    "test": "node --test tests/core.test.cjs tests/learning-regressions.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/learning-regressions.test.cjs tests/practice.test.cjs",
     "test:accounts": "node tests/accounts.mjs"
   },
   "dependencies": {

@@ -1,5 +1,7 @@
 "use client";
 
+import { practiceHistory, endTime, result } from "@/lib/practice-run";
+import { practiceHref, usePracticeText } from "./practice-labels";
 import { nextRepair, linearReview, reviewHref } from "@/lib/linear-review";
 import { FirstLessons } from "./first-lessons";
 import { resumeIndex, runHref, topicEvidence } from "@/lib/exam-evidence";
@@ -226,6 +228,9 @@ export function TodayPage() {
   const mathResume = grade9 ?? schoolLesson;
   const examSteps = tracks.flatMap(track => todayExamStep(progress, track, today, locale) ?? []);
   const recent = latestRuns(progress.examPreparation)[0];
+  const { name:practiceName }=usePracticeText();
+  const [now]=useState(()=>Date.now());
+  const practice=practiceHistory(progress.examPreparation).find(r=>!endTime(r,now));
   const pending = recent && resumeIndex(recent)<recent.order.length ? recent : undefined;
   const retry = !pending && recent?.kind === "drill" && drillScore(recent).retry.length && !examSteps.some(step => "checkScore" in step) ? recent : undefined;
   const series = pending ?? retry;
@@ -237,7 +242,8 @@ export function TodayPage() {
     ?? examSteps.find(step => step.scheduledToday)
     ?? examSteps.find(step => step.cta === "examLessonResume")
     ?? examSteps[0];
-  const secondary = examSteps.filter(step => step.track !== featured?.track || (pending && "checkScore" in step));
+  const showPractice=practice&&(!pending||practice.updated>=pending.started);
+  const secondary = examSteps.filter(step => showPractice || step.track !== featured?.track || (pending && "checkScore" in step));
   const mathHref = grade9?.href ?? (schoolLesson ? "/learn/" + schoolLesson.id : "/learn");
   const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(parseDate(today));
 
@@ -249,7 +255,12 @@ export function TodayPage() {
       </header>
       <div className={"today-layout"+(!tasks.length && !due.length ? " today-quiet" : "")}>
         <div className="today-study">
-          {!featured && !mathResume ? <FirstLessons/> : <section className="today-feature">
+          {showPractice ? <section className="today-feature">
+            <p className="today-feature-label">{t("next")} / {t("drillQuestions")}</p>
+            <h2>{practiceName(practice.direction)}</h2>
+            <p className="exam-muted">{t("ongoing")} · {t("question")} {practice.items.length}/{practice.length||"∞"}</p>
+            <div className="exam-actions"><Action href={practiceHref(practice.id)} primary>{t("resumeRound")}</Action></div>
+          </section> : !featured && !mathResume ? <FirstLessons/> : <section className="today-feature">
             <p className="today-feature-label">{t("next")}{featured && <> <span aria-hidden="true">/</span> <Link href={examHref(featured.track)}>{trackName(featured.track)}</Link></>}</p>
             <h2 lang={featured?.school || (!featured && mathResume) ? "ru" : undefined}>
               {featured?.title ?? mathResume?.title ?? t("learnMath")}
@@ -496,14 +507,25 @@ export function ExamProgressPage() {
   const { progress } = useProgress();
   const { t, trackName, locale } = useExamText();
   const { answers } = progress.examPreparation;
+  const sets=practiceHistory(progress.examPreparation);
+  const {name:practiceName,l}=usePracticeText();
+  const [now]=useState(()=>Date.now());
   const runs = latestRuns(progress.examPreparation);
   const tracks = trackIds.filter(id => trackPractice(progress.examPreparation, id).checked.length > 0);
   const lessons = trackIds.flatMap(id => examTrackTopics(progress.examPreparation, id))
     .filter(({ status, skipped, topic }) => status.answered > 0 || skipped || topicEvidence(progress.examPreparation,topic).verified);
   return <div className="exam-page">
     <PageTitle title={t("progress")}>{t("sampleProgressHelp")}</PageTitle>
-    {runs.length > 0 && <section className="exam-panel"><h2>{t("practiceHistory")}</h2>
-      <ul className="exam-result-list">{runs.map(run => {
+    {(runs.length > 0 || sets.length>0) && <section className="exam-panel"><h2>{t("practiceHistory")}</h2>
+      <ul className="exam-result-list">{sets.map(r=>{
+        const score=result(r),done=endTime(r,now);
+        return <li key={r.id}><h3>{practiceName(r.direction)} · {new Date(r.started).toLocaleDateString(locale)}</h3>
+          <div className="run-progress"><span>{done ? score.percent===null?l("Без ответов","Жауап жоқ","No answers"):
+            l("Самостоятельно","Өз бетімше","Independent")+" · "+score.solo+"/"+score.total+" · "+score.percent+"%"
+            :t("ongoing")+" · "+t("question")+" "+r.items.length+"/"+(r.length||"∞")}</span>
+          <Link className="button secondary" href={practiceHref(r.id)}>{done?t("reviewSample"):t("resumeRound")} →</Link></div>
+        </li>;
+      })}{runs.map(run => {
         const responses = Object.entries(run.answers);
         const cursor = resumeIndex(run);
         const pending = cursor < run.order.length;
@@ -527,7 +549,7 @@ export function ExamProgressPage() {
               <p>{t(status)}{status === "corrected" && a.helped && " · " + t("withHelp")} · {display(a.first)}{a.last !== a.first && " → " + display(a.last)}</p></li>;
           })}</ol></details>}</li>;
       })}</ul></section>}
-    {(lessons.length > 0 || (!runs.length && !tracks.length)) && <section className="exam-panel">
+    {(lessons.length > 0 || (!sets.length && !runs.length && !tracks.length)) && <section className="exam-panel">
       <h2>{t("examLessons")}</h2>
       {lessons.length > 0 && <details className="skill-help"><summary>{t("skillHelp")}</summary><p>{t("skillRule")}</p></details>}
       {lessons.length ? <ul className="exam-result-list">{lessons.map(entry => {

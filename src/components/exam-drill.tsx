@@ -15,7 +15,15 @@ import { ExamQuestionForm } from "./exam-question-form";
 import { ExplanationSteps, Formula } from "./explanations";
 import { PracticeScratchpad } from "./practice-scratchpad";
 
-export function ExamDrillPage({ initialTrack, initialRun, initialTopic }: { initialTrack?: TrackId; initialRun?: string | null; initialTopic?: string | null }) {
+import { PracticeHub } from "./practice-hub";
+
+export function ExamDrillPage(props:{ initialTrack?: TrackId; initialRun?: string | null; initialTopic?: string | null; course?:string|null }) {
+  const {progress}=useProgress();
+  if(props.initialRun && Object.hasOwn(progress.examPreparation.runs??{},props.initialRun))return <LegacyDrillPage {...props}/>;
+  return <PracticeHub course={props.course??props.initialTrack} runId={props.initialRun} topic={props.initialTopic}/>;
+}
+
+function LegacyDrillPage({ initialTrack, initialRun, initialTopic }: { initialTrack?: TrackId; initialRun?: string | null; initialTopic?: string | null }) {
   const { locale, t, trackName } = useExamText();
   const { progress, updateExam } = useProgress();
   const runs = latestRuns(progress.examPreparation).filter(r => r.kind === "drill");
@@ -76,7 +84,7 @@ export function ExamDrillPage({ initialTrack, initialRun, initialTopic }: { init
   return (
     <div className="exam-page">
       <header className="exam-heading">
-        <h1>{t("drillQuestions")}</h1>
+        <Link className="text-link" href="/questions">← {t("drillQuestions")}</Link>
         {!session && <p>{t("drillIntro")}</p>}
       </header>
       {session && item ? <>

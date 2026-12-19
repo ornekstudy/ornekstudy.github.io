@@ -1,3 +1,4 @@
+import { readPractice, type PracticeRun } from "./practice-run";
 import { parseNumericAnswer, isCorrectAnswer } from "./answers";
 import { readRuns, type TrainingRun } from "./training";
 import { readFollowup, type LessonFollowup } from "./linear-review";
@@ -79,6 +80,7 @@ export type ExamPreparation = {
   active: TrackId | null;
   goals: Partial<Record<TrackId, ExamGoal>>;
   answers: Record<string, string>;
+  practiceRuns?: Record<string, PracticeRun>;
   runs?: Record<string, TrainingRun>;
   followup?: LessonFollowup;
   skippedTopics?: Record<string, string[]>;
@@ -266,6 +268,7 @@ export function readPreparation(value: unknown): ExamPreparation {
   }
   return {
     version: 1, active: value.active, goals, answers,
+    ...(value.practiceRuns === undefined ? {} : { practiceRuns: readPractice(value.practiceRuns) }),
     ...(value.runs === undefined ? {} : { runs: readRuns(value.runs) }),
     ...(value.followup === undefined ? {} : { followup: readFollowup(value.followup) }),
     ...(Object.keys(skippedTopics).length ? { skippedTopics } : {}),
@@ -279,6 +282,7 @@ export function importGuestPreparation(account: ExamPreparation, guest: ExamPrep
     active: account.active ?? guest.active,
     goals: { ...guest.goals, ...account.goals },
     answers: { ...guest.answers, ...account.answers },
+    ...(account.practiceRuns || guest.practiceRuns ? { practiceRuns: { ...guest.practiceRuns, ...account.practiceRuns } } : {}),
     ...(account.runs || guest.runs ? { runs: { ...guest.runs, ...account.runs } } : {}),
     ...(account.followup || guest.followup ? { followup: { ...guest.followup, ...account.followup } } : {}),
     ...(Object.keys(skippedTopics).length ? { skippedTopics } : {}),

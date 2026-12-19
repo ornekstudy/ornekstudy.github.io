@@ -77,7 +77,7 @@ export function hasStudyData(guest: Progress): boolean {
       || guest.workspace.notes.length || guest.workspace.problems.length || guest.workspace.collections.length
       || guest.lastLesson || Object.keys(guest.completedLessons).length || Object.keys(guest.lessonPositions).length
       || Object.keys(guest.practiceSupport).length || Object.keys(exam.goals).length || Object.keys(exam.answers).length
-      || Object.keys(exam.followup ?? {}).length || Object.keys(exam.runs ?? {}).length || Object.keys(exam.skippedTopics ?? {}).length);
+      || Object.keys(exam.followup ?? {}).length || Object.keys(exam.practiceRuns ?? {}).length || Object.keys(exam.runs ?? {}).length || Object.keys(exam.skippedTopics ?? {}).length);
 }
 
 export function emptyProgress(): Progress {
