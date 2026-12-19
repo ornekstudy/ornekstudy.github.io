@@ -1,5 +1,4 @@
-import {useEffect, useRef, useState, type ReactNode} from "react";
-import {Pause,Play} from "lucide-react";
+import {useEffect, useState, type ReactNode} from "react";
 import type {Direction} from "@/lib/practice-run";
 
 const tau=2*Math.PI;
@@ -108,34 +107,38 @@ const drawings:Record<Direction,(t:number)=>ReactNode>={
   "unt-profile":geometry,"unt-literacy":statistics,"sat-math":t=>curves(t,true),
   grade9:t=>curves(t,false),grade10:wave,grade11:tangent,olympiad:triangle
 };
-function AnimatedDrawing({direction,paused}:{direction:Direction;paused:boolean}){
+function AnimatedDrawing({direction}:{direction:Direction}){
   const [phase,setPhase]=useState(.55);
-  const last=useRef(0);
   useEffect(()=>{
-    if(paused)return;
-    let id:number;
-    last.current=0;
+    const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+    let id=0, last=0;
     const frame=(now:number)=>{
-      if(!last.current)last.current=now;
-      const dt=now-last.current;
+      if(!last)last=now;
+      const dt=now-last;
       if(dt>=32){
         setPhase(p=>p+Math.min(dt,75)*.00072);
-        last.current=now;
+        last=now;
       }
       id=requestAnimationFrame(frame);
     };
-    id=requestAnimationFrame(frame);
-    return ()=>cancelAnimationFrame(id);
-  },[paused]);
+    const syncMotion=()=>{
+      cancelAnimationFrame(id);
+      last=0;
+      if(!motion.matches)id=requestAnimationFrame(frame);
+    };
+    syncMotion();
+    motion.addEventListener("change",syncMotion);
+    return ()=>{
+      motion.removeEventListener("change",syncMotion);
+      cancelAnimationFrame(id);
+    };
+  },[]);
   return <svg className="pc-art" viewBox="0 0 320 208" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {drawings[direction](phase)}
   </svg>;
 }
-export function Scene({direction,label}:{direction:Direction;label:[string,string]}){
-  const [paused,setPaused]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  return <div className="pc-artboard" data-paused={paused}>
-    <AnimatedDrawing key={direction} direction={direction} paused={paused}/>
-    <button className="pc-pause" aria-label={label[Number(paused)]} title={label[Number(paused)]}
-      onClick={()=>setPaused(!paused)}>{paused?<Play size={13}/>:<Pause size={13}/>}</button>
+export function Scene({direction}:{direction:Direction}){
+  return <div className="pc-artboard">
+    <AnimatedDrawing key={direction} direction={direction}/>
   </div>;
 }

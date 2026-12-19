@@ -39,9 +39,7 @@ html[data-theme=dark] .pc[data-tint],html[data-theme=dark] .pc [data-tint]{--col
 .pc-board{position:relative}
 .pc-artboard{position:relative;isolation:isolate;min-width:0}
 .pc-art{display:block;width:100%;height:auto;max-height:234px}
-.pc-pause{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);position:absolute;bottom:0;right:0}
-.pc-artboard[data-paused=false] .pc-trace{stroke-dasharray:1;animation:pc-ink .86s cubic-bezier(.3,.68,.23,1) both}
-.pc-artboard[data-paused=true] .pc-trace{animation:none}
+.pc-artboard .pc-trace{stroke-dasharray:1;animation:pc-ink .86s cubic-bezier(.3,.68,.23,1) both}
 .pc-titles{animation:pc-title .35s ease-out}
 .pc-titles span{font-size:13px;font-weight:600}
 .pc-titles h2{font-size:clamp(22px,2.3vw,28px);line-height:1.16;letter-spacing:-.04em;font-weight:660;text-wrap:balance}
@@ -106,7 +104,6 @@ html[data-theme=dark] .pc[data-tint],html[data-theme=dark] .pc [data-tint]{--col
 @media(hover:hover){
   .pc button[aria-pressed=false]:enabled:hover,.pc-saves a:hover{background:var(--hover);border-color:var(--muted)}
   .pc .pc-start:enabled:hover{filter:brightness(1.07);box-shadow:0 6px 16px #1b34482b}
-  .pc .pc-pause:hover{background:color-mix(in srgb,var(--ink) 26%,transparent)}
 }
 @container practice (max-width:1070px){
   .pc .pc-menu-list button{font-size:13px;padding-inline:5px;gap:4px}
@@ -134,7 +131,6 @@ html[data-theme=dark] .pc[data-tint],html[data-theme=dark] .pc [data-tint]{--col
   .pc .pc-titles h2{min-height:0;font-size:clamp(17px,4vw,22px);margin-top:3px}
   .pc .pc-titles span{font-size:12px}
   .pc .pc-artboard{width:42%;max-width:210px;flex:none;margin:0;padding-right:10px}
-  .pc .pc-pause{width:28px;height:28px;bottom:-4px;right:-9px}
   .pc .pc-menu-list{margin-bottom:12px}
   .pc .pc-form{padding:19px 16px 8px;border-radius:17px}
   .pc .pc-form{gap:18px}

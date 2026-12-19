@@ -137,7 +137,7 @@ function SettingsPanel({initial,topic,start}:{initial:Direction;topic?:string|nu
   const count=length?String(length)+" "+l("задач","есеп","questions"):l("Без конца","Шексіз","Endless");
   const timer=minutes?minutes+" "+min:noLimit;
   const category=unt?t("unt"):direction==="sat-math"?l("Задачи на английском","Ағылшынша есептер","Questions in English"):direction==="olympiad"?l("Математическая логика","Математикалық логика","Mathematical reasoning"):l("Математика","Математика","Mathematics");
-  const scene=<Scene direction={direction} label={[l("Приостановить движение","Қозғалысты тоқтату","Pause animation"),l("Включить движение","Қозғалысты қосу","Play animation")]}/>;
+  const scene=<Scene direction={direction}/>;
   const action=<button className="pc-start" disabled={!active.length} onClick={()=>start({direction,topics:active,length,level,minutes})}>
     {active.length?l("Начать тренировку","Жаттығуды бастау","Start practice"):l("Выбери темы","Тақырып таңда","Pick topics")}<ArrowRight size={18}/>
   </button>;
