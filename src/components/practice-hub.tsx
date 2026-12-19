@@ -103,7 +103,7 @@ function Section({title,children}:{title:string;children:ReactNode}){
 }
 type Choice={mode:number;chosen:string[]};
 function SettingsPanel({initial,topic,start}:{initial:Direction;topic?:string|null;start:(s:Settings)=>void}){
-  const {progress:{examPreparation:exam}}=useProgress();
+  const {progress:{examPreparation:exam},devicePractice}=useProgress();
   const {name,locale,t,l,levelName}=usePracticeText();
   const [direction,select]=useState<Direction>(initial);
   const [memory,setMemory]=useState<Partial<Record<Direction,Choice>>>(()=>
@@ -205,6 +205,7 @@ function SettingsPanel({initial,topic,start}:{initial:Direction;topic?:string|nu
       </div>
     </div>
     <p className="pc-rule">{t("drillScoreRule")}</p>
+    {devicePractice&&<p className="pc-rule">{l("Новые серии пока сохраняются только в этом браузере. Продолжай их на этом устройстве.","Жаңа жаттығулар әзірше тек осы браузерде сақталады.","New sets are currently saved only in this browser. Continue on this device.")}</p>}
   </div>;
 }
 

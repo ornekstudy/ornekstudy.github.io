@@ -44,7 +44,8 @@ type NavItem = typeof primary[number];
 export function Shell({ children, compactAccount = false }: { children: React.ReactNode; compactAccount?: boolean }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const router = useRouter();
-  const { ready, progress, storageError, syncStatus, retrySave, setTheme, conflict, resolveConflict, exportProgress } = useProgress();
+  const { ready, progress, storageError, syncStatus, retrySave, setTheme, conflict, resolveConflict, exportProgress, devicePractice } = useProgress();
+  const shownStatus = devicePractice && pathname === "/questions" && syncStatus === "savedAccount" ? "savedDevice" : syncStatus;
   const { t, locale } = useExamText();
   const user = useAccount();
   const toolMenu = useRef<HTMLDivElement>(null);
@@ -116,7 +117,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
           </Link>}
           <div className="breadcrumb"><span>{focus ? t("focus") : "Ornek Study"}</span><strong>{heading}</strong></div>
           <div className="top-actions">
-            <span className="save-status">{ready && !storageError && <Check size={13} aria-hidden="true" />}{t(ready ? syncStatus : "loading")}</span>
+            <span className="save-status">{ready && !storageError && <Check size={13} aria-hidden="true" />}{t(ready ? shownStatus : "loading")}</span>
             {focus && <FocusToggle />}
             <LocaleControl />
             <button className="icon-button theme-switch" aria-label={t("theme")} title={t("theme")}

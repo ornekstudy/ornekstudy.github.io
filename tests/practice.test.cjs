@@ -9,6 +9,26 @@ const {emptyProgress,readProgress,hasStudyData}=require("../src/lib/progress-dat
 const {mergeProgress}=require("../src/lib/progress-merge");
 const settings={direction:"sat-math",topics:["linear-functions","linear-equations"],minutes:5,length:5,level:"adaptive"};
 const base={topic:"linear-equations",level:2,seed:1234};
+test("hosted account fallback isolates users, survives older servers and preserves newer results",()=>{
+  const {restoreRounds,saveRounds}=require("../src/lib/practice-device");
+  const data=new Map();
+  const store={getItem:key=>data.get(key)??null,setItem:(key,s)=>data.set(key,s)};
+  const empty=emptyProgress();
+  const withRun=r=>({...empty,examPreparation:p.storePractice(empty.examPreparation,r)});
+  const first=bank.startPractice(settings,[],1000);
+  const done={...first,updated:2000,finished:2000};
+  const other=bank.startPractice(settings,[],3000);
+  saveRounds(store,"user-a",withRun(done));
+  saveRounds(store,"user-a",withRun(first));
+  saveRounds(store,"user-a",withRun(other));
+  const restored=restoreRounds(store,"user-a",empty);
+  assert.equal(restored.examPreparation.practiceRuns[first.id].finished,2000);
+  assert.equal(restored.examPreparation.practiceRuns[other.id].started,3000);
+  assert.equal(restoreRounds(store,"user-b",empty),empty);
+  const newer={...done,finished:4000,updated:4000};
+  assert.equal(restoreRounds(store,"user-a",withRun(newer)).examPreparation.practiceRuns[first.id].finished,4000);
+  assert.deepEqual(Object.keys(JSON.parse([...data.values()][0])).sort(),[first.id,other.id].sort());
+});
 test("practice scoring keeps retries separate, counts first answers only, excludes unused endless slots",()=>{
   const first=p.attempt(base,"2",false);
   const corrected=p.attempt({...first,hint:true},"3",true);

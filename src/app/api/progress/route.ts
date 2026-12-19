@@ -19,6 +19,7 @@ export async function GET(request: Request) {
   const row = await loadStudyProgress(db, session.user.id);
   return Response.json(
     {
+      practiceVersion: 1,
       progress: row ? readProgress(String(row.payload)) : emptyProgress(),
       revision: row?.revision ?? 0,
     },

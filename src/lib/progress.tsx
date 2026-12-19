@@ -15,6 +15,7 @@ import {
 } from "./workspace/data";
 import { todayKey } from "./dates";
 import { accountsOrigin } from "./published-site";
+import { restoreRounds, saveRounds } from "./practice-device";
 import type { ExplanationLevel } from "./content-types";
 import { mergeProgress, progressDigest, recoverProgress, ProgressConflict } from "./progress-merge";
 import { importGuestPreparation, readPreparation, type ExamPreparation } from "./exams";
@@ -55,6 +56,7 @@ function initialAccountLocale(progress: Progress): WorkspaceLocale {
 type SyncStatus = "loading" | "savedDevice" | "savedAccount" | "saving" | "unsaved";
 type Context = {
   progress: Progress;
+  devicePractice: boolean;
   ready: boolean;
   storageError: string | null;
   syncStatus: SyncStatus;
@@ -92,6 +94,8 @@ export function ProgressProvider({
   userId?: string;
 }) {
   const [progress, setProgress] = useState(emptyProgress);
+  const devicePractice = useRef(false);
+  const [localOnly, setLocalOnly] = useState(false);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("loading");
@@ -164,6 +168,13 @@ export function ProgressProvider({
     pending.current = null;
     try {
       for (let retry = 0; retry < 4; retry++) {
+      if (devicePractice.current && snapshot.examPreparation.practiceRuns) {
+        try {
+          saveRounds(localStorage,userId,snapshot);
+        } catch {
+          throw new Error("Не удалось сохранить тренировку на устройстве. Проверь доступ к хранилищу браузера и повтори сохранение.");
+        }
+      }
       const digest = await progressDigest(snapshot);
       if (!submitted.current.includes(digest)) submitted.current.push(digest);
       saveDraft();
@@ -183,7 +194,9 @@ export function ProgressProvider({
           const latest = await fetch(accountsOrigin + "/api/progress", { credentials: "include", cache: "no-store" });
           if (!latest.ok) throw new Error("Не удалось получить актуальное сохранение. Повтори попытку.");
           const remote = await latest.json();
-          const remoteProgress = readProgress(JSON.stringify(remote.progress));
+          const fresh = readProgress(JSON.stringify(remote.progress));
+          const remoteProgress = devicePractice.current && snapshot.examPreparation.practiceRuns
+            ? restoreRounds(localStorage,userId,fresh) : fresh;
           // Include edits made while this request was in flight.
           const beforeMerge = current.current;
           const recovered = await recoverProgress(acknowledged.current, beforeMerge, remoteProgress,
@@ -246,6 +259,16 @@ export function ProgressProvider({
             throw new Error("Не удалось загрузить аккаунт. Обнови страницу.");
           const result = await res.json();
           restored = readProgress(JSON.stringify(result.progress));
+          if (accountsOrigin && !cancelled) {
+            devicePractice.current = result.practiceVersion !== 1;
+            setLocalOnly(devicePractice.current);
+            // Preserve locally completed series when the account server catches up.
+            try {
+              restored = restoreRounds(localStorage,userId,restored);
+            } catch {
+              setStorageError("Не удалось открыть сохранённые на устройстве тренировки. Данные аккаунта доступны.");
+            }
+          }
           revision.current = result.revision;
           acknowledged.current = restored;
         } else {
@@ -582,6 +605,7 @@ export function ProgressProvider({
     <ProgressContext.Provider
       value={{
         progress,
+        devicePractice: localOnly,
         ready,
         storageError,
         syncStatus,
