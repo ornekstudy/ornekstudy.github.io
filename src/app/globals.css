@@ -553,44 +553,6 @@ main {
   box-shadow: var(--shadow);
   min-width: 0;
 }
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-.stat-card {
-  padding: 20px 21px 18px;
-}
-.stat-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 10px;
-}
-.stat-label > span {
-  color: var(--accent);
-}
-.stat-value {
-  display: block;
-  font-weight: 500;
-  font-size: 28px;
-  letter-spacing: -1px;
-  line-height: 1;
-  margin: 20px 0 10px;
-}
-.stat-card small {
-  display: block;
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1.4;
-}
-.dashboard-columns {
-  display: grid;
-  grid-template-columns: 1.08fr 1fr;
-  gap: 22px;
-}
 .section-title {
   display: flex;
   justify-content: space-between;
@@ -714,19 +676,6 @@ main {
 }
 .path-card > .section-title {
   margin-bottom: 7px;
-}
-.progress-track {
-  height: 4px;
-  border-radius: 8px;
-  background: var(--line);
-  overflow: hidden;
-  margin-top: 17px;
-}
-.progress-track > div {
-  height: 100%;
-  background: var(--accent);
-  border-radius: inherit;
-  transition: width 0.3s;
 }
 .route-list {
   margin-top: 13px;
@@ -1194,54 +1143,6 @@ html[data-theme="dark"] .feedback.error {
   color: #b05c32;
   font-size: 12px;
 }
-.bar-chart {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 20px;
-  height: 210px;
-  padding: 15px 0 22px;
-}
-.bar-column {
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  gap: 10px;
-  font-size: 11px;
-}
-.bar-space {
-  height: 130px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.bar {
-  width: 70%;
-  background: var(--accent);
-  border-radius: 5px 5px 2px 2px;
-  opacity: 0.8;
-}
-.bar-column small {
-  font-size: 10px;
-  color: var(--muted);
-}
-.topic-stat {
-  padding: 17px 0;
-}
-.topic-stat > div:first-child {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-}
-.topic-stat strong {
-  font-weight: 500;
-}
-.topic-stat span {
-  color: var(--muted);
-}
-.topic-stat .progress-track {
-  margin-top: 13px;
-}
 .settings-page {
   max-width: 960px;
 }
@@ -1327,9 +1228,6 @@ html[data-theme="dark"] .feedback.error {
   .date-label {
     display: none;
   }
-  .dashboard-columns {
-    gap: 16px;
-  }
   .card {
     padding: 20px;
   }
@@ -1338,12 +1236,6 @@ html[data-theme="dark"] .feedback.error {
   }
   .hero-copy {
     padding: 26px;
-  }
-  .stat-card {
-    padding: 17px 14px;
-  }
-  .stat-label {
-    font-size: 9px;
   }
   .route-item {
     gap: 9px;
@@ -1401,20 +1293,6 @@ html[data-theme="dark"] .feedback.error {
   }
   .hero-copy {
     padding: 25px;
-  }
-  .dashboard-columns {
-    grid-template-columns: 1fr;
-  }
-  .stats-grid {
-    gap: 10px;
-  }
-  .stat-label {
-    align-items: start;
-    flex-direction: column-reverse;
-    gap: 10px;
-  }
-  .stat-value {
-    margin-top: 16px;
   }
   .practice-layout {
     grid-template-columns: 1fr;
@@ -1559,28 +1437,6 @@ html[data-theme="dark"] .feedback.error {
   .hero-label {
     font-size: 7px;
   }
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .stat-label {
-    flex-direction: row;
-    align-items: center;
-    font-size: 10px;
-  }
-  .stat-card {
-    padding: 18px;
-  }
-  .stat-value {
-    font-size: 29px;
-    margin: 19px 0 9px;
-  }
-  .stat-card small {
-    font-size: 9px;
-  }
-  .dashboard-columns {
-    gap: 18px;
-  }
   .section-title h2 {
     font-size: 13px;
   }
@@ -1693,9 +1549,6 @@ html[data-theme="dark"] .feedback.error {
   }
   .modal .form-row {
     gap: 10px;
-  }
-  .bar-chart {
-    gap: 14px;
   }
 }
 @media (max-width: 700px) {

@@ -33,6 +33,19 @@ export function weekDays(anchor: string = todayKey()): string[] {
   return Array.from({ length: 7 }, (_, index) => addDays(monday, index));
 }
 
+// Some Chromium builds resolve kk to a partial locale with labels such as "M12".
+export function studyDate(key:string,locale:"ru"|"kk"|"en",options:Intl.DateTimeFormatOptions) {
+  const date=parseDate(key);
+  if(locale!=="kk")return new Intl.DateTimeFormat(locale,options).format(date);
+  const weekdays=["жексенбі","дүйсенбі","сейсенбі","сәрсенбі","бейсенбі","жұма","сенбі"];
+  const short=["Жс","Дс","Сс","Ср","Бс","Жм","Сб"];
+  const months=["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"];
+  const wd=options.weekday && (options.weekday==="long"?weekdays:short)[date.getDay()];
+  const month=months[date.getMonth()];
+  const parts=[options.day&&date.getDate(),options.month&&(options.month==="short"?month.slice(0,3):month),options.year&&date.getFullYear()];
+  return [wd,parts.filter(Boolean).join(" ")].filter(Boolean).join(", ");
+}
+
 export function formatDate(
   key: string,
   options?: Intl.DateTimeFormatOptions,

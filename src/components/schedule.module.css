@@ -1,0 +1,89 @@
+.planner {max-width:960px;margin-inline:auto;width:100%;--ink:var(--math-ink);--wash:var(--math-wash)}
+.back,.head,.head>div,.toolbar,.toolbar>div,.dayHeading,.summary,.summary span,.empty {display:flex;align-items:center;gap:10px}
+.back {font-size:13px;color:var(--muted);width:fit-content}
+.back:hover,.jump:hover{color:var(--accent)}
+.head.head {display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.head>div {flex-wrap:wrap}
+.head button:last-child,.dialog.dialog form footer button {background:var(--ink);color:var(--bg);border-color:transparent}
+.calendar,.agenda {min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,26px)}
+.calendar {background:linear-gradient(120deg,color-mix(in srgb,var(--wash) 60%,var(--surface)),var(--surface) 75%)}
+.toolbar {flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.toolbar strong,.dayHeading h2 {font-size:16px;letter-spacing:-.03em}
+.dayHeading h2:first-letter {text-transform:uppercase}
+.agenda :global(.task-info) strong {font-size:15px;line-height:1.4;font-weight:570}
+.agenda :global(.task-info) span {font-size:13px}
+.jump {color:var(--ink);font-weight:600;font-size:13px;min-height:36px}
+.switcher.switcher {margin-left:auto;border-radius:12px;background:var(--hover);padding:4px;gap:3px}
+.switcher button {border-radius:9px;padding:7px 15px;color:var(--muted);font-weight:550;font-size:13px}
+.switcher button[aria-pressed=true] {background:var(--surface);color:var(--text);box-shadow:0 1px 5px #17274412}
+.week,.pickDays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week button,.pickDays button {border-radius:14px;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;border:1px solid transparent;font-weight:550}
+.week button {padding:14px 0}
+.week button:hover,.pickDays button:hover {background:var(--wash)}
+.week span,.pickDays button {font-size:13px;text-transform:capitalize}
+.week strong {font-size:24px;letter-spacing:-.04em;font-weight:600}
+.week button[aria-current=date]{border-color:var(--ink)}
+.week button[aria-pressed=true],.pickDays button[aria-pressed=true] {background:var(--ink);color:var(--bg)}
+.week i {display:flex;gap:3px;height:5px}
+.week b {width:5px;height:5px;background:currentColor;border-radius:50%}
+.week b[data-done=true] {opacity:.45}
+.summary {font-size:13px;color:var(--muted);margin-top:22px}
+.summary span {flex:none;gap:5px}
+.summary progress {height:6px;flex:1;min-width:10px;accent-color:var(--ink);border-radius:9px;overflow:hidden}
+.summary progress::-webkit-progress-bar {background:var(--line)}
+.summary progress::-webkit-progress-value {background:var(--ink)}
+.agenda {padding-block:6px}
+.agenda section {padding-block:12px}
+.agenda section+section {border-top:1px solid var(--line)}
+.dayHeading h2 {margin:0;font-size:18px}
+.dayHeading span {color:var(--muted);font-size:12px;flex:none}
+.dayHeading button {margin-left:auto;background:var(--wash);color:var(--ink)}
+.agenda :global(.task-row) {padding:14px 0}
+.agenda :global(.task-info) {min-width:0;overflow-wrap:anywhere}
+.agenda :global(.task-info) a {margin-top:6px;font-size:13px}
+.empty {padding:24px 0 14px;gap:16px;align-items:flex-start}
+.empty svg {color:var(--ink);flex:none}
+.agenda p,.dialog p {margin:4px 0;line-height:1.55;color:var(--muted);font-size:13px;font-weight:400}
+.dialog.dialog {width:min(540px,calc(100% - 24px));border-radius:20px;padding:clamp(16px,3vw,26px);max-height:91dvh;overflow:auto}
+.dialog footer {position:sticky;bottom:-1px;z-index:1;background:var(--surface);padding:10px 0 0;box-shadow:0 12px 0 12px var(--surface)}
+.dialog footer button {width:100%}
+.dialog.dialog h2 {font-size:20px;font-weight:600;letter-spacing:-.035em}
+.dialog form {display:grid;gap:11px;font-size:14px;font-weight:550}
+.dialog label,.dialog fieldset {min-width:0}
+.dialog legend {margin-bottom:8px}
+.inputs {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pickDays button {min-height:40px;border-radius:10px;background:var(--hover)}
+.preview {background:color-mix(in srgb,var(--wash) 62%,var(--surface));border-radius:12px;padding:15px;display:grid;gap:10px}
+.preview>strong{color:var(--ink)}
+.preview>div {display:grid;grid-template-columns:auto 1fr auto;gap:10px;font-size:13px;align-items:baseline}
+.preview time,.preview b {font-weight:500;color:var(--muted);font-size:12px}
+@media(max-width:650px){
+ .planner {gap:14px}
+ .head>div{width:100%;gap:6px}
+ .head>div button{padding-inline:10px;font-size:13px}
+ .head>div button:last-child{flex:1}
+ .week,.pickDays {gap:4px}
+ .week button{padding:10px 0;border-radius:11px}
+ .week strong{font-size:19px}
+ .week span,.pickDays button{font-size:11px}
+ .toolbar,.toolbar>div {gap:4px}
+ .toolbar strong {font-size:14px}
+ .toolbar{margin-bottom:12px;justify-content:space-between}
+ .toolbar>div:first-child{width:100%;justify-content:space-between}
+ .jump {padding-left:8px}
+ .dayHeading h2 {font-size:16px}
+ .summary {font-size:12px;gap:6px}
+ .agenda :global(.task-row){gap:6px}
+ .dialog.dialog{padding:15px}
+ .dialog form {gap:9px;font-size:13px}
+ .dialog .inputs label{display:flex;flex-direction:column;justify-content:space-between}
+ .dialog p{font-size:12px}
+ .dialog .preview{gap:8px;padding:12px}
+ .preview>div{grid-template-columns:1fr auto;gap:2px}
+ .preview time{grid-column:span 2}
+}
+@media(prefers-reduced-motion:no-preference){
+ .week button,.pickDays button{transition:color .2s,background .2s}
+ .agenda section,.preview{animation:enter .25s ease-out}
+ @keyframes enter {from{opacity:.3;transform:translateY(4px)}}
+}

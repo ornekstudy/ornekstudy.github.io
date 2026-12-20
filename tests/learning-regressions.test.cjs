@@ -1405,3 +1405,83 @@ test("each lesson has a worked interaction and a single ungraded check",()=>{
     }
   }
 });
+
+const { studyReport } = require("../src/lib/study-report.ts");
+const { suggestPlan, upcoming, plannedLink } = require("../src/lib/study-plan.ts");
+const { activityHref: planHref } = require("../src/lib/preparation-flow.ts");
+const day="2026-12-21";
+const windowOptions={direction:"unt-profile",start:day,minutes:30,weekdays:[1,3,5],budget:90};
+function makePractice(direction,topic,outcomes){
+  const started=new Date(2026,11,21,12).getTime();
+  return {id:crypto.randomUUID(),started,updated:started,direction,level:"easy",minutes:0,length:5,topics:[topic],
+    items:outcomes.map((outcome,i)=>({topic,seed:i,level:1,...(outcome?{first:"1",last:"1",solved:true,outcome}:{})}))};
+}
+test("results separate unanswered, assisted, corrected, and cross-course activity",()=>{
+  const p=emptyProgress();
+  const blank=makePractice("sat-math","linear-equations",[null]);
+  const exam=makePractice("unt-profile","quadratic-equations",["miss","help","solo"]);
+  const school=makePractice("grade9","school-9-systems-points",["solo","solo","solo"]);
+  p.examPreparation.practiceRuns=Object.fromEntries([blank,exam,school].map(r=>[r.id,r]));
+  const report=s=>studyReport(readProgress(JSON.stringify(p)),s,"ru",day);
+  assert.equal(report("sat-math").percent,null);
+  assert.equal(report("sat-math").sets.length,1);
+  assert.equal(report("unt").percent,67);
+  assert.equal(report("unt-literacy").total,0);
+  assert.equal(report("all").total,6);
+  assert.equal(report("all").days[6].count,6);
+  assert.equal(report("school").strong[0].id,"school-9-systems-points");
+  assert.equal(report("grade10").strong.length,0);
+  assert.equal(studyReport(p,"all","ru","2026-12-28").days.reduce((s,d)=>s+d.count,0),0);
+  assert.equal(report("school").completed,0);
+});
+test("failed checks trigger review without inventing dates or deleting manual tasks",()=>{
+  const p=emptyProgress();
+  const topic=examTopics["unt-profile"][0];
+  for(const q of [...topic.practice,...topic.check]) p.examPreparation.answers[q.id]="-999";
+  const report=studyReport(p,"unt","ru",day);
+  assert.equal(report.days[6].count,0);
+  assert.equal(report.completed,1);
+  assert.equal(report.percent,0);
+  assert.equal(report.weak[0].id,topic.id);
+  const existing={id:"personal",title:"Homework",minutes:30,date:day,category:"Теория",done:false};
+  p.tasks.push(existing);
+  const draft=suggestPlan(p,windowOptions,"ru",day);
+  assert.deepEqual(p.tasks,[existing]);
+  assert.equal(draft.length,2);
+  assert.equal(draft[0].date,"2026-12-23");
+  assert.equal(draft[0].category,"Повторение");
+  assert.match(plannedLink(p,draft[0],day),/review/);
+  assert.equal(draft[1].activity.id,examTopics["unt-profile"][1].id);
+  assert.equal(suggestPlan(p,{...windowOptions,budget:39},"ru",day).length,0);
+});
+test("weekly suggestions use real lesson links, respect limits and never schedule the same lesson twice",()=>{
+  for(const direction of ["grade9","grade10","grade11","olympiad","sat-math","unt-literacy","unt-profile"]){
+    const p=emptyProgress(),options={...windowOptions,direction};
+    const draft=suggestPlan(p,options,"ru",day);
+    assert.ok(draft.length>0);
+    assert.ok(draft.every(t=>planHref(t.activity)?.startsWith("/") && t.minutes<=30));
+    assert.equal(new Set(draft.map(t=>t.date)).size,draft.length);
+    p.tasks=draft.map(t=>({...t,id:crypto.randomUUID()}));
+    const saved=readProgress(JSON.stringify(p));
+    const next=suggestPlan(saved,options,"ru",day);
+    assert.ok(next.every(t=>!draft.some(a=>a.activity.id===t.activity.id)));
+    assert.deepEqual(upcoming(saved.tasks,day),saved.tasks.slice(0,3));
+    assert.deepEqual(suggestPlan(saved,{...options,weekdays:[]},"ru",day),[]);
+    assert.deepEqual(suggestPlan(saved,{...options,start:"2026-12-20"},"ru",day),[]);
+    assert.deepEqual(suggestPlan(saved,{...options,minutes:1},"ru",day),[]);
+  }
+});
+
+test("assisted answers do not count towards independent strengths and plan respects the goal deadline",()=>{
+  const p=emptyProgress();
+  const series=makePractice("sat-math","linear-equations",["help","help","help"]);
+  p.examPreparation.practiceRuns={[series.id]:series};
+  const report=studyReport(p,"all","en",day);
+  assert.equal(report.strong.length,0);
+  assert.equal(report.percent,100);
+  p.examPreparation.goals["sat-math"]={target:null,weeks:1,weeklyMinutes:90,start:"2026-12-16",language:"en"};
+  const options={...windowOptions,direction:"sat-math"};
+  assert.deepEqual(suggestPlan(p,options,"ru",day).map(t=>t.date),[day]);
+  const {studyDate}=require("../src/lib/dates.ts");
+  assert.match(studyDate(day,"kk",{month:"long",day:"numeric"}),/желтоқсан/);
+});

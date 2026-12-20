@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  BookOpen, CalendarDays, ChartNoAxesCombined, ChartSpline, Check, ClipboardList, FlaskConical, House,
+  BookOpen, ChartNoAxesCombined, ChartSpline, Check, ClipboardList, FlaskConical, House,
   Library, Moon, NotebookPen, PanelsTopLeft, Route, Settings2, Sun, UserRound, Wrench,
 } from "lucide-react";
 import { useAccount } from "./account-boundary";
@@ -27,9 +27,7 @@ const primary = [
   { href: "/learn", label: "learnMath", mobileLabel: "mathShort", icon: BookOpen, tone: "math" },
   { href: "/questions", label: "drillQuestions", icon: ClipboardList, tone: "practice" },
   { href: "/progress", label: "progress", icon: ChartNoAxesCombined, tone: "results" },
-  { href: "/planner", label: "scheduleTab", icon: CalendarDays, tone: "plan" },
 ] as const;
-const mobilePrimary = primary.filter(item => item.href !== "/planner");
 const tools = [
   { href: "/workspace", label: "workspace", icon: PanelsTopLeft },
   { href: "/workspace/notebook", label: "notebook", icon: NotebookPen },
@@ -51,13 +49,14 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
   const examLesson = /^\/preparation\/[^/]+\/study(?:\/[^/]+)?$/.test(pathname);
   const focus = progress.focusMode && (pathname.startsWith("/learn/") || pathname === "/practice" || examLesson);
   const study = studyLocation(pathname);
-  const navPath = study?.section.href ?? (pathname === "/" ? "/today" : pathname === "/analytics" ? "/progress" : pathname);
+  const navPath = study?.section.href ?? (pathname === "/" || pathname === "/planner" ? "/today" : pathname === "/analytics" ? "/progress" : pathname);
   const current = primary.find(item => navPath === item.href);
   const tool = [...tools].reverse().find(item => pathname === item.href || pathname.startsWith(item.href + "/"));
   const heading = pathname === "/account" ? t("account")
+    : pathname === "/planner" ? t("scheduleTab")
     : study && study.section.href !== pathname ? t(study.tab.label)
     : tool ? t(tool.label) : current ? t(current.label) : "Ornek Study";
-  const legacy = ["/tree", "/analytics", "/practice", "/planner"].includes(pathname) || pathname.startsWith("/learn");
+  const legacy = ["/tree", "/practice"].includes(pathname) || pathname.startsWith("/learn");
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   useEffect(() => { toolMenu.current?.hidePopover(); }, [pathname]);
   useEffect(() => {
@@ -82,7 +81,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
   function navLink(item: NavItem, mobile = false) {
     const { href, label, icon: Icon } = item;
     const visibleLabel = mobile && "mobileLabel" in item ? item.mobileLabel : label;
-    const active = mobile && current?.href === "/planner" ? href === "/today" : current?.href === href;
+    const active = current?.href === href;
     return <Link key={href} href={href} data-tone={item.tone}
       className={(mobile ? "exam-mobile-link" : "nav-link") + (active ? " active" : "")}
       aria-label={visibleLabel === label ? undefined : t(label)}
@@ -160,7 +159,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
         {!focus && <footer className="footer"><Link href="/" aria-label="Ornek Study"><BrandImage variant="lockup" /></Link></footer>}
       </div>
       {!focus && <nav className="mobile-nav exam-mobile-nav" aria-label={t("nav")}>
-        {mobilePrimary.map(item => navLink(item, true))}
+        {primary.map(item => navLink(item, true))}
       </nav>}
     </div>
   );

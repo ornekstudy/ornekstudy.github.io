@@ -110,7 +110,11 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
 .exam-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .exam-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
 .exam-panel .exam-kicker { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; }
-.today-page { gap: clamp(18px, 3vw, 32px); }
+.today-page {
+  --plan-ink: var(--math-ink);
+  --plan-wash: var(--math-wash);
+  gap: clamp(18px, 3vw, 32px);
+}
 .today-heading {
   display: flex;
   align-items: baseline;
@@ -120,6 +124,10 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
   border-block-end: 1px solid var(--line);
 }
 .today-heading time { color: var(--muted); font-size: 14px; }
+.today-heading:has(.today-calendar){align-items:center;gap:12px}
+.today-calendar{display:inline-flex;align-items:center;gap:8px;color:var(--plan-ink);background:var(--plan-wash);font-size:14px;font-weight:600;min-height:42px;padding:8px 14px;border-radius:12px}
+.today-calendar:hover{box-shadow:inset 0 0 0 1px var(--plan-ink)}
+@media(max-width:550px){.today-calendar{font-size:12px;padding:8px 10px;gap:5px}.today-heading time{font-size:12px}}
 .today-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(230px, .39fr);
@@ -203,6 +211,10 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
 .today-agenda .exam-review-list li { padding-block: 5px; }
 @media (max-width: 740px) {
   .today-layout { grid-template-columns: minmax(0, 1fr); }
+  .with-schedule .today-study {display:contents}
+  .with-schedule .today-study-links {order:3}
+  .with-schedule .today-agenda {order:2}
+  .with-schedule .first-lessons {order:4}
   .today-agenda { padding: 14px 0 0; border-inline-start: 0; border-block-start: 1px solid var(--line); }
 }
 @media (max-width: 440px) {

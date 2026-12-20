@@ -61,6 +61,7 @@ type Context = {
   storageError: string | null;
   syncStatus: SyncStatus;
   saveTask: (task: Task) => void;
+  addPlan: (tasks: Omit<Task,"id">[]) => void;
   deleteTask: (id: string) => void;
   toggleTask: (id: string) => void;
   completeLesson: (id: string) => void;
@@ -610,6 +611,11 @@ export function ProgressProvider({
         storageError,
         syncStatus,
         saveTask,
+        addPlan: tasks => {
+          if(!tasks.length) return;
+          const additions=tasks.map(task=>({...task,id:crypto.randomUUID()}));
+          update(p=>({...p,tasks:[...p.tasks,...additions]}));
+        },
         deleteTask,
         toggleTask,
         completeLesson,

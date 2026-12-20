@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  CalendarDays,
+  CalendarDays, ArrowLeft, CalendarPlus, Clock3,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -20,17 +20,27 @@ import {
 } from "lucide-react";
 import {
   addDays,
-  formatDate,
   parseDate,
   todayKey,
-  weekDays,
+  weekDays, studyDate,
 } from "@/lib/dates";
 import { useProgress, type Task } from "@/lib/progress";
 import Link from "next/link";
 import { activityHref, activityTitle } from "@/lib/preparation-flow";
 import { topicForActivity } from "@/lib/exam-lessons";
 import { isStudyActivity, type StudyActivity } from "@/lib/progress-data";
-import { useExamText } from "./exam-locale";
+import { usePracticeText } from "./practice-labels";
+import { PlanBuilder } from "./plan-builder";
+import { plannedLink } from "@/lib/study-plan";
+import { isTrackId, localize, trackIds } from "@/lib/exams";
+import { schoolIds } from "@/lib/practice-run";
+import css from "./schedule.module.css";
+
+const categoryNames={
+  "Теория":["Теория","Теория","Theory"],
+  "Повторение":["Повторение","Қайталау","Review"],
+  "Практика":["Практика","Жаттығу","Practice"]
+} as const;
 
 export function TaskRow({
   task,
@@ -39,16 +49,17 @@ export function TaskRow({
   task: Task;
   onEdit?: (task: Task) => void;
 }) {
-  const { toggleTask, deleteTask } = useProgress();
-  const { t } = useExamText();
-  const href = task.activity && activityHref(task.activity);
+  const { progress, toggleTask, deleteTask } = useProgress();
+  const { t,l,locale } = usePracticeText();
+  const href = plannedLink(progress,task,todayKey());
+  const edit=l("Редактировать","Өзгерту","Edit"),remove=l("Удалить","Жою","Delete");
   return (
     <div className={`task-row${task.done ? " done" : ""}`}>
       <button
         type="button"
         className="task-check"
         aria-pressed={task.done}
-        aria-label={`${task.done ? "Вернуть в план" : "Выполнить"} «${task.title}»`}
+        aria-label={`${task.done ? l("Вернуть в план","Жоспарға қайтару","Reopen") : l("Выполнить","Орындалды","Complete")} «${task.title}»`}
         onClick={() => toggleTask(task.id)}
       >
         {task.done && <Check size={14} aria-hidden="true" />}
@@ -56,7 +67,7 @@ export function TaskRow({
       <div className="task-info">
         <strong>{task.title}</strong>
         <span className="muted">
-          {task.category} · {task.minutes} мин
+          {localize(categoryNames[task.category],locale)} · {task.minutes} {t("minute")}
         </span>
         {href && <Link className="text-link" href={href}>{t("open")}</Link>}
       </div>
@@ -64,8 +75,8 @@ export function TaskRow({
         <button
           type="button"
           className="icon-button"
-          aria-label={`Редактировать «${task.title}»`}
-          title="Редактировать"
+          aria-label={`${edit} «${task.title}»`}
+          title={edit}
           onClick={() => onEdit(task)}
         >
           <Pencil size={16} aria-hidden="true" />
@@ -74,8 +85,8 @@ export function TaskRow({
       <button
         type="button"
         className="icon-button"
-        aria-label={`Удалить «${task.title}»`}
-        title="Удалить"
+        aria-label={`${remove} «${task.title}»`}
+        title={remove}
         onClick={() => deleteTask(task.id)}
       >
         <Trash2 size={16} aria-hidden="true" />
@@ -98,7 +109,14 @@ function emptyDraft(date: string): TaskDraft {
 export function PlannerPage() {
   const { progress, ready, saveTask } = useProgress();
   const searchParams = useSearchParams();
-  const { locale } = useExamText();
+  const {locale,t,l}=usePracticeText();
+  const builder=useRef<HTMLDialogElement>(null);
+  const [buildKey,setBuildKey]=useState(0);
+  const requested=searchParams.get("course");
+  const course=isTrackId(requested)?requested:schoolIds.find(d=>d===requested)??progress.examPreparation.active??
+    trackIds.find(d=>progress.examPreparation.goals[d])??"unt-profile";
+  const formatDate=(key:string,options:Intl.DateTimeFormatOptions={day:"numeric",month:"long"})=>
+    studyDate(key,locale,options);
   const [selectedDate, setSelectedDate] = useState(todayKey);
   const [view, setView] = useState<"day" | "week">("day");
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -107,10 +125,22 @@ export function PlannerPage() {
   const [formError, setFormError] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const handledQuery = useRef<string | null>(null);
-  const week = weekDays(selectedDate);
-  const selectedTasks = progress.tasks.filter(
-    (task) => task.date === selectedDate,
-  );
+  const [range,setRange]=useState<string|null>(null);
+  const week = range && selectedDate>=range && selectedDate<=addDays(range,6)
+    ? Array.from({length:7},(_,i)=>addDays(range,i)) : weekDays(selectedDate);
+  const weekly=progress.tasks.filter(task=>week.includes(task.date));
+  const finished=weekly.filter(task=>task.done).length;
+  const total=weekly.reduce((n,task)=>n+task.minutes,0);
+  const start=selectedDate<todayKey()?todayKey():selectedDate;
+  const fullDate=(day:string)=>formatDate(day,{weekday:"long",day:"numeric",month:"long"});
+  function moveWeek(step:number) {
+    setRange(range===week[0]?addDays(range,step*7):null);
+    setSelectedDate(addDays(selectedDate,step*7));
+  }
+  function openBuilder(){
+    setBuildKey(n=>n+1);
+    requestAnimationFrame(()=>builder.current?.showModal());
+  }
   const visibleDays = view === "day" ? [selectedDate] : week;
 
   const openEditor = useCallback(
@@ -158,6 +188,7 @@ export function PlannerPage() {
         // An invalid deep link leaves the currently selected calendar day intact.
       }
     }
+    if (searchParams.get("plan") === "1") builder.current?.showModal();
     if (searchParams.get("new") === "1") {
       const requested = { kind: searchParams.get("kind"), id: searchParams.get("activity") };
       const seed = isStudyActivity(requested) && activityHref(requested) ? requested : undefined;
@@ -168,18 +199,18 @@ export function PlannerPage() {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.title.trim()) {
-      setFormError("Добавьте название задания.");
+      setFormError(l("Добавьте название задания.","Атауын енгіз.","Enter a task title."));
       return;
     }
     try {
       parseDate(draft.date);
     } catch {
-      setFormError("Выберите корректную дату с четырёхзначным годом.");
+      setFormError(l("Выберите корректную дату.","Күнді дұрыс таңда.","Select a valid date."));
       return;
     }
     const minutes = Number(draft.minutes);
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) {
-      setFormError("Укажите время от 1 до 240 минут.");
+      setFormError(l("Укажите время от 1 до 240 минут.","1–240 минут аралығын таңда.","Enter 1–240 minutes."));
       return;
     }
     saveTask({
@@ -196,192 +227,63 @@ export function PlannerPage() {
   }
 
   return (
-    <>
-      <div className="page-header">
+    <div className={"exam-page "+css.planner}>
+      <Link className={css.back} href="/today"><ArrowLeft size={15}/>{t("today")}</Link>
+      <header className={"exam-heading "+css.head}>
+        <h1>{l("План занятий","Сабақ жоспары","Study plan")}</h1>
         <div>
-          <h1>План занятий</h1>
-          <p className="muted">Добавляй задания и выбирай, когда их выполнить.</p>
+          <button type="button" className="button secondary" disabled={!ready} onClick={()=>openEditor()}><Plus size={17}/>{l("Задание","Тапсырма","Task")}</button>
+          <button type="button" className="button" disabled={!ready} onClick={openBuilder}><CalendarPlus size={17}/>{l("Составить план","Жоспар құру","Build a plan")}</button>
         </div>
-        <button
-          type="button"
-          className="button"
-          disabled={!ready}
-          onClick={() => openEditor()}
-        >
-          <Plus size={17} aria-hidden="true" /> Добавить задание
-        </button>
-      </div>
-
-      <div className="planner-toolbar">
-        <div className="form-row">
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={
-              view === "day" ? "Предыдущий день" : "Предыдущая неделя"
-            }
-            onClick={() =>
-              setSelectedDate(addDays(selectedDate, view === "day" ? -1 : -7))
-            }
-          >
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <strong>
-            {view === "day"
-              ? formatDate(selectedDate, {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })
-              : `${formatDate(week[0], { day: "numeric", month: "short" })} — ${formatDate(week[6], { day: "numeric", month: "short", year: "numeric" })}`}
-          </strong>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={view === "day" ? "Следующий день" : "Следующая неделя"}
-            onClick={() =>
-              setSelectedDate(addDays(selectedDate, view === "day" ? 1 : 7))
-            }
-          >
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => setSelectedDate(todayKey())}
-          >
-            Сегодня
-          </button>
+      </header>
+      <section className={css.calendar} aria-label={t("scheduleTab")}>
+        <div className={css.toolbar}>
+          <div>
+            <button className="icon-button" aria-label={l("Предыдущая неделя","Өткен апта","Previous week")} onClick={()=>moveWeek(-1)}><ChevronLeft size={17}/></button>
+            <strong>{formatDate(week[0],{day:"numeric",month:"short"})} – {formatDate(week[6],{day:"numeric",month:"short",year:"numeric"})}</strong>
+            <button className="icon-button" aria-label={l("Следующая неделя","Келесі апта","Next week")} onClick={()=>moveWeek(1)}><ChevronRight size={17}/></button>
+          </div>
+          <button className={css.jump} onClick={()=>setSelectedDate(todayKey())}>{t("today")}</button>
+          <div className={css.switcher}>
+            <button aria-pressed={view==="day"} onClick={()=>setView("day")}>{l("День","Күн","Day")}</button>
+            <button aria-pressed={view==="week"} onClick={()=>setView("week")}>{l("Неделя","Апта","Week")}</button>
+          </div>
         </div>
-        <div className="track-tabs" aria-label="Вид планировщика">
-          <button
-            type="button"
-            className={view === "day" ? "active" : ""}
-            aria-pressed={view === "day"}
-            onClick={() => setView("day")}
-          >
-            День
-          </button>
-          <button
-            type="button"
-            className={view === "week" ? "active" : ""}
-            aria-pressed={view === "week"}
-            onClick={() => setView("week")}
-          >
-            Неделя
-          </button>
-        </div>
-      </div>
-
-      <div className="week-strip" aria-label="Выбрать день недели">
-        {week.map((day) => {
-          const count = progress.tasks.filter(
-            (task) => task.date === day,
-          ).length;
-          return (
-            <button
-              type="button"
-              key={day}
-              className={`day-button${selectedDate === day ? " selected" : ""}`}
-              aria-label={`${formatDate(day, { weekday: "long", day: "numeric", month: "long" })}, заданий ${count}`}
-              aria-pressed={selectedDate === day}
-              aria-current={day === todayKey() ? "date" : undefined}
-              onClick={() => setSelectedDate(day)}
-            >
-              <span>{formatDate(day, { weekday: "short" })}</span>
-              <strong>{formatDate(day, { day: "numeric" })}</strong>
-              <small>{count > 0 ? `${count} зад.` : "—"}</small>
+        <div className={css.week}>
+          {week.map(day=>{
+            const tasks=weekly.filter(task=>task.date===day);
+            return <button key={day} aria-pressed={day===selectedDate} aria-current={day===todayKey()?"date":undefined}
+              aria-label={fullDate(day)+" · "+tasks.length}
+              onClick={()=>{setSelectedDate(day);setView("day")}}>
+              <span>{formatDate(day,{weekday:"short"})}</span><strong>{formatDate(day,{day:"numeric"})}</strong>
+              <i>{tasks.slice(0,3).map(task=><b key={task.id} data-done={task.done}/>)}</i>
             </button>
-          );
+          })}
+        </div>
+        {weekly.length>0&&<div className={css.summary}>
+          <span><Clock3 size={15}/>{total} {t("minute")}</span>
+          <progress value={finished} max={weekly.length} aria-label={l("За неделю","Аптада","This week")}/>
+          <span>{l("Готово","Дайын","Done")} {finished}/{weekly.length}</span>
+        </div>}
+      </section>
+      <div className={css.agenda}>
+        {visibleDays.map(day=>{
+          const tasks=weekly.filter(task=>task.date===day);
+          return <section key={day}>
+            <div className={css.dayHeading}>
+              <h2>{fullDate(day)}</h2>
+              {tasks.length>0&&<span>{tasks.reduce((n,task)=>n+task.minutes,0)} {t("minute")}</span>}
+              <button className="icon-button" aria-label={l("Добавить задание","Тапсырма қосу","Add task")+" · "+fullDate(day)} onClick={()=>openEditor(null,day)}><Plus size={18}/></button>
+            </div>
+            {tasks.map(task=><TaskRow key={task.id} task={task} onEdit={openEditor}/>)}
+            {!tasks.length&&(view==="day"?<div className={css.empty}><CalendarDays size={24}/><div>
+              <strong>{l("На этот день занятий нет","Бұл күнге сабақ жоспарланбаған","Nothing planned for this day")}</strong>
+              <p>{l("Добавь задание вручную или подбери уроки на неделю по своему расписанию.","Тапсырманы өзің қос немесе бос уақытыңа қарай апталық жоспар құр.","Add a task or build a week of lessons around your availability.")}</p>
+            </div></div>:<p className="muted">{l("Свободный день","Бос күн","Free day")}</p>)}
+          </section>
         })}
       </div>
-
-      <div className={view === "week" ? "week-agenda" : "stack"}>
-        {visibleDays.map((day) => {
-          const tasks =
-            view === "day"
-              ? selectedTasks
-              : progress.tasks.filter((task) => task.date === day);
-          const complete = tasks.filter((task) => task.done).length;
-          return (
-            <section
-              className="card"
-              key={day}
-              aria-label={formatDate(day, {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })}
-            >
-              <div className="section-title">
-                <h2>
-                  {view === "day"
-                    ? "План на день"
-                    : formatDate(day, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "short",
-                      })}
-                </h2>
-                {tasks.length > 0 && (
-                  <span className="muted">
-                    {complete} / {tasks.length}
-                  </span>
-                )}
-                {view === "week" && (
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Добавить задание на ${formatDate(day)}`}
-                    onClick={() => openEditor(null, day)}
-                  >
-                    <Plus size={17} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              {tasks.length > 0 ? (
-                tasks.map((task) => (
-                  <TaskRow key={task.id} task={task} onEdit={openEditor} />
-                ))
-              ) : (
-                <div className="empty-state">
-                  {view === "day" && (
-                    <CalendarDays size={32} aria-hidden="true" />
-                  )}
-                  <p>
-                    {view === "day"
-                      ? "День начинается с небольшого плана"
-                      : "Свободный день"}
-                  </p>
-                  {view === "day" && (
-                    <>
-                      <p className="muted">
-                        Выдели время на урок, задачу или повторение.
-                      </p>
-                      <button
-                        type="button"
-                        className="button secondary"
-                        disabled={!ready}
-                        onClick={() => openEditor(null, day)}
-                      >
-                        <Plus size={16} aria-hidden="true" /> Создать первое
-                        задание
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
-              {tasks.length > 0 && (
-                <p className="muted">
-                  Запланировано{" "}
-                  {tasks.reduce((total, task) => total + task.minutes, 0)} мин
-                </p>
-              )}
-            </section>
-          );
-        })}
-      </div>
-
+      <PlanBuilder key={buildKey} dialog={builder} start={start} course={course} onSave={(date,from)=>{setSelectedDate(date);setRange(from);setView("week")}}/>
       <dialog
         className="modal"
         ref={dialogRef}
@@ -389,12 +291,12 @@ export function PlannerPage() {
       >
         <div className="section-title">
           <h2 id="task-dialog-title">
-            {editingTask ? "Редактировать задание" : "Новое задание"}
+            {editingTask ? l("Редактировать задание","Тапсырманы өзгерту","Edit task") : l("Новое задание","Жаңа тапсырма","New task")}
           </h2>
           <button
             type="button"
             className="icon-button"
-            aria-label="Закрыть окно"
+            aria-label={l("Закрыть окно","Жабу","Close")}
             onClick={() => dialogRef.current?.close()}
           >
             <X size={20} aria-hidden="true" />
@@ -402,13 +304,13 @@ export function PlannerPage() {
         </div>
         <form className="modal-form" onSubmit={save}>
           <label className="form-field">
-            Название
+            {l("Название","Атауы","Title")}
             <input
               autoFocus
               name="title"
               required
               maxLength={120}
-              placeholder="Например, разобрать производные"
+              placeholder={l("Например, разобрать производные","Мысалы, туындыларды қайталау","For example, revise derivatives")}
               value={draft.title}
               onChange={(event) =>
                 setDraft({ ...draft, title: event.target.value })
@@ -417,7 +319,7 @@ export function PlannerPage() {
           </label>
           <div className="form-row">
             <label className="form-field">
-              Дата
+              {l("Дата","Күні","Date")}
               <input
                 name="date"
                 type="date"
@@ -429,7 +331,7 @@ export function PlannerPage() {
               />
             </label>
             <label className="form-field">
-              Время, мин
+              {l("Время, мин","Уақыт, мин","Time, min")}
               <input
                 name="minutes"
                 type="number"
@@ -445,7 +347,7 @@ export function PlannerPage() {
             </label>
           </div>
           <label className="form-field">
-            Тип занятия
+            {l("Тип занятия","Сабақ түрі","Activity")}
             <select
               name="category"
               value={draft.category}
@@ -456,9 +358,7 @@ export function PlannerPage() {
                 })
               }
             >
-              <option>Теория</option>
-              <option>Практика</option>
-              <option>Повторение</option>
+              {Object.entries(categoryNames).map(([key,value])=><option key={key} value={key}>{localize(value,locale)}</option>)}
             </select>
           </label>
           {formError && <p role="alert">{formError}</p>}
@@ -468,14 +368,14 @@ export function PlannerPage() {
               className="button secondary"
               onClick={() => dialogRef.current?.close()}
             >
-              Отмена
+              {l("Отмена","Бас тарту","Cancel")}
             </button>
             <button type="submit" className="button">
-              {editingTask ? "Сохранить" : "Добавить в план"}
+              {editingTask ? l("Сохранить","Сақтау","Save") : l("Добавить в план","Жоспарға қосу","Add to plan")}
             </button>
           </div>
         </form>
       </dialog>
-    </>
+    </div>
   );
 }

@@ -173,14 +173,6 @@ progress::-moz-progress-bar {
   background: var(--accent);
   border-radius: 9px;
 }
-.progress-track {
-  height: 5px;
-  margin: 12px 0;
-  background: var(--line);
-}
-.progress-track > div {
-  transition: width 200ms;
-}
 .sidebar {
   width: 208px;
   padding: 30px 14px 0;
@@ -1042,50 +1034,6 @@ html[data-theme="dark"] .feedback.error {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.weekly-summary {
-  color: var(--muted);
-  max-width: 800px;
-  font-size: 14px;
-}
-.achievements {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 26px;
-}
-.achievement {
-  display: flex;
-  gap: 12px;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-.achievement > span {
-  color: var(--muted);
-}
-.achievement.earned > span {
-  color: var(--accent);
-}
-.achievement strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--text);
-}
-.achievement p {
-  margin-top: 6px;
-  font-size: 11px;
-}
-.achievement small {
-  display: block;
-  margin-top: 8px;
-  font-size: 10px;
-}
-.achievement.earned small {
-  color: var(--accent);
-}
 .loading-state {
   display: flex;
   flex-direction: column;
@@ -1184,9 +1132,6 @@ html[data-theme="dark"] .field-error {
   }
   .knowledge-node .pill {
     font-size: 10px;
-  }
-  .achievements {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .problem-workspace {
     grid-template-columns: 1fr;
@@ -1565,27 +1510,6 @@ html[data-theme="dark"] .field-error {
   .tree-legend {
     gap: 16px;
     font-size: 11px;
-  }
-  .achievements {
-    grid-template-columns: 1fr 1fr;
-    gap: 18px 14px;
-  }
-  .achievement {
-    gap: 8px;
-  }
-  .achievement > span svg {
-    width: 18px;
-  }
-  .achievement strong {
-    font-size: 11px;
-  }
-  .weekly-summary {
-    font-size: 13px;
-  }
-  .learning-feedback .section-title {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 10px;
   }
   .focus-shell .breadcrumb {
     display: none;

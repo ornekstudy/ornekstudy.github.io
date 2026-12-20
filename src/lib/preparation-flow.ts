@@ -1,11 +1,15 @@
+import { gradeNine } from "./lessons/grade9-map";
 import { lessons } from "./content";
 import { examTracks, localize, nextExamTopic, samples, trackPractice, type Locale, type TrackId } from "./exams";
 import { examTopicHref, topicForActivity } from "./exam-lessons";
 import type { Progress, StudyActivity } from "./progress-data";
 
+const gradeEntries=gradeNine.flatMap(unit=>unit.lessons);
+
 export function activityHref(activity: StudyActivity): string | undefined {
   if (activity.kind === "lesson") {
-    return lessons.some(lesson => lesson.id === activity.id) ? "/learn/" + activity.id : undefined;
+    return gradeEntries.find(item=>item.key===activity.id)?.href ??
+      (lessons.some(lesson => lesson.id === activity.id) ? "/learn/" + activity.id : undefined);
   }
   if (activity.kind === "exam-lesson") {
     const topic = topicForActivity(activity.id);
@@ -16,7 +20,8 @@ export function activityHref(activity: StudyActivity): string | undefined {
 }
 
 export function activityTitle(activity: StudyActivity, locale: Locale): string | undefined {
-  if (activity.kind === "lesson") return lessons.find(lesson => lesson.id === activity.id)?.title;
+  if (activity.kind === "lesson") return gradeEntries.find(item=>item.key===activity.id)?.title ??
+    lessons.find(lesson => lesson.id === activity.id)?.title;
   if (activity.kind === "exam-lesson") {
     const topic = topicForActivity(activity.id);
     return topic && localize(topic.title, locale);
