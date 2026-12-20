@@ -263,30 +263,3 @@ export function WorkspaceHome() {
     </div>
   );
 }
-export function WorkspaceQuickAccess() {
-  const { items } = useWorkspace(),
-    { t } = useWorkspaceText();
-  const recent = [...items].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt),
-  )[0];
-  return (
-    <div className="ws-dashboard-link">
-      <FileText size={19} />
-      <div>
-        <Link href="/workspace">
-          <strong>My Workspace</strong>
-        </Link>
-        <p>
-          {recent ? (
-            <Link href={recent.href}>{recent.title || t("untitled")}</Link>
-          ) : (
-            t("workspaceIntro")
-          )}
-        </p>
-      </div>
-      <Link href="/workspace" className="text-link" aria-label="Workspace">
-        <ArrowUpRight size={18} />
-      </Link>
-    </div>
-  );
-}

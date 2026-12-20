@@ -18,6 +18,7 @@ const copy = {
   sub: ["Выбери экзамен, открой первую тему и решай задачи. Если застрянешь, посмотри подсказку и попробуй ещё раз.", "Емтиханды таңдап, бірінші тақырыпты аш та, есеп шығар. Қиналсаң, көмекке жүгініп, қайта байқап көр.", "Choose an exam, open the first topic and work through a problem. If you get stuck, use a hint and try again."],
   join: ["Создать аккаунт", "Аккаунт ашу", "Create an account"],
   resume: ["Продолжить занятия", "Оқуды жалғастыру", "Continue studying"],
+  localNote: ["Прогресс сохраняется только в этом браузере.", "Оқу нәтижелерің тек осы браузерде сақталады.", "Your progress is saved only in this browser."],
   guestNote: ["Гостевой прогресс хранится в этом браузере. Позже его можно перенести в аккаунт.", "Қонақ ретінде оқығандағы нәтижелерің осы браузерде сақталады. Кейін оларды аккаунтыңа көшіре аласың.", "Guest progress is saved in this browser. You can bring it into your account later."],
   explore: ["Посмотреть занятие", "Сабақты көру", "See a lesson"],
   first: ["Первый урок", "Бірінші сабақ", "First lesson"],
@@ -44,11 +45,14 @@ function useWords() {
   return (key: keyof typeof copy) => localize(copy[key], locale);
 }
 
-function IntroHeader({ destination = "/today" }: { destination?: string }) {
+function IntroHeader({ accountEnabled }: { accountEnabled: boolean }) {
   const { t } = useExamText();
   return <header className="intro-nav">
     <Link href="/" prefetch={false} aria-label="Ornek Study"><BrandImage variant="wordmark" /></Link>
-    <div><LocaleControl /><Link className="intro-login" prefetch={false} href={accountEntry(destination)}>{t("signIn")} <ArrowRight size={16} /></Link></div>
+    <div>
+      <LocaleControl />
+      {accountEnabled && <Link className="intro-login" prefetch={false} href={accountEntry("/today")}>{t("signIn")} <ArrowRight size={16} /></Link>}
+    </div>
   </header>;
 }
 
@@ -129,7 +133,7 @@ function LessonStory() {
   </section>;
 }
 
-export function StudyIntro() {
+export function StudyIntro({ accountEnabled }: { accountEnabled: boolean }) {
   const { progress } = useProgress();
   const { t } = useExamText();
   const w = useWords();
@@ -155,17 +159,20 @@ export function StudyIntro() {
     { title:w("school"), body:w("schoolBody"), href:"/learn", icon:Shapes },
   ];
   return <div className="study-intro" ref={page}>
-    <IntroHeader />
+    <IntroHeader accountEnabled={accountEnabled} />
     <main className="intro-main">
       <section className="intro-hero">
         <div className="intro-lead"><h1>{w("title")} <span>{w("exams")}</span></h1>
           <p>{w("sub")}</p>
           <div className="intro-actions">
             <Link className="intro-cta" href={returning ? "/today" : "#first-lessons"}>{returning ? w("resume") : t("todayChooseExam")} <ArrowRight size={17}/></Link>
-            <Link className="intro-guest-link" href={returning ? accountEntry("/today") : "/today"}>{t(returning ? "signIn" : "studyAsGuest")}</Link>
+            {!returning && <Link className="intro-guest-link" href="/today">{t("studyAsGuest")}</Link>}
+            {returning && (accountEnabled
+              ? <Link className="intro-guest-link" href={accountEntry("/today")}>{t("signIn")}</Link>
+              : <a className="intro-guest-link" href="#first-lessons">{t("todayChooseExam")}</a>)}
           </div>
-          <p className="intro-guest-note">{w("guestNote")}</p>
-          {!returning && <Link className="intro-explore" href={accountEntry("/today", true)}>{w("join")}</Link>}
+          <p className="intro-guest-note">{w(accountEnabled ? "guestNote" : "localNote")}</p>
+          {accountEnabled && !returning && <Link className="intro-explore" href={accountEntry("/today", true)}>{w("join")}</Link>}
           <a className="intro-explore" href="#lesson-story">{w("explore")} <ArrowDown size={15}/></a>
         </div>
         <CoursePreview/>
@@ -175,7 +182,13 @@ export function StudyIntro() {
         <div className="intro-paths">{options.map(({ title, body, href, icon: Icon }) => <Link key={href} href={href} data-reveal>
           <span className="path-icon"><Icon size={22}/></span><strong>{title}</strong><p>{body}</p><CornerDownRight size={18}/></Link>)}</div>
       </section>
-    </main><footer className="intro-footer"><BrandImage variant="lockup" /><Link href={accountEntry("/today")}>{t("signIn")} →</Link></footer>
+    </main>
+    <footer className="intro-footer">
+      <BrandImage variant="lockup" />
+      {accountEnabled
+        ? <Link href={accountEntry("/today")}>{t("signIn")} →</Link>
+        : <Link href="/today">{returning ? w("resume") : t("today")} →</Link>}
+    </footer>
   </div>;
 }
 

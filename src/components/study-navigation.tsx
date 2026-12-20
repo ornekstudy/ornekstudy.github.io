@@ -14,7 +14,7 @@ const sections = [
   {
     href: "/learn", label: "mathNav",
     tabs: [
-      { href: "/learn", label: "lessonsTab", paths: ["/learn", "/dashboard"] },
+      { href: "/learn", label: "lessonsTab", paths: ["/learn"] },
       { href: "/tree", label: "tree", paths: ["/tree"] },
       { href: "/practice", label: "practice", paths: ["/practice"] },
       { href: "/workspace/review", label: "review", paths: ["/workspace/review"] },

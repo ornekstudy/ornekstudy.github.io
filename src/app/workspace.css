@@ -812,29 +812,6 @@ select.ws-language {
   background: var(--danger);
   color: var(--surface);
 }
-.ws-dashboard-link {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.ws-dashboard-link > div {
-  flex: 1;
-  min-width: 0;
-}
-.ws-dashboard-link p {
-  font-size: 13px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 4px;
-}
-.ws-dashboard-link > svg {
-  color: var(--accent);
-}
 .ws-lesson-actions {
   display: flex;
   flex-wrap: wrap;

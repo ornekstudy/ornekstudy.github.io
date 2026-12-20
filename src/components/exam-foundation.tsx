@@ -14,7 +14,6 @@ import { untProgressionPracticePath } from "@/lib/lessons/unt-progressions";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardList, ExternalLink, RotateCcw, Route } from "lucide-react";
-import { useAccount } from "./account-boundary";
 import { Formula } from "./explanations";
 import { ExamQuestionForm } from "./exam-question-form";
 import { PracticeScratchpad } from "./practice-scratchpad";
@@ -71,35 +70,6 @@ function TrackChoices({ track, onChange }: { track: TrackId; onChange: (value: T
         ))}
       </div>
     </fieldset>
-  );
-}
-
-export function EntryPage() {
-  const { progress } = useProgress();
-  const user = useAccount();
-  return startedExamTracks(progress.examPreparation, progress.lessonPositions).length > 0 || progress.lastLesson || user
-    ? <TodayPage /> : <WelcomePage />;
-}
-
-function WelcomePage() {
-  const { t, trackName } = useExamText();
-  return (
-    <div className="exam-page exam-welcome">
-      <section className="exam-hero">
-        <div>
-          <PageTitle title={t("hero")}>{t("heroBody")}</PageTitle>
-          <div className="exam-actions"><Action href="/learn" primary>{t("learnMath")}</Action></div>
-          <p className="exam-muted">{t("guest")}</p>
-        </div>
-        <section className="exam-track-list" aria-label={t("choose")}>
-          <h2>{t("prep")}</h2>
-          {trackIds.map(id => <Link className="exam-welcome-track" key={id} href={examHref(id)}>
-            <span>{trackName(id)}</span><ArrowRight size={18} aria-hidden="true" />
-          </Link>)}
-          <p className="exam-muted">{t("limited")}</p>
-        </section>
-      </section>
-    </div>
   );
 }
 

@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen, CalendarDays, ChartNoAxesCombined, ChartSpline, Check, ClipboardList, FlaskConical, House,
-  LayoutDashboard, Library, Moon, NotebookPen, PanelsTopLeft, Route, Settings2, Sun, UserRound, Wrench,
+  Library, Moon, NotebookPen, PanelsTopLeft, Route, Settings2, Sun, UserRound, Wrench,
 } from "lucide-react";
 import { useAccount } from "./account-boundary";
 import { StudyIntro } from "./study-intro";
@@ -36,7 +36,6 @@ const tools = [
   { href: "/workspace/library", label: "library", icon: Library },
   { href: "/workspace/lab", label: "lab", icon: FlaskConical },
   { href: "/graph", label: "graph", icon: ChartSpline },
-  { href: "/dashboard", label: "schoolDashboard", icon: LayoutDashboard },
   { href: "/settings", label: "settings", icon: Settings2 },
 ] as const;
 type NavItem = typeof primary[number];
@@ -58,7 +57,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
   const heading = pathname === "/account" ? t("account")
     : study && study.section.href !== pathname ? t(study.tab.label)
     : tool ? t(tool.label) : current ? t(current.label) : "Ornek Study";
-  const legacy = ["/dashboard", "/tree", "/analytics", "/practice", "/planner"].includes(pathname) || pathname.startsWith("/learn");
+  const legacy = ["/tree", "/analytics", "/practice", "/planner"].includes(pathname) || pathname.startsWith("/learn");
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   useEffect(() => { toolMenu.current?.hidePopover(); }, [pathname]);
   useEffect(() => {
@@ -78,7 +77,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
       <main>{children}</main>
     </div>;
   }
-  if (accountEnabled && !user && pathname === "/") return <StudyIntro />;
+  if (!user && pathname === "/") return <StudyIntro accountEnabled={accountEnabled} />;
 
   function navLink(item: NavItem, mobile = false) {
     const { href, label, icon: Icon } = item;
