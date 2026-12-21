@@ -1,4 +1,5 @@
 "use client";
+import { StudyArt } from "./study-art";
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -18,7 +19,6 @@ import { useProgress } from "@/lib/progress";
 import { playSound } from "@/lib/sounds";
 import { accountsOrigin } from "@/lib/published-site";
 
-const Formula = dynamic(() => import("./explanations").then(module => module.Formula));
 const FocusToggle = dynamic(() => import("./learning-feedback").then(module => module.FocusToggle));
 
 const primary = [
@@ -102,9 +102,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
           {primary.map(item => navLink(item))}
         </nav>
         <div className="sidebar-formulas" aria-hidden="true">
-          <Formula value="a^2 + b^2 = c^2" />
-          <Formula value="\sin^2 x + \cos^2 x = 1" />
-          <Formula value="\int_0^1 x\,dx = \tfrac12" />
+          <StudyArt place="side" />
         </div>
       </aside>}
       <div className="main-shell">

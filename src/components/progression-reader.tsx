@@ -1,4 +1,5 @@
 "use client";
+import { StudyArt } from "./study-art";
 import { NineStart, Meaning } from "./nine-start";
 import { guides } from "@/lib/lessons/nine-guides";
 
@@ -221,6 +222,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
     <article className={`stack lesson-reader exam-reader ${styles.preview}`} lang="ru">
       {course && <Link className="text-link" href="/learn/progressions">← К главе</Link>}
       <header className="page-header">
+        <StudyArt place="header" />
         <div>
           <p className="eyebrow">Алгебра · 9 класс{course ? " · §13" : " · Предпросмотр"}</p>
           <h1>Арифметическая прогрессия</h1>

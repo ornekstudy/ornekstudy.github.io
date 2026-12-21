@@ -15,21 +15,6 @@
   letter-spacing: .09em;
 }
 .exam-sidebar .main-nav { gap: 3px; margin-top: 24px; }
-.sidebar-formulas {
-  flex: none;
-  display: grid;
-  gap: 7px;
-  margin-block-start: auto;
-  padding: 14px 7px 8px;
-  border-block-start: 1px solid var(--line);
-  color: color-mix(in srgb, var(--accent) 64%, var(--sidebar));
-  pointer-events: none;
-}
-.sidebar-formulas .formula { font-size: .76rem; min-width: 0; }
-.sidebar-formulas .katex-display { margin: 0; }
-@media (max-height: 560px) {
-  .sidebar-formulas { display: none; }
-}
 .primary-nav-icon {
   display: grid;
   place-items: center;

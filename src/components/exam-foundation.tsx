@@ -1,4 +1,5 @@
 "use client";
+import { StudyArt } from "./study-art";
 
 import { plannedLink, upcoming } from "@/lib/study-plan";
 import { includesCourse, studyReport, type Scope } from "@/lib/study-report";
@@ -230,11 +231,13 @@ export function TodayPage() {
       <div className={"today-layout"+(tasks.length ? " with-schedule" : !due.length ? " today-quiet" : "")}>
         <div className="today-study">
           {showPractice ? <section className="today-feature">
+            <StudyArt place="hero" />
             <p className="today-feature-label">{t("next")} / {t("drillQuestions")}</p>
             <h2>{practiceName(practice.direction)}</h2>
             <p className="exam-muted">{t("ongoing")} · {t("question")} {practice.items.length}/{practice.length||"∞"}</p>
             <div className="exam-actions"><Action href={practiceHref(practice.id)} primary>{t("resumeRound")}</Action></div>
-          </section> : !featured && !mathResume ? <FirstLessons/> : <section className="today-feature">
+          </section> : !featured && !mathResume ? <FirstLessons illustrated /> : <section className="today-feature">
+            <StudyArt place="hero" />
             <p className="today-feature-label">{t("next")}{featured && <> <span aria-hidden="true">/</span> <Link href={examHref(featured.track)}>{trackName(featured.track)}</Link></>}</p>
             <h2 lang={featured?.school || (!featured && mathResume) ? "ru" : undefined}>
               {featured?.title ?? mathResume?.title ?? t("learnMath")}

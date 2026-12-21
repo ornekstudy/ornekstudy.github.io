@@ -1,4 +1,5 @@
 "use client";
+import { StudyArt } from "./study-art";
 
 import { todayKey } from "@/lib/dates";
 import { linearReview, reviewHref } from "@/lib/linear-review";
@@ -209,6 +210,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
         <FocusToggle />
       </div>
       <header className="page-header">
+        <StudyArt place="header" />
         <div>
           <p className="eyebrow">{trackName(track)}</p>
           <h1>{localize(lesson.title, locale)}</h1>

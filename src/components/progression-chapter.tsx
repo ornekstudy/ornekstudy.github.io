@@ -1,4 +1,5 @@
 "use client";
+import { StudyArt } from "./study-art";
 import { NineStart } from "./nine-start";
 import { guides } from "@/lib/lessons/nine-guides";
 
@@ -63,7 +64,9 @@ export function ChapterLesson({ lesson, next, children, guide, chapterPath = pro
   return (
     <article className={`stack lesson-reader exam-reader ${styles.preview}`} data-series="true" lang="ru">
       <Link className="text-link" href={chapterPath}>← К главе</Link>
-      <header className="page-header"><div>
+      <header className="page-header">
+        <StudyArt place="header" />
+        <div>
         <p className="eyebrow">Алгебра · 9 класс · {lesson.reference}</p>
         <h1>{lesson.title}</h1><p className="muted">{lesson.goal}</p>
       </div></header>

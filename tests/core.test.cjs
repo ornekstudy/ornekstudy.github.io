@@ -450,3 +450,23 @@ test("lesson blocks preserve all theory and examples in each explanation mode", 
       );
     }
 });
+
+test("visit art draws all six once per cycle, including after storage errors", () => {
+  const { pickDesign, visitDesign } = require("../src/lib/visit-art.ts");
+  for (const seed of [null, "{", "null", '{"last":5,"remaining":[5,5,77,"3"]}']) {
+    let saved = seed;
+    let previous;
+    for (let cycle = 0; cycle < 4; cycle++) {
+      const seen = new Set();
+      for (let i = 0; i < 6; i++) {
+        const draw = pickDesign(saved, () => cycle % 2 ? 0 : .999);
+        assert.notEqual(draw.last, previous);
+        seen.add(draw.last);
+        previous = draw.last;
+        saved = JSON.stringify(draw);
+      }
+      assert.deepEqual([...seen].sort(), [1, 2, 3, 4, 5, 6]);
+    }
+  }
+  assert.equal(visitDesign(), visitDesign());
+});

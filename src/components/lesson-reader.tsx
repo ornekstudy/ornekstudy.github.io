@@ -1,4 +1,5 @@
 "use client";
+import { StudyArt } from "./study-art";
 import { LessonMotion } from "./lesson-motion";
 import { schoolScenes } from "@/lib/school-scenes";
 import Link from "next/link";
@@ -85,6 +86,7 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
         <FocusToggle />
       </div>
       <header className="page-header">
+        <StudyArt place="header" />
         <div>
           <p className="eyebrow">
             {lesson.track} · {lesson.topic}

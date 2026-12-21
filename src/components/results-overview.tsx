@@ -1,4 +1,5 @@
 "use client";
+import { StudyArt } from "./study-art";
 import Link from "next/link";
 import {ArrowRight,CalendarDays,CheckCheck,RotateCcw,ChartNoAxesColumn,Target} from "lucide-react";
 import {usePracticeText} from "./practice-labels";
@@ -38,7 +39,7 @@ export function ResultsOverview({scope,onChange,report,today}:Props){
     </div>;
   }
   return <>
-    <header className={css.head}><h1>{t("progress")}</h1>
+    <header className={css.head}><StudyArt place="header" /><h1>{t("progress")}</h1>
       <div className={css.tabs} role="group" aria-label={l("Направление","Бағыт","Course")}>
         {groupTabs.map(([id,label])=><button key={id} aria-pressed={group===id} onClick={()=>onChange(id)}>{label}</button>)}
       </div>

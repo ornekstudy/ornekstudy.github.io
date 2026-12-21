@@ -1,0 +1,66 @@
+.study-art { display:block; pointer-events:none; user-select:none; }
+.sidebar-formulas {
+  display:grid;
+  flex:none;
+  width:100%;
+  margin-block:auto 5px;
+  min-height:158px;
+  gap:4px;
+  place-items:center;
+  pointer-events:none;
+}
+.art-side {width:100%;height:126px;opacity:.86}
+.sidebar-formulas::after {
+  content:attr(data-caption);
+  text-align:center;
+  margin:1px auto 15px;
+  font:italic 15px Georgia,serif;
+  color:var(--accent);
+  opacity:.83;
+}
+@media(max-height:620px){.sidebar-formulas{display:none}}
+header:has(>.art-header) {position:relative}
+.art-header {position:absolute;top:50%;transform:translateY(-50%);height:100%;max-height:115px;width:0;opacity:.84}
+.art-header[data-design="3"], .art-side[data-design="3"], .art-intro[data-design="3"] {
+  mask-image:linear-gradient(90deg,transparent,#000 35%,#000 80%,transparent)
+}
+.focus-shell .study-art {display:none}
+@media(max-width:720px){.art-header{display:none}}
+.today-study .first-lessons h2 {display:flex;align-items:center;gap:12px;justify-content:space-between}
+.art-intro {width:clamp(90px,24%,154px);height:clamp(72px,12vw,102px);flex:none}
+@media(max-width:360px){.art-intro{width:74px;height:62px}}
+.today-page .today-feature {position:relative;isolation:isolate;overflow:hidden;border-inline-start-width:1px;border-radius:19px;padding:clamp(23px,2.55vw,36px);border-color:color-mix(in srgb,var(--accent) 18%,var(--line));background:linear-gradient(108deg,var(--surface),color-mix(in srgb,var(--surface) 28%,var(--accent-soft)));box-shadow:0 4px 26px #2c4d9005}
+.today-page .today-study {container-type:inline-size}
+.today-page .today-layout {container-type:inline-size}
+.today-page .today-feature h2 {text-wrap:balance;max-width:25ch;letter-spacing:-.04em}
+.today-page .today-feature .exam-muted {text-wrap:pretty}
+.today-page .today-feature .exam-actions {gap:3px 16px}
+.today-page .today-feature .button {border-radius:11px}
+.today-page .today-feature .art-hero {position:absolute;z-index:-1;right:1%;top:3%;width:38%;height:94%;pointer-events:none}
+.today-page .today-feature:has(.art-hero[data-design="2"]) {background:radial-gradient(ellipse 48% 115% at 88% 60%,color-mix(in srgb,var(--exam-wash) 88%,var(--surface)),transparent),linear-gradient(105deg,var(--surface),color-mix(in srgb,var(--surface) 58%,var(--accent-soft)))}
+.today-page .today-feature:has(.art-hero[data-design="3"]) {background:linear-gradient(110deg,var(--surface) 8%,color-mix(in srgb,var(--surface) 38%,var(--exam-wash)) 65%,var(--math-wash))}
+.today-page .today-feature:has(.art-hero[data-design="3"]) .art-hero{width:45%;right:0;top:0;height:100%;mask-image:linear-gradient(90deg,transparent 9%,black 43%)}
+@container(min-width:590px){
+ .today-page .today-feature>*:not(.art-hero) {max-width:61%}
+ .today-page .today-feature .exam-actions {max-width:61%}
+ .today-page .today-feature h2 {font-size:clamp(24px,3.9cqw,33px)}
+}
+@container(width < 590px){
+ .today-page .today-feature {padding:20px 18px;gap:10px}
+ .today-page .today-feature h2 {text-wrap:pretty}
+ .today-page .today-feature .exam-actions {display:flex;align-items:start;flex-direction:column;gap:5px;justify-content:center;min-height:112px;max-width:60%}
+ .today-page .today-feature .exam-actions>a {font-size:12px;white-space:normal}
+ .today-page .today-feature .exam-actions .button {padding:10px 13px}
+ .today-page .today-feature .art-hero{top:auto;bottom:12px;right:2%;width:38%;height:118px}
+ .today-page .today-feature:has(.art-hero[data-design="3"]) .art-hero{width:43%;height:131px;top:auto;bottom:-2px;right:0;mask-composite:intersect;mask-image:linear-gradient(90deg,transparent,black 41%),linear-gradient(to bottom,transparent,black 21%)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .exam-shell .primary-nav-icon, .exam-shell .today-row svg, .exam-shell .button svg,.exam-shell .nav-link,.exam-shell .today-row{transition:background-color .22s ease,transform .27s cubic-bezier(.2,.7,.2,1)}
+ .exam-shell .nav-link:hover .primary-nav-icon {transform:translateY(-1px) rotate(-5deg)}
+ .exam-shell .today-row:hover>svg:first-child{transform:translateY(-1px) rotate(-4deg)}
+ .exam-shell .today-row:hover>svg:last-child,.exam-shell .today-feature a:hover svg {transform:translateX(3px)}
+ .exam-shell .nav-link.active .primary-nav-icon {animation:ornekRest .32s ease-out}
+ .exam-shell .reader-progress-track > span {transition:width .5s cubic-bezier(.2,.65,.21,1)}
+ @keyframes ornekRest{from{transform:translateY(-2px)}to{transform:translateY(0)}}
+}
