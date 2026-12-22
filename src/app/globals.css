@@ -2083,96 +2083,6 @@ label > input {
 .quick-links a:hover {
   background: var(--accent-soft);
 }
-.tree-root {
-  margin: 0 auto;
-  padding: 24px 32px;
-  border-radius: 22px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  background: var(--hero);
-  color: var(--accent);
-}
-.tree-root p {
-  margin-top: 6px;
-  font-size: 13px;
-}
-.tree-branches {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  position: relative;
-  padding-top: 30px;
-}
-.tree-branch {
-  border-top: 2px solid var(--line);
-  padding-top: 22px;
-}
-.tree-branch header {
-  min-height: 90px;
-  text-align: center;
-}
-.tree-branch header p {
-  font-size: 12px;
-  margin-top: 7px;
-}
-.tree-node {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition:
-    transform 0.18s,
-    border-color 0.18s;
-}
-.tree-node:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-}
-.tree-node h3 {
-  font-size: 18px;
-  line-height: 1.4;
-}
-.tree-node p,
-.tree-node small {
-  color: var(--muted);
-  font-size: 12px;
-}
-.tree-node.mastered {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-.tree-node.started {
-  border-color: var(--accent);
-}
-.tree-connector {
-  display: flex;
-  justify-content: center;
-  color: var(--accent);
-  height: 38px;
-  align-items: center;
-}
-.tree-open {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: var(--accent);
-}
-.node-progress {
-  height: 5px;
-  border-radius: 9px;
-  background: var(--line);
-  overflow: hidden;
-}
-.node-progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-.tree-number {
-  color: var(--muted);
-  font-size: 12px;
-}
 .graph-layout {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
@@ -2343,12 +2253,6 @@ td {
   }
 }
 @media (max-width: 900px) {
-  .tree-branches {
-    gap: 12px;
-  }
-  .tree-node {
-    padding: 18px;
-  }
   .account-grid {
     grid-template-columns: 1fr;
   }
@@ -2357,15 +2261,8 @@ td {
   }
 }
 @media (max-width: 640px) {
-  .tree-branches,
   .two-column {
     grid-template-columns: 1fr;
-  }
-  .tree-branch header {
-    min-height: 75px;
-  }
-  .tree-root {
-    padding: 20px;
   }
   .graph-controls {
     display: flex;
@@ -2375,9 +2272,6 @@ td {
   }
   .account-link {
     max-width: 110px;
-  }
-  .tree-node {
-    padding: 22px;
   }
   .quick-links {
     flex-direction: column;
@@ -2405,13 +2299,5 @@ td {
 @media (max-width: 700px) {
   .main-nav {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (min-width: 641px) and (max-width: 950px) {
-  .tree-branches {
-    grid-template-columns: 1fr;
-    max-width: 600px;
-    margin: 0 auto;
-    width: 100%;
   }
 }

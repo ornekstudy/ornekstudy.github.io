@@ -90,7 +90,6 @@ export const examText = {
   workspace: ["Мои материалы", "Материалдарым", "Workspace"],
   school: ["Школьные уроки", "Мектеп сабақтары", "School lessons"],
   planner: ["Планировщик", "Жоспарлағыш", "Planner"],
-  tree: ["Дерево знаний", "Білім ағашы", "Knowledge tree"],
   graph: ["Калькулятор", "Калькулятор", "Calculator"],
   settings: ["Настройки", "Баптаулар", "Settings"],
   account: ["Аккаунт", "Аккаунт", "Account"],

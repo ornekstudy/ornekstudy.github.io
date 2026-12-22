@@ -237,7 +237,7 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
                   </div>
                   <p role="status" className="completion-note">
                     {complete
-                      ? "Готово. Прогресс обновлён в дереве знаний."
+                      ? "Урок отмечен как изученный."
                       : "Можно вернуться к любому шагу — время не ограничено."}
                   </p>
                 </div>

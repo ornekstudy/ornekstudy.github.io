@@ -15,8 +15,8 @@ const sections = [
     href: "/learn", label: "mathNav",
     tabs: [
       { href: "/learn", label: "lessonsTab", paths: ["/learn"] },
-      { href: "/tree", label: "tree", paths: ["/tree"] },
-      { href: "/practice", label: "practice", paths: ["/practice"] },
+      // Lesson and review links still open practice within the mathematics section.
+      { href: "/practice", label: "practice", paths: ["/practice"], contextual: true },
       { href: "/workspace/review", label: "review", paths: ["/workspace/review"] },
     ],
   },
@@ -36,7 +36,7 @@ export function StudyTabs({ path, location }: { path: string; location: NonNulla
   if (path.startsWith("/preparation/")) return null;
   return (
     <nav className="preparation-tabs" data-exams={section.href === "/preparation" || undefined} aria-label={t(section.label)} lang={locale}>
-      {section.tabs.map(tab => (
+      {section.tabs.map(tab => "contextual" in tab && tab.contextual ? null : (
         <Link href={tab.href} key={tab.href} aria-current={active === tab ? (path === tab.href ? "page" : "location") : undefined}>
           {t(tab.label)}
         </Link>

@@ -57,7 +57,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
     : pathname === "/planner" ? t("scheduleTab")
     : study && study.section.href !== pathname ? t(study.tab.label)
     : tool ? t(tool.label) : current ? t(current.label) : "Ornek Study";
-  const legacy = ["/tree", "/practice"].includes(pathname) || pathname.startsWith("/learn");
+  const legacy = pathname === "/practice" || pathname.startsWith("/learn");
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   useEffect(() => { toolMenu.current?.hidePopover(); }, [pathname]);
   useEffect(() => {

@@ -826,9 +826,6 @@ select.ws-language {
   gap: 8px;
   min-height: 44px;
 }
-.node-actions {
-  flex-wrap: wrap;
-}
 .ws-spin {
   animation: ws-rotate 1s linear infinite;
 }

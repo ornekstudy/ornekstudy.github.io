@@ -503,8 +503,8 @@ function PracticeSession() {
                 Следующая задача <ArrowRight size={16} />
               </button>
             ) : (
-              <Link className="button secondary" href="/tree">
-                Открыть дерево знаний <ArrowRight size={16} />
+              <Link className="button secondary" href="/learn">
+                К урокам <ArrowRight size={16} />
               </Link>
             )}
           </div>

@@ -263,7 +263,6 @@ function AccountContent({
               onClick={() => void signOut()}>{word("signOut")}</button>
           </div>
           {profile.username && <RenewRecoveryCodes />}
-          {!embedded && <Link href="/tree" className="text-link">{t("tree")} →</Link>}
         </section>
       ) : !legacyEmail ? <UsernameAccountForm key={String(register)} embedded={embedded} register={register} emailHref={accountHref("email=1")} /> : (
         <section className="exam-panel exam-auth-form">
