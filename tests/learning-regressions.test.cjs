@@ -1407,7 +1407,7 @@ test("each lesson has a worked interaction and a single ungraded check",()=>{
 });
 
 const { studyReport } = require("../src/lib/study-report.ts");
-const { suggestPlan, upcoming, plannedLink } = require("../src/lib/study-plan.ts");
+const { previewPlan, suggestPlan, upcoming, plannedLink } = require("../src/lib/study-plan.ts");
 const { activityHref: planHref } = require("../src/lib/preparation-flow.ts");
 const day="2026-12-21";
 const windowOptions={direction:"unt-profile",start:day,minutes:30,weekdays:[1,3,5],budget:90};
@@ -1453,6 +1453,42 @@ test("failed checks trigger review without inventing dates or deleting manual ta
   assert.match(plannedLink(p,draft[0],day),/review/);
   assert.equal(draft[1].activity.id,examTopics["unt-profile"][1].id);
   assert.equal(suggestPlan(p,{...windowOptions,budget:39},"ru",day).length,0);
+});
+test("reopening a Wednesday plan shows all saved lessons across the Monday boundary without duplicating them",()=>{
+  const p=emptyProgress(), options={...windowOptions,start:"2026-12-23"};
+  const dates=["2026-12-23","2026-12-25","2026-12-28"];
+  const draft=suggestPlan(p,options,"ru",options.start);
+  assert.deepEqual(draft.map(t=>t.date),dates);
+  p.tasks=draft.map((t,i)=>({...t,id:crypto.randomUUID(),done:i===0}));
+  const saved=readProgress(JSON.stringify(p));
+  const week=previewPlan(saved,options,"ru",options.start);
+  assert.deepEqual(week.map(d=>d.date),dates);
+  assert.deepEqual(week.flatMap(d=>d.saved),saved.tasks);
+  assert.deepEqual(suggestPlan(saved,options,"ru",options.start),[]);
+  const mixed={...options,weekdays:[1,2,3,5]};
+  assert.deepEqual(suggestPlan(saved,mixed,"ru",options.start).map(t=>t.date),["2026-12-29"]);
+  assert.equal(previewPlan(saved,mixed,"ru",options.start).flatMap(d=>d.saved).length,3);
+  const next=suggestPlan(saved,{...options,start:"2026-12-30"},"ru",options.start);
+  assert.equal(next.length,3);
+  assert.ok(next.every(t=>!draft.some(prev=>prev.activity.id===t.activity.id)));
+});
+test("a long lesson cannot hide a shorter option and selected dates still show when time runs out",()=>{
+  const p=emptyProgress();
+  const short=previewPlan(p,{...windowOptions,minutes:10},"ru",day);
+  assert.equal(short[0].suggestion.minutes,10);
+  const daily=previewPlan(p,{...windowOptions,minutes:1},"ru",day);
+  assert.equal(daily.length,3);
+  assert.ok(daily.every(d=>d.reason==="daily"&&d.required>1&&!d.suggestion));
+  const weekly=previewPlan(p,{...windowOptions,budget:15},"ru",day);
+  assert.ok(weekly[0].suggestion);
+  assert.equal(weekly[1].reason,"weekly");
+  assert.ok(weekly[1].required>15);
+  assert.equal(weekly[2].reason,"weekly");
+  p.tasks=[{id:"personal",title:"Homework",minutes:10,date:day,category:"Теория",done:false}];
+  const [mixed]=previewPlan(p,windowOptions,"ru",day);
+  assert.deepEqual(mixed.saved,p.tasks);
+  assert.ok(mixed.suggestion.minutes<=20);
+  assert.deepEqual(previewPlan(p,{...windowOptions,start:""},"ru",day),[]);
 });
 test("weekly suggestions use real lesson links, respect limits and never schedule the same lesson twice",()=>{
   for(const direction of ["grade9","grade10","grade11","olympiad","sat-math","unt-literacy","unt-profile"]){

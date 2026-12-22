@@ -6,7 +6,7 @@ import {addDays,studyDate,todayKey} from "@/lib/dates";
 import {isTrackId,trackIds} from "@/lib/exams";
 import {schoolIds,type Direction} from "@/lib/practice-run";
 import {useProgress} from "@/lib/progress";
-import {suggestPlan} from "@/lib/study-plan";
+import {previewPlan,type PlanDay} from "@/lib/study-plan";
 import css from "./schedule.module.css";
 
 export function PlanBuilder({dialog,start,course,onSave}:{
@@ -23,18 +23,34 @@ export function PlanBuilder({dialog,start,course,onSave}:{
   const today=todayKey();
   const activeGoal=goal&&addDays(goal.start,goal.weeks*7)>today?goal:undefined;
   const budget=limit || String(activeGoal?.weeklyMinutes??(Number(minutes)*days.length));
-  const plan=useMemo(()=>suggestPlan(progress,{direction,start:from,weekdays:days,minutes:Number(minutes),budget:Number(budget)},locale,today),
+  const preview=useMemo(()=>previewPlan(progress,{direction,start:from,weekdays:days,minutes:Number(minutes),budget:Number(budget)},locale,today),
     [progress,direction,from,days,minutes,budget,locale,today]);
   const fmt=(key:string,weekday=false)=>studyDate(key,locale,weekday?{weekday:"short"}:{weekday:"short",day:"numeric",month:"short"});
-  const total=plan.reduce((sum,item)=>sum+item.minutes,0);
+  const plan=preview.flatMap(day=>day.suggestion?[day.suggestion]:[]);
+  const saved=preview.flatMap(day=>day.saved);
+  const total=[...plan,...saved].reduce((sum,item)=>sum+item.minutes,0);
+  const first=plan[0]??saved[0];
+  const nextWeek=preview.length && from<="9999-12-17" ? addDays(from,7) : null;
+  function explain({reason,required}:PlanDay){
+    const duration=required+" "+t("minute");
+    switch(reason){
+      case "daily":return l("На день нужно минимум","Күніне кемінде","Daily minimum")+" "+duration;
+      case "weekly":return l("На 7 дней нужно минимум","7 күнге кемінде","Weekly minimum")+" "+duration;
+      case "goal":return l("Дата вне срока цели","Күн мақсат мерзімінен тыс","Outside your goal dates");
+      case "planned":return l("Все оставшиеся уроки уже распределены","Қалған сабақтар жоспарланған","All remaining lessons are scheduled");
+      case "complete":return l("В курсе не осталось новых уроков","Курста жаңа сабақ қалмады","No new lessons left in this course");
+      case "review":return l("Повторение будет доступно позже","Қайталау кейінірек ашылады","Review becomes available later");
+    }
+  }
   const close=()=>dialog.current?.close();
   return <dialog className={"modal "+css.dialog} ref={dialog} aria-labelledby="builder-title">
     <div className={css.dialogHead}><h2 id="builder-title">{l("План на 7 дней","7 күндік жоспар","7-day plan")}</h2>
       <button className="icon-button" aria-label={l("Закрыть","Жабу","Close")} onClick={close}><X size={18}/></button></div>
     <form onSubmit={e=>{
       e.preventDefault();
-      if(!plan.length)return;
-      addPlan(plan);onSave(plan[0].date,from);close();
+      if(!first)return;
+      if(plan.length)addPlan(plan);
+      onSave(first.date,from);close();
     }}>
       <div className={css.fields}>
         <div className={css.options}>
@@ -55,18 +71,37 @@ export function PlanBuilder({dialog,start,course,onSave}:{
             <label>{l("За 7 дней, мин","7 күнге, мин","7 days, min")}<input type="number" min={1} max={1680} placeholder={budget} value={limit} onChange={e=>setLimit(e.target.value)}/></label>
           </div>
           {activeGoal&&<p>{l("В твоей цели","Мақсатыңда","Your goal")} · {activeGoal.weeklyMinutes} {t("minute")} / {t("week")} · {l("до","соңғы күн","until")} {fmt(addDays(activeGoal.start,activeGoal.weeks*7))}</p>}
-          <p>{l("Сначала повторение, затем начатые и новые уроки. Учтём занятое время. Длительность примерная.",
+          <p>{l("По одному уроку в день. Сначала повторение, затем начатые и новые уроки. Учтём время всех занятий за 7 дней.",
             "Алдымен қателерді қайталау, кейін басталған және жаңа сабақтар. Күніне бір сабақ. Бос емес уақыт ескерілді.",
             "Review mistakes first, then continue or start lessons. One per day, allowing for existing tasks.")}</p>
         </div>
         <div className={css.preview} aria-live="polite" role="region" aria-labelledby="plan-preview">
-          <strong id="plan-preview">{l("Предпросмотр","Алдын ала қарау","Preview")}{plan.length>0 && " · "+total+" "+t("minute")}</strong>
-          {plan.map(item=><div key={item.date}><time>{fmt(item.date)}</time><span>{item.category==="Повторение"&&t("review")+" · "}{item.title}</span><b>{item.minutes} {t("minute")}</b></div>)}
-          {!plan.length&&<p>{!days.length?l("Выбери хотя бы один день.","Кемінде бір күн таңда.","Choose at least one day."):
-            l("Нет подходящих занятий. Проверь даты, свободное время и уже добавленные уроки.","Сәйкес сабақ жоқ. Күндерді, бос уақытты және жоспарды тексер.","No lessons fit. Check dates, available time and existing tasks.")}</p>}
+          <strong id="plan-preview">{l("Предпросмотр","Алдын ала қарау","Preview")}{total>0 && " · "+total+" "+t("minute")}</strong>
+          {preview.map(day=>{
+            const items=day.suggestion?[...day.saved,day.suggestion]:day.saved;
+            return <div key={day.date}>
+              <time dateTime={day.date}>{fmt(day.date)}</time>
+              {items.map((item,index)=><div className={css.entry} key={day.saved[index]?.id??"draft"}>
+                {saved.length>0&&<small className={item===day.suggestion?css.new:undefined}>{
+                  item===day.suggestion?l("Добавится","Қосылады","To add"):
+                  item.done?l("Выполнено","Орындалды","Done"):l("Уже в плане","Жоспарда бар","Scheduled")
+                }</small>}
+                <span>{item.category==="Повторение"&&t("review")+" · "}{item.title}</span>
+                <b>{item.minutes} {t("minute")}</b>
+              </div>)}
+              {day.reason&&<span className={css.reason}>{explain(day)}</span>}
+            </div>
+          })}
+          {!preview.length&&<p>{!days.length?l("Выбери хотя бы один день.","Кемінде бір күн таңда.","Choose at least one day."):
+            !from||from<today||from>"9999-12-24"?l("Выбери дату с сегодняшнего дня.","Бүгіннен бастап күнді таңда.","Choose today or a future date."):
+            l("Укажи от 1 до 240 минут в день и до 1680 за неделю.","Күніне 1–240, аптасына 1–1680 минут енгіз.","Enter 1–240 minutes per day and 1–1680 per week.")}</p>}
+          {nextWeek && (saved.length>0||preview.some(day=>day.reason==="weekly")) &&
+            (!activeGoal||nextWeek<addDays(activeGoal.start,activeGoal.weeks*7))&&
+            <button type="button" className={css.next} onClick={()=>setFrom(nextWeek)}>{l("Следующие 7 дней","Келесі 7 күн","Next 7 days")} →</button>}
         </div>
       </div>
-      <footer><button className="button" disabled={!plan.length}><CalendarCheck size={17}/>{l("Добавить в план","Жоспарға қосу","Add to plan")}</button></footer>
+      <footer><button className="button" disabled={!first}><CalendarCheck size={17}/>{!plan.length&&saved.length?
+        l("Открыть неделю","Аптаны ашу","Open week"):l("Добавить в план","Жоспарға қосу","Add to plan")}</button></footer>
     </form>
   </dialog>;
 }

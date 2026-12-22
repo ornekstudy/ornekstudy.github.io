@@ -131,7 +131,8 @@ export function PlannerPage() {
   const weekly=progress.tasks.filter(task=>week.includes(task.date));
   const finished=weekly.filter(task=>task.done).length;
   const total=weekly.reduce((n,task)=>n+task.minutes,0);
-  const start=selectedDate<todayKey()?todayKey():selectedDate;
+  const anchor=view==="week" && range===week[0]?range:selectedDate;
+  const start=anchor<todayKey()?todayKey():anchor;
   const fullDate=(day:string)=>formatDate(day,{weekday:"long",day:"numeric",month:"long"});
   function moveWeek(step:number) {
     setRange(range===week[0]?addDays(range,step*7):null);
