@@ -45,6 +45,13 @@
 .empty svg {color:var(--ink);flex:none}
 .agenda p,.dialog p {margin:4px 0;line-height:1.55;color:var(--muted);font-size:13px;font-weight:400}
 /* The changing number of suggestions must not recenter the native dialog. */
+html:has(.planner dialog[open]) {overscroll-behavior:none}
+.planner dialog[open],.fields {
+  overflow-x:hidden;
+  overscroll-behavior:none;
+  touch-action:pan-y pinch-zoom;
+}
+.planner dialog::backdrop {touch-action:pinch-zoom}
 .dialog.dialog {
   --pad:clamp(16px,3vw,26px);
   width:min(540px,calc(100% - 24px));
@@ -53,9 +60,8 @@
   border-radius:20px;
   padding:0;
   overflow:hidden;
-  overscroll-behavior:contain;
 }
-.dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+.dialog[open] {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .dialogHead {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px var(--pad) 12px}
 .dialog.dialog h2 {font-size:20px;font-weight:600;letter-spacing:-.035em}
 .dialog form {display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;font-size:14px;font-weight:550}
@@ -69,16 +75,15 @@
   overflow-y:auto;
   overflow-anchor:none;
   scrollbar-gutter:stable;
-  overscroll-behavior:contain;
   padding:4px var(--pad);
   scroll-padding-block:10px;
 }
-.options {display:grid;align-content:start;gap:11px;min-width:0}
+.options {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:11px;min-width:0}
 .dialog footer {padding:12px var(--pad) 18px}
 .dialog footer button {width:100%}
 .dialog label,.dialog fieldset {min-width:0}
 .dialog legend {margin-bottom:8px}
-.inputs {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pickDays button {min-height:40px;border-radius:10px;background:var(--hover)}
 .preview {min-width:0;align-content:start;overflow-wrap:anywhere;background:color-mix(in srgb,var(--wash) 62%,var(--surface));border-radius:12px;padding:15px;display:grid;gap:10px}
 .preview>strong{color:var(--ink)}
@@ -94,6 +99,14 @@
 .next:hover {text-decoration:underline}
 .reason {font-weight:400;grid-column:1/-1}
 .preview time,.preview b {font-weight:500;color:var(--muted);font-size:12px}
+/* Override the exam form's inherited label size to avoid zoom on mobile focus. */
+@media(max-width:859px),(any-pointer:coarse){
+ .planner dialog[open] :is(input,select) {font-size:16px;max-width:100%}
+}
+@media(max-width:480px){
+ .planner dialog :global(.form-row) {flex-direction:column}
+ .planner dialog :global(.modal-actions) {flex-wrap:wrap}
+}
 @media(max-width:650px){
  .planner {gap:14px}
  .head>div{width:100%;gap:6px}
@@ -116,7 +129,6 @@
  .dialog form {font-size:13px}
  .fields,.options {gap:9px}
  .dialog footer {padding-block:10px 15px}
- .dialog input,.dialog select {font-size:16px}
  .dialog .inputs label{display:flex;flex-direction:column;justify-content:space-between}
  .dialog p{font-size:12px}
  .dialog .preview{gap:8px;padding:12px}
