@@ -7,8 +7,8 @@ import {
   Check,
   CloudOff,
   FileText,
-  FlaskConical,
-  Library,
+  ChartSpline,
+  Bookmark,
   LoaderCircle,
   Star,
   X,
@@ -16,60 +16,15 @@ import {
 import { useProgress } from "@/lib/progress";
 import { useWorkspaceText } from "@/lib/workspace/i18n";
 import { lessons } from "@/lib/content";
-import type { MaterialKind, WorkspaceLocale } from "@/lib/workspace/data";
+import type { MaterialKind } from "@/lib/workspace/data";
 
 export function WorkspaceChrome({ children }: { children: ReactNode }) {
-  const path = usePathname();
-  const { t, locale, setLocale } = useWorkspaceText();
-  const links = [
-    { href: "/workspace", label: t("home") },
-    { href: "/workspace/notebook", label: t("notebook") },
-    { href: "/workspace/library", label: t("library") },
-    { href: "/workspace/lab", label: t("lab") },
-    { href: "/workspace/review", label: t("revision") },
-  ];
+  const path = usePathname().replace(/\/$/, "");
+  const { t, locale } = useWorkspaceText();
+  const collection = ["/workspace/notebook", "/workspace/library", "/workspace/lab"].includes(path);
   return (
     <div className="workspace-app" lang={locale}>
-      <div className="ws-nav-row">
-        <nav aria-label="Workspace" className="ws-nav">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={
-                (
-                  link.href === "/workspace"
-                    ? path === link.href
-                    : path.startsWith(link.href)
-                )
-                  ? "active"
-                  : ""
-              }
-              aria-current={
-                (
-                  link.href === "/workspace"
-                    ? path === link.href
-                    : path.startsWith(link.href)
-                )
-                  ? "page"
-                  : undefined
-              }
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        <select
-          className="ws-language"
-          aria-label={t("language")}
-          value={locale}
-          onChange={(e) => setLocale(e.target.value as WorkspaceLocale)}
-        >
-          <option value="ru">RU</option>
-          <option value="kk">ҚАЗ</option>
-          <option value="en">EN</option>
-        </select>
-      </div>
+      {collection && <EditorBack href="/workspace" label={t("myMaterials")} />}
       {children}
     </div>
   );
@@ -107,7 +62,7 @@ export function MaterialIcon({
   size?: number;
 }) {
   const Icon =
-    kind === "note" ? FileText : kind === "problem" ? Library : FlaskConical;
+    kind === "note" ? FileText : kind === "problem" ? Bookmark : ChartSpline;
   return <Icon size={size} strokeWidth={1.5} />;
 }
 export function FavoriteButton({
@@ -299,6 +254,31 @@ export function TopicFilter({
     </select>
   );
 }
+export function MaterialTitle({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = useWorkspaceText();
+  return (
+    <div className="ws-title">
+      <h1 className="sr-only">{value || t("untitled")}</h1>
+      <textarea
+        className="ws-title-input"
+        rows={1}
+        aria-label={t("title")}
+        value={value}
+        maxLength={120}
+        placeholder={t("untitled")}
+        onFocus={event => { if (value === t("untitled")) event.currentTarget.select(); }}
+        onChange={event => onChange(event.target.value.replace(/[\r\n]+/g, " "))}
+        onKeyDown={event => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+      />
+    </div>
+  );
+}
+
 export function EditorBack({ href, label }: { href: string; label: string }) {
   return (
     <Link className="text-link" href={href}>
@@ -329,7 +309,7 @@ export function MaterialRows({
       {items.map((item) => (
         <div className="ws-material-row" key={`${item.kind}:${item.id}`}>
           <Link href={item.href} className="ws-material-open">
-            <span className="ws-file-icon">
+            <span className="ws-file-icon" data-kind={item.kind}>
               <MaterialIcon kind={item.kind} />
             </span>
             <span className="ws-material-name">

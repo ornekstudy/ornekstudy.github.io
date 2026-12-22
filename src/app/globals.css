@@ -1102,6 +1102,9 @@ html[data-theme="dark"] .feedback.error {
 .empty-state > .muted {
   font-size: 12px;
 }
+html:has(.modal[open]) {
+  overflow: hidden;
+}
 .modal {
   border: 1px solid var(--line);
   color: var(--text);

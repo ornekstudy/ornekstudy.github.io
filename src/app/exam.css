@@ -81,10 +81,42 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
 .preparation-tabs a[aria-current] { border-bottom-color: var(--accent); }
 .preparation-tools.button { min-height: 40px; padding: 6px 11px; }
 .preparation-tools svg { flex: none; }
-.preparation-tools-menu { position: fixed; inset: 62px 20px auto auto; margin: 0; padding: 8px; min-width: 225px; max-height: min(65dvh, 440px); overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 12px 26px #11182729; }
-.preparation-tools-menu strong { display: block; padding: 8px 10px 5px; }
-.preparation-tools-menu a { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 7px; min-height: 44px; }
-.preparation-tools-menu a:hover { background: var(--accent-soft); }
+.preparation-tools-menu {
+  position: fixed;
+  inset: 62px 20px auto auto;
+  margin: 0;
+  padding: 7px;
+  width: min(278px, 100vw - 32px);
+  max-height: 70dvh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 34px #1118271c, 0 2px 5px #11182707;
+}
+.preparation-tools-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-weight: 500;
+  font-size: 14px;
+  min-height: 46px;
+}
+.preparation-tools-menu a svg { color: var(--tool-color, var(--muted)); flex: none; }
+.preparation-tools-menu a:hover, .preparation-tools-menu a[aria-current] { background: var(--hover); }
+.preparation-tools-menu a:last-child {
+  margin-top: 9px;
+  position: relative;
+}
+.preparation-tools-menu a:last-child::before {
+  content: "";
+  position: absolute;
+  inset: -5px 8px auto;
+  border-top: 1px solid var(--line);
+}
 .exam-disclosure summary { cursor: pointer; min-height: 36px; align-content: center; color: var(--accent); font-weight: 600; }
 .exam-disclosure[open] summary { margin-bottom: 8px; }
 .locale-control { position: relative; width: 48px; min-height: 40px; display: grid; place-items: center; font-size: 12px; color: var(--text); }

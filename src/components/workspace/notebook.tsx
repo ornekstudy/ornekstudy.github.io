@@ -1,4 +1,5 @@
 "use client";
+import { CollectionArt } from "./collection-art";
 import { workspaceItemHref } from "@/lib/workspace/href";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import {
   EditorBack,
   FavoriteButton,
   MaterialRows,
+  MaterialTitle,
   MissingMaterial,
   SaveStatus,
   TagsInput,
@@ -48,63 +50,76 @@ export function NotebookPage() {
       href: workspaceItemHref("notebook", n.id),
       meta: [n.category, ...n.tags].filter(Boolean).join(" · ") || t("note"),
     }));
+  const hasItems = ws.data.notes.length > 0;
+  const createButton = (
+    <button
+      className="button"
+      disabled={ws.data.notes.length >= 100}
+      onClick={() =>
+        router.push(workspaceItemHref("notebook", ws.createNote(t("untitled"))))
+      }
+    >
+      <Plus size={17} />
+      {t("newNote")}
+    </button>
+  );
   return (
     <div className="ws-page">
       <header className="ws-page-header">
-        <div>
-          <p className="eyebrow">NOTEBOOK</p>
-          <h1>{t("notebook")}</h1>
-          <p>{t("notebookIntro")}</p>
-        </div>
-        <button
-          className="button"
-          disabled={ws.data.notes.length >= 100}
-          onClick={() =>
-            router.push(workspaceItemHref("notebook", ws.createNote(t("untitled"))))
-          }
-        >
-          <Plus size={17} />
-          {t("newNote")}
-        </button>
+        <h1>{t("notebook")}</h1>
+        {hasItems && createButton}
       </header>
-      <div className="ws-toolbar">
-        <label className="ws-search">
-          <Search size={17} />
-          <input
-            aria-label={t("searchNotes")}
-            placeholder={t("searchNotes")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <TopicFilter value={topic} onChange={setTopic} />
-        <FavoriteButton
-          value={favorite}
-          onClick={() => setFavorite(!favorite)}
-        />
-        <select
-          aria-label={t("sort")}
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="updated">{t("updatedSort")}</option>
-          <option value="title">{t("titleSort")}</option>
-        </select>
-      </div>
-      {items.length ? (
-        <MaterialRows
-          items={items}
-          onFavorite={(item) =>
-            ws.saveNote(item.id, { favorite: !item.favorite })
-          }
-        />
-      ) : (
-        <WorkspaceEmpty
-          title={ws.data.notes.length ? t("nothingFound") : t("nothingYet")}
-          description={
-            ws.data.notes.length ? t("changeSearch") : t("firstNote")
-          }
-        />
+      {!hasItems && (
+        <div className="ws-first" data-tool="notebook">
+          <CollectionArt kind="notebook" />
+          <div>
+            <p>{t("firstNote")}</p>
+            <div className="ws-first-actions">
+              {createButton}
+            </div>
+          </div>
+        </div>
+      )}
+      {hasItems && (
+        <>
+          <div className="ws-toolbar">
+            <label className="ws-search">
+              <Search size={17} />
+              <input
+                aria-label={t("searchNotes")}
+                placeholder={t("searchNotes")}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <TopicFilter value={topic} onChange={setTopic} />
+            <FavoriteButton
+              value={favorite}
+              onClick={() => setFavorite(!favorite)}
+            />
+            <select
+              aria-label={t("sort")}
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="updated">{t("updatedSort")}</option>
+              <option value="title">{t("titleSort")}</option>
+            </select>
+          </div>
+          {items.length ? (
+            <MaterialRows
+              items={items}
+              onFavorite={(item) =>
+                ws.saveNote(item.id, { favorite: !item.favorite })
+              }
+            />
+          ) : (
+            <WorkspaceEmpty
+              title={t("nothingFound")}
+              description={t("changeSearch")}
+            />
+          )}
+        </>
       )}
     </div>
   );
@@ -161,15 +176,7 @@ export function NoteEditor({ id }: { id: string }) {
           </details>
         </div>
       </div>
-      <h1 className="sr-only">{note.title || t("untitled")}</h1>
-      <input
-        className="ws-title-input"
-        aria-label={t("title")}
-        value={note.title}
-        maxLength={120}
-        placeholder={t("untitled")}
-        onChange={(e) => save({ title: e.target.value })}
-      />
+      <MaterialTitle value={note.title} onChange={title => save({ title })} />
       <div className="ws-document-meta">
         <span>
           {t("modified")} {date(note.updatedAt)}

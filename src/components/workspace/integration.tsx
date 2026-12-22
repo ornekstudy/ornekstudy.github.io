@@ -2,7 +2,7 @@
 import { workspaceItemHref } from "@/lib/workspace/href";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookmarkPlus, FilePlus2, FlaskConical, Sigma } from "lucide-react";
+import { BookmarkPlus, FilePlus2, ChartSpline, Sigma } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace/use-workspace";
 import { useWorkspaceText } from "@/lib/workspace/i18n";
 import type { Lesson } from "@/lib/content-types";
@@ -67,7 +67,7 @@ export function LessonWorkspaceAction({ lesson }: { lesson: Lesson }) {
         {t("myMaterials")}
       </Link>
       <Link className="text-link ws-integration" href="/workspace/lab">
-        <FlaskConical size={16} aria-hidden="true" />{t("lab")}
+        <ChartSpline size={16} aria-hidden="true" />{t("lab")}
       </Link>
     </div>
   );

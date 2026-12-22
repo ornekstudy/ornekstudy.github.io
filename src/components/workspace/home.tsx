@@ -8,8 +8,8 @@ import {
   ArrowUpRight,
   Download,
   FileText,
-  FlaskConical,
-  Library,
+  ChartSpline,
+  Bookmark,
   Plus,
   Search,
 } from "lucide-react";
@@ -98,9 +98,7 @@ export function WorkspaceHome() {
     <div className="ws-page">
       <header className="ws-page-header">
         <div>
-          <p className="eyebrow">PERSONAL SPACE</p>
-          <h1>My Workspace</h1>
-          <p>{t("workspaceIntro")}</p>
+          <h1>{t("myMaterials")}</h1>
         </div>
         <details className="ws-create-menu">
           <summary className="button">
@@ -119,7 +117,7 @@ export function WorkspaceHome() {
               disabled={ws.data.problems.length >= 200}
               onClick={() => create("problem")}
             >
-              <Library size={17} />
+              <Bookmark size={17} />
               {t("newProblem")}
             </button>
             <button
@@ -129,13 +127,13 @@ export function WorkspaceHome() {
                 if (id) router.push(workspaceItemHref("lab", id));
               }}
             >
-              <FlaskConical size={17} />
+              <ChartSpline size={17} />
               {t("newExperiment")}
             </button>
           </div>
         </details>
       </header>
-      <div className="ws-toolbar">
+      {(ws.items.length > 0 || topic || query) && <div className="ws-toolbar">
         <label className="ws-search">
           <Search size={17} />
           <input
@@ -146,7 +144,7 @@ export function WorkspaceHome() {
           />
         </label>
         <TopicFilter value={topic} onChange={setTopic} />
-      </div>
+      </div>}
       {!query && !topic && (
         <div className="ws-areas">
           {[
@@ -161,21 +159,21 @@ export function WorkspaceHome() {
               href: "/workspace/library",
               label: "library" as const,
               intro: "libraryIntro" as const,
-              icon: Library,
+              icon: Bookmark,
               count: ws.data.problems.length,
             },
             {
               href: "/workspace/lab",
               label: "lab" as const,
-              intro: "labIntro" as const,
-              icon: FlaskConical,
+              intro: "graphListIntro" as const,
+              icon: ChartSpline,
               count: progress.graphs.length,
             },
           ].map(({ href, label, intro, icon: Icon, count }) => (
-            <Link key={href} href={href}>
+            <Link key={href} href={href} data-tool={label}>
               <div className="ws-area-top">
                 <Icon size={23} strokeWidth={1.4} />
-                <span>{count}</span>
+                {count > 0 && <span>{count}</span>}
               </div>
               <h2>{t(label)}</h2>
               <p>{t(intro)}</p>
@@ -184,7 +182,7 @@ export function WorkspaceHome() {
           ))}
         </div>
       )}
-      <section className="ws-feed">
+      {(ws.items.length > 0 || query || topic) && <section className="ws-feed">
         <div className="ws-feed-top">
           {query || topic ? (
             <h2>
@@ -246,10 +244,10 @@ export function WorkspaceHome() {
             )}
           </WorkspaceEmpty>
         )}
-      </section>
+      </section>}
       <footer className="ws-home-footer">
         <Link href="/workspace/review" className="text-link">
-          Smart Revision <ArrowRight size={14} />
+          {t("revision")} <ArrowRight size={14} />
         </Link>
         <button
           className="text-button"

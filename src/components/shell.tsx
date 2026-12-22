@@ -7,8 +7,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ChartSpline, Check, FlaskConical,
-  Library, Moon, NotebookPen, PanelsTopLeft, Settings2, Sun, UserRound, Wrench,
+  Bookmark, ChartSpline, Check,
+  Moon, NotebookPen, Settings2, Sun, UserRound, Wrench,
 } from "lucide-react";
 import { useAccount } from "./account-boundary";
 import { StudyIntro } from "./study-intro";
@@ -30,12 +30,15 @@ const primary = [
   { href: "/progress", label: "progress", tone: "results" },
 ] as const;
 const tools = [
-  { href: "/workspace", label: "workspace", icon: PanelsTopLeft },
   { href: "/workspace/notebook", label: "notebook", icon: NotebookPen },
-  { href: "/workspace/library", label: "library", icon: Library },
-  { href: "/workspace/lab", label: "lab", icon: FlaskConical },
+  { href: "/workspace/library", label: "library", icon: Bookmark },
   { href: "/graph", label: "graph", icon: ChartSpline },
   { href: "/settings", label: "settings", icon: Settings2 },
+] as const;
+const toolPages = [
+  ...tools,
+  { href: "/workspace/lab", label: "lab" },
+  { href: "/workspace", label: "workspace" },
 ] as const;
 type NavItem = typeof primary[number];
 
@@ -52,7 +55,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
   const study = studyLocation(pathname);
   const navPath = study?.section.href ?? (pathname === "/" || pathname === "/planner" ? "/today" : pathname === "/analytics" ? "/progress" : pathname);
   const current = primary.find(item => navPath === item.href);
-  const tool = [...tools].reverse().find(item => pathname === item.href || pathname.startsWith(item.href + "/"));
+  const tool = toolPages.find(item => pathname === item.href || pathname.startsWith(item.href + "/"));
   const heading = pathname === "/account" ? t("account")
     : pathname === "/planner" ? t("scheduleTab")
     : study && study.section.href !== pathname ? t(study.tab.label)
@@ -134,9 +137,8 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
                 <Wrench size={16} aria-hidden="true" /><span>{t("myTools")}</span>
               </button>
               <div className="preparation-tools-menu" id="study-tools" popover="auto" ref={toolMenu}>
-                <strong>{t("myTools")}</strong>
-                {tools.map(({ href, label, icon: Icon }) => <Link href={href} key={href} onClick={() => toolMenu.current?.hidePopover()}>
-                  <Icon size={16} aria-hidden="true" />{t(label)}
+                {tools.map(({ href, label, icon: Icon }) => <Link href={href} key={href} data-tool={label} aria-current={tool?.href === href ? "location" : undefined} onClick={() => toolMenu.current?.hidePopover()}>
+                  <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{t(label)}
                 </Link>)}
               </div>
             </>}

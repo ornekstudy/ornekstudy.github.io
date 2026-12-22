@@ -44,16 +44,39 @@
 .empty {padding:24px 0 14px;gap:16px;align-items:flex-start}
 .empty svg {color:var(--ink);flex:none}
 .agenda p,.dialog p {margin:4px 0;line-height:1.55;color:var(--muted);font-size:13px;font-weight:400}
-.dialog.dialog {width:min(540px,calc(100% - 24px));border-radius:20px;padding:clamp(16px,3vw,26px);max-height:91dvh;overflow:auto}
-.dialog footer {position:sticky;bottom:-1px;z-index:1;background:var(--surface);padding:10px 0 0;box-shadow:0 12px 0 12px var(--surface)}
-.dialog footer button {width:100%}
+/* The changing number of suggestions must not recenter the native dialog. */
+.dialog.dialog {
+  --pad:clamp(16px,3vw,26px);
+  width:min(540px,calc(100% - 24px));
+  height:min(760px,calc(100svh - 32px));
+  max-height:calc(100dvh - 24px);
+  border-radius:20px;
+  padding:0;
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+.dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+.dialogHead {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px var(--pad) 12px}
 .dialog.dialog h2 {font-size:20px;font-weight:600;letter-spacing:-.035em}
-.dialog form {display:grid;gap:11px;font-size:14px;font-weight:550}
+.dialog form {display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;font-size:14px;font-weight:550}
+.fields {
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  min-width:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:4px var(--pad);
+  scroll-padding-block:10px;
+}
+.fields > * {flex:none}
+.dialog footer {padding:12px var(--pad) 18px}
+.dialog footer button {width:100%}
 .dialog label,.dialog fieldset {min-width:0}
 .dialog legend {margin-bottom:8px}
 .inputs {display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pickDays button {min-height:40px;border-radius:10px;background:var(--hover)}
-.preview {background:color-mix(in srgb,var(--wash) 62%,var(--surface));border-radius:12px;padding:15px;display:grid;gap:10px}
+.preview {flex:1 0 128px;overflow:auto;align-content:start;scrollbar-width:thin;overflow-wrap:anywhere;background:color-mix(in srgb,var(--wash) 62%,var(--surface));border-radius:12px;padding:15px;display:grid;gap:10px}
 .preview>strong{color:var(--ink)}
 .preview>div {display:grid;grid-template-columns:auto 1fr auto;gap:10px;font-size:13px;align-items:baseline}
 .preview time,.preview b {font-weight:500;color:var(--muted);font-size:12px}
@@ -74,16 +97,26 @@
  .dayHeading h2 {font-size:16px}
  .summary {font-size:12px;gap:6px}
  .agenda :global(.task-row){gap:6px}
- .dialog.dialog{padding:15px}
- .dialog form {gap:9px;font-size:13px}
+ .dialog.dialog{--pad:15px}
+ .dialogHead {padding-block:10px 8px}
+ .dialog form {font-size:13px}
+ .fields {gap:9px}
+ .dialog footer {padding-block:10px 15px}
+ .dialog input,.dialog select {font-size:16px}
  .dialog .inputs label{display:flex;flex-direction:column;justify-content:space-between}
  .dialog p{font-size:12px}
  .dialog .preview{gap:8px;padding:12px}
  .preview>div{grid-template-columns:1fr auto;gap:2px}
  .preview time{grid-column:span 2}
 }
+/* Use a single scroll area when the available height is too small for a separate list. */
+@media(max-height:659px){
+ .preview {flex:1 0 auto;overflow:visible}
+ .dialogHead,.dialog footer {padding-block:7px}
+ .fields {gap:8px}
+}
 @media(prefers-reduced-motion:no-preference){
  .week button,.pickDays button{transition:color .2s,background .2s}
- .agenda section,.preview{animation:enter .25s ease-out}
+ .agenda section{animation:enter .25s ease-out}
  @keyframes enter {from{opacity:.3;transform:translateY(4px)}}
 }

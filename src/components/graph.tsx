@@ -13,6 +13,7 @@ import {
   ConfirmDelete,
   EditorBack,
   FavoriteButton,
+  MaterialTitle,
   MissingMaterial,
   SaveStatus,
   TopicPicker,
@@ -154,23 +155,16 @@ export function GraphPage({
       )}
       <header className="page-header">
         <div>
-          <p className="eyebrow">ORNEK GRAPH</p>
           {workspaceMode ? (
-            <>
-              <h1 className="sr-only">{title || t("untitled")}</h1>
-              <input
-                className="ws-title-input"
-                maxLength={120}
-                aria-label={t("title")}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </>
+            <MaterialTitle value={title} onChange={setTitle} />
           ) : (
             <h1>{t("graphTitle")}</h1>
           )}
-          <p className="muted">{t("labIntro")}</p>
+          {!workspaceMode && <p className="muted">{t("labIntro")}</p>}
         </div>
+        {!workspaceMode && <Link className="button secondary" href="/workspace/lab">
+          {t("lab")}
+        </Link>}
       </header>
       {workspaceMode && (
         <details className="ws-properties">
@@ -561,9 +555,6 @@ export function GraphPage({
               <p role="status" className="muted">
                 {notice}
               </p>
-              {progress.graphs.length === 0 && (
-                <p className="muted">{t("labIntro")}</p>
-              )}
               {progress.graphs.map((g) => (
                 <div className="saved-graph" key={g.id}>
                   <button

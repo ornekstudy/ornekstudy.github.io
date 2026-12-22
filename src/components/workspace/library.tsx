@@ -1,4 +1,5 @@
 "use client";
+import { CollectionArt } from "./collection-art";
 import { workspaceItemHref } from "@/lib/workspace/href";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +27,7 @@ import {
   EditorBack,
   FavoriteButton,
   MaterialRows,
+  MaterialTitle,
   MissingMaterial,
   SaveStatus,
   TagsInput,
@@ -82,149 +84,168 @@ export function ProblemLibrary() {
       href: workspaceItemHref("library", p.id),
       meta: `${t(p.status)} · ${t(p.difficulty)}${p.category ? ` · ${p.category}` : ""}`,
     }));
+  const hasItems = ws.data.problems.length > 0 || ws.data.collections.length > 0;
+  const createButton = (
+    <button
+      className="button"
+      disabled={ws.data.problems.length >= 200}
+      onClick={() =>
+        router.push(workspaceItemHref("library", ws.createProblem(t("untitled"))))
+      }
+    >
+      <Plus size={17} />
+      {t("newProblem")}
+    </button>
+  );
   return (
     <div className="ws-page">
       <header className="ws-page-header">
-        <div>
-          <p className="eyebrow">PROBLEM LIBRARY</p>
-          <h1>{t("library")}</h1>
-          <p>{t("libraryIntro")}</p>
-        </div>
-        <button
-          className="button"
-          disabled={ws.data.problems.length >= 200}
-          onClick={() =>
-            router.push(workspaceItemHref("library", ws.createProblem(t("untitled"))))
-          }
-        >
-          <Plus size={17} />
-          {t("newProblem")}
-        </button>
+        <h1>{t("library")}</h1>
+        {hasItems && createButton}
       </header>
-      <div className="ws-toolbar">
-        <label className="ws-search">
-          <Search size={17} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={t("searchProblems")}
-            placeholder={t("searchProblems")}
-          />
-        </label>
-        <select
-          aria-label={t("collections")}
-          value={collection}
-          onChange={(e) => setCollection(e.target.value)}
-        >
-          <option value="">{t("allCollections")}</option>
-          {ws.data.collections.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
-        <FavoriteButton
-          value={favorite}
-          onClick={() => setFavorite(!favorite)}
-        />
-        <button
-          className="icon-button"
-          aria-label={t("newCollection")}
-          title={t("newCollection")}
-          disabled={ws.data.collections.length >= 50}
-          onClick={() => dialog.current?.showModal()}
-        >
-          <FolderPlus size={19} />
-        </button>
-      </div>
-      <details className="ws-filter-disclosure">
-        <summary>
-          <SlidersHorizontal size={15} />
-          {t("filters")}
-          {(status || difficulty || topic) && (
-            <span className="ws-filter-dot" />
-          )}
-        </summary>
-        <div className="ws-filter-row">
-          <TopicFilter value={topic} onChange={setTopic} />
-          <select
-            aria-label={t("status")}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">{t("allStatuses")}</option>
-            {statuses.map((s) => (
-              <option key={s} value={s}>
-                {t(s)}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t("difficulty")}
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value)}
-          >
-            <option value="">{t("allDifficulties")}</option>
-            {(["basic", "medium", "hard"] as const).map((s) => (
-              <option key={s} value={s}>
-                {t(s)}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t("sort")}
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            <option value="updated">{t("updatedSort")}</option>
-            <option value="added">{t("addedSort")}</option>
-            <option value="title">{t("titleSort")}</option>
-          </select>
-        </div>
-      </details>
-      {collection && (
-        <div className="ws-collection-heading">
-          <h2>{ws.data.collections.find((c) => c.id === collection)?.title}</h2>
-          <button
-            className="icon-button"
-            aria-label={t("deleteCollection")}
-            onClick={() => setConfirm(true)}
-          >
-            <Trash2 size={16} />
-          </button>
+      {!hasItems && (
+        <div className="ws-first" data-tool="library">
+          <CollectionArt kind="library" />
+          <div>
+            <p>{t("firstProblem")}</p>
+            <div className="ws-first-actions">
+              {createButton}
+              <button className="text-button" disabled={ws.data.collections.length >= 50}
+                onClick={() => dialog.current?.showModal()}>
+                <FolderPlus size={17} />{t("newCollection")}
+              </button>
+            </div>
+          </div>
         </div>
       )}
-      {items.length ? (
-        <MaterialRows
-          items={items}
-          onFavorite={(p) => ws.saveProblem(p.id, { favorite: !p.favorite })}
-        />
-      ) : (
-        <WorkspaceEmpty
-          title={ws.data.problems.length ? t("nothingFound") : t("nothingYet")}
-          description={
-            ws.data.problems.length ? t("changeSearch") : t("libraryIntro")
-          }
-        >
-          <Link href="/practice" className="button secondary">
-            Practice <ArrowUpRight size={15} />
-          </Link>
-          {ws.data.problems.length > 0 && (
-            <button
-              className="text-button"
-              onClick={() => {
-                setQuery("");
-                setStatus("");
-                setDifficulty("");
-                setCollection("");
-                setFavorite(false);
-                setTopic("");
-              }}
+      {hasItems && (
+        <>
+          <div className="ws-toolbar">
+            <label className="ws-search">
+              <Search size={17} />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={t("searchProblems")}
+                placeholder={t("searchProblems")}
+              />
+            </label>
+            <select
+              aria-label={t("collections")}
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
             >
-              {t("clearFilters")}
+              <option value="">{t("allCollections")}</option>
+              {ws.data.collections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+            <FavoriteButton
+              value={favorite}
+              onClick={() => setFavorite(!favorite)}
+            />
+            <button
+              className="icon-button"
+              aria-label={t("newCollection")}
+              title={t("newCollection")}
+              disabled={ws.data.collections.length >= 50}
+              onClick={() => dialog.current?.showModal()}
+            >
+              <FolderPlus size={19} />
             </button>
+          </div>
+          <details className="ws-filter-disclosure">
+            <summary>
+              <SlidersHorizontal size={15} />
+              {t("filters")}
+              {(status || difficulty || topic) && (
+                <span className="ws-filter-dot" />
+              )}
+            </summary>
+            <div className="ws-filter-row">
+              <TopicFilter value={topic} onChange={setTopic} />
+              <select
+                aria-label={t("status")}
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
+                <option value="">{t("allStatuses")}</option>
+                {statuses.map((s) => (
+                  <option key={s} value={s}>
+                    {t(s)}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label={t("difficulty")}
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value)}
+              >
+                <option value="">{t("allDifficulties")}</option>
+                {(["basic", "medium", "hard"] as const).map((s) => (
+                  <option key={s} value={s}>
+                    {t(s)}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label={t("sort")}
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+              >
+                <option value="updated">{t("updatedSort")}</option>
+                <option value="added">{t("addedSort")}</option>
+                <option value="title">{t("titleSort")}</option>
+              </select>
+            </div>
+          </details>
+          {collection && (
+            <div className="ws-collection-heading">
+              <h2>{ws.data.collections.find((c) => c.id === collection)?.title}</h2>
+              <button
+                className="icon-button"
+                aria-label={t("deleteCollection")}
+                onClick={() => setConfirm(true)}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
           )}
-        </WorkspaceEmpty>
+          {items.length ? (
+            <MaterialRows
+              items={items}
+              onFavorite={(p) => ws.saveProblem(p.id, { favorite: !p.favorite })}
+            />
+          ) : (
+            <WorkspaceEmpty
+              title={ws.data.problems.length ? t("nothingFound") : t("nothingYet")}
+              description={
+                ws.data.problems.length ? t("changeSearch") : t("firstProblem")
+              }
+            >
+              {!ws.data.problems.length && <Link href="/learn" className="button secondary">
+                {t("toLessons")} <ArrowUpRight size={15} />
+              </Link>}
+              {ws.data.problems.length > 0 && (
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    setQuery("");
+                    setStatus("");
+                    setDifficulty("");
+                    setCollection("");
+                    setFavorite(false);
+                    setTopic("");
+                  }}
+                >
+                  {t("clearFilters")}
+                </button>
+              )}
+            </WorkspaceEmpty>
+          )}
+        </>
       )}
       <dialog
         className="ws-dialog"
@@ -309,15 +330,7 @@ export function SavedProblemEditor({ id }: { id: string }) {
           </button>
         </div>
       </div>
-      <h1 className="sr-only">{problem.title || t("untitled")}</h1>
-      <input
-        className="ws-title-input"
-        aria-label={t("title")}
-        value={problem.title}
-        maxLength={120}
-        placeholder={t("untitled")}
-        onChange={(e) => save({ title: e.target.value })}
-      />
+      <MaterialTitle value={problem.title} onChange={title => save({ title })} />
       <div className="ws-document-meta">
         <span>
           {t("added")} {date(problem.createdAt)}
@@ -332,7 +345,7 @@ export function SavedProblemEditor({ id }: { id: string }) {
         )}
       </div>
       <div className="ws-problem-status">
-        {problem.sourceProblemId && <p className="muted" role="status">В Practice: {problemMastery(progress, problem.sourceProblemId, todayKey()).label}. Личное решение хранится отдельно ниже.</p>}
+        {problem.sourceProblemId && <p className="muted" role="status">{t("originalStatus")}: {problemMastery(progress, problem.sourceProblemId, todayKey()).label}. Личное решение хранится отдельно ниже.</p>}
         <label>
           {t("status")}
           <select

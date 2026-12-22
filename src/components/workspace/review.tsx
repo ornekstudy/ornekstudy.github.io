@@ -4,7 +4,7 @@ import { linearReview, reviewHref } from "@/lib/linear-review";
 import { localize } from "@/lib/exams";
 import { useExamText } from "../exam-locale";
 import Link from "next/link";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useProgress } from "@/lib/progress";
 import { revisionQueue } from "@/lib/learning";
 import { todayKey } from "@/lib/dates";
@@ -26,11 +26,9 @@ export function WorkspaceReview() {
     <div className="ws-page">
       <header className="ws-page-header">
         <div>
-          <p className="eyebrow">SMART REVISION</p>
           <h1>{t("revision")}</h1>
           <p>{t("reviewIntro")}</p>
         </div>
-        <RotateCcw size={26} strokeWidth={1.4} />
       </header>
       {repairs.map(({lesson,repair}) => <section key={lesson.id} className="ws-review-group"><h2>{exam.t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</h2>
         <Link className="ws-review-row" href={reviewHref(lesson.track, lesson)}><strong>{exam.trackName(lesson.track)} · {localize(lesson.title, exam.locale)}</strong><time dateTime={repair.due}>{date(repair.due)}</time><ArrowRight size={17} /></Link>
