@@ -1,4 +1,5 @@
 "use client";
+import { PrimaryNavIcon } from "./primary-nav-icon";
 import { StudyArt } from "./study-art";
 
 import Link from "next/link";
@@ -6,8 +7,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  BookOpen, ChartNoAxesCombined, ChartSpline, Check, ClipboardList, FlaskConical, House,
-  Library, Moon, NotebookPen, PanelsTopLeft, Route, Settings2, Sun, UserRound, Wrench,
+  ChartSpline, Check, FlaskConical,
+  Library, Moon, NotebookPen, PanelsTopLeft, Settings2, Sun, UserRound, Wrench,
 } from "lucide-react";
 import { useAccount } from "./account-boundary";
 import { StudyIntro } from "./study-intro";
@@ -22,11 +23,11 @@ import { accountsOrigin } from "@/lib/published-site";
 const FocusToggle = dynamic(() => import("./learning-feedback").then(module => module.FocusToggle));
 
 const primary = [
-  { href: "/today", label: "today", icon: House, tone: "today" },
-  { href: "/preparation", label: "prep", mobileLabel: "prepShort", icon: Route, tone: "exam" },
-  { href: "/learn", label: "learnMath", mobileLabel: "mathShort", icon: BookOpen, tone: "math" },
-  { href: "/questions", label: "drillQuestions", icon: ClipboardList, tone: "practice" },
-  { href: "/progress", label: "progress", icon: ChartNoAxesCombined, tone: "results" },
+  { href: "/today", label: "today", tone: "today" },
+  { href: "/preparation", label: "prep", mobileLabel: "prepShort", tone: "exam" },
+  { href: "/learn", label: "learnMath", mobileLabel: "mathShort", tone: "math" },
+  { href: "/questions", label: "drillQuestions", tone: "practice" },
+  { href: "/progress", label: "progress", tone: "results" },
 ] as const;
 const tools = [
   { href: "/workspace", label: "workspace", icon: PanelsTopLeft },
@@ -79,14 +80,14 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
   if (!user && pathname === "/") return <StudyIntro accountEnabled={accountEnabled} />;
 
   function navLink(item: NavItem, mobile = false) {
-    const { href, label, icon: Icon } = item;
+    const { href, label } = item;
     const visibleLabel = mobile && "mobileLabel" in item ? item.mobileLabel : label;
     const active = current?.href === href;
     return <Link key={href} href={href} data-tone={item.tone}
       className={(mobile ? "exam-mobile-link" : "nav-link") + (active ? " active" : "")}
       aria-label={visibleLabel === label ? undefined : t(label)}
       aria-current={active ? (pathname === href ? "page" : "location") : undefined}>
-      <span className="primary-nav-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.8} /></span>
+      <PrimaryNavIcon tone={item.tone} />
       <span className="primary-nav-label">{t(visibleLabel)}</span>
     </Link>;
   }

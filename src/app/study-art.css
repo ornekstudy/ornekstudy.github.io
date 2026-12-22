@@ -56,11 +56,12 @@ header:has(>.art-header) {position:relative}
 }
 
 @media(prefers-reduced-motion:no-preference){
- .exam-shell .primary-nav-icon, .exam-shell .today-row svg, .exam-shell .button svg,.exam-shell .nav-link,.exam-shell .today-row{transition:background-color .22s ease,transform .27s cubic-bezier(.2,.7,.2,1)}
- .exam-shell .nav-link:hover .primary-nav-icon {transform:translateY(-1px) rotate(-5deg)}
+ .exam-shell .today-row svg, .exam-shell .button svg,.exam-shell .nav-link,.exam-shell .today-row{transition:background-color .22s ease,transform .27s cubic-bezier(.2,.7,.2,1)}
+ .exam-sidebar .primary-nav-icon {transition:transform .2s ease}
+ .exam-sidebar .primary-nav-label {transition:transform .22s cubic-bezier(.22,.61,.36,1)}
+ .exam-sidebar .nav-link:hover .primary-nav-icon {transform:translateY(-1px)}
+ .exam-sidebar .nav-link:hover .primary-nav-label {transform:translateX(2px)}
  .exam-shell .today-row:hover>svg:first-child{transform:translateY(-1px) rotate(-4deg)}
  .exam-shell .today-row:hover>svg:last-child,.exam-shell .today-feature a:hover svg {transform:translateX(3px)}
- .exam-shell .nav-link.active .primary-nav-icon {animation:ornekRest .32s ease-out}
  .exam-shell .reader-progress-track > span {transition:width .5s cubic-bezier(.2,.65,.21,1)}
- @keyframes ornekRest{from{transform:translateY(-2px)}to{transform:translateY(0)}}
 }
