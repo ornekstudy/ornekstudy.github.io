@@ -60,7 +60,7 @@ export function PointTest() {
   const [index, setIndex] = useState(0);
   const y = 5 - index;
   return <>
-    <p>У точки <strong>(2; 5)</strong> первая координата x = 2, а высота y = 5. Считаем 2² = 2 · 2 = 4. Получилось 5 &gt; 4. Теперь выбери другую точку и сравни её высоту с 4.</p>
+    <p>Какие точки подходят для <strong>y &gt; x²</strong>? У всех трёх x = 2, значит, высота y должна быть больше 2² = 4. Выбери точку и проверь.</p>
     <div className={css.lab}>
       <Plane label={`Точка (2; ${y}). При x = 2 нужно подняться выше 4. ${scene.notes[index][0]}`}>
         <path d="M236 169V15 M160 81H236" stroke="var(--accent)" strokeDasharray="4 4" fill="none" />

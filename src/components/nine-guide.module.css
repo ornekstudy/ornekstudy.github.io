@@ -1,17 +1,13 @@
 .start {
   container-type:inline-size;
   display:grid;
-  gap:18px;
+  gap:12px;
   min-width:0;
   grid-template-columns:minmax(0,1fr);
 }
-.start .question {font-size:17px;line-height:1.5;font-weight:550;color:var(--text);margin:0}
+.start .question {font-size:clamp(16px,3cqw,17px);line-height:1.5;font-weight:550;color:var(--text);margin:0}
 .panel {background:var(--bg);border:1px solid var(--line);padding:16px;border-radius:16px;min-width:0}
-.tabs,.options {display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.tabs {border-bottom:1px solid var(--line)}
-.tabs button,.advance,.options button {min-height:44px;color:var(--text);font-size:14px;font-weight:550;background:none;border:none;padding:6px}
-.tabs button {border-bottom:2px solid transparent;color:var(--muted)}
-.tabs button[aria-pressed=true] {color:var(--accent);border-color:currentColor}
+.options {display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .display {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:10px;padding:14px 0}
 .art {display:block;width:100%;max-width:352px;margin:auto;fill:var(--text);font:550 14px var(--font-sans);text-anchor:middle}
 .art .large {font-size:17px;fill:var(--accent)}
@@ -27,7 +23,6 @@
 .help summary::-webkit-details-marker { display:none }
 .help[open] svg:last-child {transform:rotate(180deg)}
 .help p {padding:0 0 10px;margin:0}
-.advance {background:var(--accent-soft);border-radius:10px;color:var(--accent);padding-inline:15px;min-width:128px}
 .quiz h3 {line-height:1.45}
 .options {margin-top:10px;gap:8px}
 .options button {border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:16px;overflow-wrap:anywhere}
@@ -41,8 +36,6 @@
 }
 @container (max-width:380px) {
   .panel {padding:10px 12px}
-  .advance {width:100%}
-  .tabs button {font-size:13px;padding-inline:1px}
   .options button {font-size:14px;padding:4px}
   .art {max-width:275px}
 }
@@ -51,3 +44,29 @@
   .math {animation:write .4s ease-out}
 }
 @keyframes write {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+
+.actions,.toggle,.pager,.transfer summary {
+  display:flex;align-items:center;gap:8px;
+}
+.actions {justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:6px}
+.toggle,.pager button,.transfer summary {
+  min-height:44px;border:none;background:transparent;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;padding:0 4px;
+}
+.toggle[aria-expanded=true] svg,.transfer[open] summary svg {transform:rotate(180deg)}
+.pager {gap:2px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pager button {min-width:44px;font-size:20px;border-radius:9px}
+.pager button:disabled {color:var(--muted);opacity:.45;cursor:default}
+.toggle:hover,.transfer summary:hover {text-decoration:underline}
+.pager button:enabled:hover {background:var(--accent-soft)}
+.transfer summary {justify-content:space-between;list-style:none;color:var(--text);padding:0}
+.transfer summary::-webkit-details-marker {display:none}
+.transfer[open] summary {margin-bottom:10px}
+.quiz[data-first-move] h3 {font-size:16px;line-height:1.45;letter-spacing:normal;margin:0;font-weight:550;color:var(--text)}
+.display[data-opening=true] {padding-top:4px}
+.display[data-opening=true] [data-visible=false] {display:none}
+@container (max-width:559px) {
+  .display[data-opening=true] svg {max-height:122px}
+  .quiz[data-first-move] h3 {font-size:15px}
+  .panel {padding:10px 12px 5px}
+  .toggle,.transfer summary {font-size:13px}
+}

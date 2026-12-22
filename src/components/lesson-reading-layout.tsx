@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 
 type ReaderStep = { id: string; title: string; disabled?: boolean };
 
@@ -23,6 +23,8 @@ export function LessonReadingLayout({ steps, index, onStep, outlineLabel, progre
   children: ReactNode;
 }) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const outlineId = useId();
   const nearEnd = index >= steps.length - 2;
   useEffect(() => {
     if (!nearEnd || !nextHref) return;
@@ -34,19 +36,22 @@ export function LessonReadingLayout({ steps, index, onStep, outlineLabel, progre
   return (
     <>
       <div className="reader-progress">
-        <div><span>{progressText}</span><small>{note}</small></div>
+        <button type="button" className="reader-index" aria-expanded={open} aria-controls={outlineId} onClick={()=>setOpen(!open)}>
+          <span>{progressText}</span>{steps[index].title}<ChevronDown size={16} aria-hidden/>
+        </button>
+        <div className="reader-step-details"><span>{progressText}</span><small>{note}</small></div>
         <div className="reader-progress-track" role="progressbar" aria-label={progressLabel}
           aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={index + 1}>
           <span style={{ transform: `scaleX(${(index + 1) / steps.length})` }} />
         </div>
       </div>
       <div className="reader-layout">
-        <nav className="reader-outline" aria-label={outlineLabel}>
+        <nav id={outlineId} data-open={open} className="reader-outline" aria-label={outlineLabel}>
           <p className="eyebrow">{outlineLabel}</p>
           {steps.map((step, i) => (
             <button type="button" key={step.id} className={i === index ? "active" : ""}
               aria-current={i === index ? "step" : undefined} disabled={step.disabled}
-              onClick={() => onStep(i)}>
+              onClick={() => {setOpen(false); onStep(i);}}>
               <span aria-hidden="true">{i + 1}</span>{step.title}
             </button>
           ))}

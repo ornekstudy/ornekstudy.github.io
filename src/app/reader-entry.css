@@ -1,0 +1,54 @@
+.reader-index,.reader-goal,.reader-minutes {display:none}
+.lesson-reader [data-first-move] button {min-height:44px}
+@media (max-width:700px) {
+  article.lesson-reader.stack {gap:8px}
+  .lesson-reader .reader-goal {display:block;font-size:14px;line-height:1.5}
+  .lesson-reader .reader-minutes {display:inline;font-weight:500;letter-spacing:normal}
+  .lesson-reader .page-header:has(.reader-minutes) > .pill,
+  .lesson-reader .page-header .reader-goal-wide {display:none}
+  .lesson-reader .reading-block > .reading-lead:first-of-type {font-size:15px;line-height:1.45}
+  .lesson-reader .reader-progress {gap:4px}
+  .lesson-reader .reader-tools:not([open]) {margin-bottom:-6px}
+  .lesson-reader .reader-index {
+    display:flex;align-items:center;gap:9px;background:none;border:0;color:var(--text);width:100%;text-align:left;
+    padding:4px 0;min-height:42px;font-size:13px;font-weight:550;cursor:pointer
+  }
+  .reader-index span {white-space:nowrap;color:var(--accent)}
+  .reader-index svg {margin-left:auto;flex:none}
+  .reader-index[aria-expanded=true] svg {transform:rotate(180deg)}
+  .lesson-reader .reader-progress > .reader-step-details {display:none}
+  .lesson-reader .reader-progress-track {height:4px}
+  .lesson-reader .reader-outline[data-open=false] {display:none}
+  .lesson-reader .reader-outline[data-open=true] {display:grid;gap:4px;padding:0}
+  .lesson-reader .reader-outline[data-open=true] > button {max-width:none;min-height:44px;font-size:14px}
+  .lesson-reader .reader-outline[data-open=true] > a {display:block}
+  .lesson-reader .reader-tools > summary {padding:8px 0;font-size:13px}
+  .lesson-reader .reader-content .reading-block {padding:16px}
+  .lesson-reader .reading-block > .eyebrow:first-child,
+  .lesson-reader .reading-block:is([data-stage=intro],[data-stage=idea]) > .block-heading {
+    position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0
+  }
+  .lesson-reader .page-header {margin:0;gap:6px}
+  .lesson-reader .page-header h1 {font-size:clamp(22px,6vw,26px);line-height:1.18}
+  .lesson-reader .page-header .muted {font-size:14px;line-height:1.45}
+}
+
+
+.lesson-reader .reading-block .rule-introduction {
+  font-size:16px;line-height:1.6;color:var(--text);max-width:68ch;margin:0
+}
+.lesson-reader .reading-block .rule-introduction + .explanation-steps {margin-top:18px}
+.lesson-reader .rule-check {
+  border-top:1px solid var(--line);padding-top:10px;margin:16px 0 0;min-width:0
+}
+.rule-check summary {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;
+  cursor:pointer;list-style:none;font-size:15px;font-weight:550;color:var(--accent);line-height:1.5
+}
+.rule-check summary::-webkit-details-marker {display:none}
+.rule-check summary svg {flex:none}
+.rule-check[open] summary svg {transform:rotate(180deg)}
+.lesson-reader .rule-check p {margin:6px 0 0;max-width:66ch;line-height:1.6;font-size:15px;color:var(--text)}
+@media (max-width:700px) {
+  .lesson-reader .reading-block .rule-introduction {font-size:15px}
+}

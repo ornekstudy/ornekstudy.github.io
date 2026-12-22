@@ -225,9 +225,9 @@ const courses:Record<string,Topic> = {
   integral:{
     question:"Скорость растёт равномерно от 0 до 6 м/с за 3 секунды. Сколько метров пройдено?",
     slides:[
-      ["v(t) = 2t","По горизонтали отложено время, по вертикали скорость. За первую секунду скорость вырастает до 2 м/с, за вторую до 4, за третью до 6. Конечная скорость не действовала весь путь."],
-      ["Площадь под прямой","При постоянной скорости путь равен скорости, умноженной на время. Это площадь прямоугольника. Для растущей скорости складываем всё более узкие полоски. Их предельная сумма называется интегралом."],
-      ["3 · 6 ÷ 2 = 9 м","Здесь скорость неотрицательна, поэтому путь равен площади под графиком. Треугольник занимает половину прямоугольника. Через первообразную t² выйдет то же самое — 3² − 0² = 9."]
+      ["v(t) = 2t","По горизонтали идёт время, по вертикали — скорость. Пунктирный прямоугольник показывает путь при постоянных 6 м/с. Мы же разгонялись. Наш путь показывает закрашенная часть под прямой."],
+      ["Площадь под прямой","При постоянной скорости путь равен скорости, умноженной на время. Это площадь прямоугольника. При разгоне разобьём время на короткие отрезки. На каждом скорость почти постоянна. Складывая площади всё более узких полосок, приближаемся к точному пути. Такой предел суммы и есть интеграл."],
+      ["3 · 6 ÷ 2 = 9 м","Здесь скорость неотрицательна, поэтому путь равен площади под графиком. Треугольник занимает половину прямоугольника. Подвигай ползунок и посмотри, как растёт площадь за каждую следующую секунду."]
     ],
     analogy:"Знак ∫ можно читать как «сложи маленькие вклады». В записи ∫₀³ 2t dt числа 0 и 3 задают начало и конец, а dt указывает, что мы суммируем по времени.",
     misses:{"4":"Это длина отрезка от 2 до 6. Учти высоту прямоугольника.","18":"При такой площади ты начал от 0. Участок до 2 в условие не входит."},
@@ -317,11 +317,16 @@ const courses:Record<string,Topic> = {
 export function seniorLesson(id:string) {
   if(!Object.hasOwn(courses,id))return;
   const {exercises,...intro}=courses[id];
-  const practice=exercises.map(([prompt,answer,meaning,hint,setup,finish,error,feedback],i):ProgressionQuestion=>({
-    id:id+"-try-"+i, title:i===0?"Попробуй сам":"Примени в другой задаче",prompt,meaning,answer,
-    hints:[hint,setup],retry:hint,feedback:{[error]:feedback},
-    solution:[{title:"С чего начать",text:hint},{title:"Как посчитать",text:setup},{title:"Ответ и проверка",text:finish}]
-  }));
+  // Keep task IDs stable, even when the matching examples use a different order.
+  const order = id === "derivative" ? [1, 0] : [0, 1];
+  const practice = order.map((source,i):ProgressionQuestion=>{
+    const [prompt,answer,meaning,hint,setup,finish,error,feedback] = exercises[source];
+    return {
+      id:id+"-try-"+source, title:i===0?"Попробуй сам":"Примени в другой задаче",prompt,meaning,answer,
+      hints:[hint,setup],retry:hint,feedback:{[error]:feedback},
+      solution:[{title:"С чего начать",text:hint},{title:"Как посчитать",text:setup},{title:"Ответ и проверка",text:finish}]
+    };
+  });
   return {intro,practice};
 }
 export type SeniorIntro=NonNullable<ReturnType<typeof seniorLesson>>["intro"];

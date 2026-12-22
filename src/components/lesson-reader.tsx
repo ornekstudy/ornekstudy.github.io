@@ -1,4 +1,7 @@
 "use client";
+import { LessonRule } from "./lesson-rule";
+import { nineRules } from "@/lib/lessons/nine-rules";
+import { upperRules } from "@/lib/lessons/upper-rules";
 import { StudyArt } from "./study-art";
 import { LessonMotion } from "./lesson-motion";
 import { schoolScenes } from "@/lib/school-scenes";
@@ -16,10 +19,11 @@ import { lessons } from "@/lib/content";
 import { lessonBlocks } from "@/lib/learning";
 import { useProgress } from "@/lib/progress";
 import { playSound } from "@/lib/sounds";
+import { FirstMove } from "./first-move";
+import { olympiadChecks, seniorOpeners } from "@/lib/lessons/senior-openers";
 import { ConceptLab } from "./concept-lab";
 import {
   ExplanationBody,
-  ExplanationSelector,
   ReaderTools,
   ExplanationSteps,
   Formula,
@@ -51,7 +55,10 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
         </Link>
       </div>
     );
-  const blocks = lessonBlocks(lesson, progress.explanationLevel);
+  const sceneId = id==="sequences" ? "legacy-sequences" : id;
+  const rule = upperRules[sceneId] ?? nineRules[id];
+  const blocks = lessonBlocks(lesson, progress.explanationLevel).map(item =>
+    rule && item.kind === "theory" && item.index === 0 ? {...item, title:rule[0]} : item);
   const index = Math.max(
     0,
     blocks.findIndex((b) => b.id === progress.lessonPositions[id]),
@@ -59,7 +66,6 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
   const block = blocks[index];
   const senior = guided && "slides" in guided.intro ? guided.intro : undefined;
   const series = !!senior || schoolScenes[id]?.picture==="math";
-  const sceneId = id==="sequences" ? "legacy-sequences" : id;
   const complete = !!progress.completedLessons[id];
   const example =
     block.kind === "example" ? lesson.examples[block.index!] : null;
@@ -89,17 +95,16 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
         <StudyArt place="header" />
         <div>
           <p className="eyebrow">
-            {lesson.track} · {lesson.topic}
+            {lesson.track} · {lesson.topic}<span className="reader-minutes"> · ~{lesson.minutes} мин</span>
           </p>
           <h1>{lesson.title}</h1>
-          {!guided && (!series || index===0) && <p className="muted">{lesson.description}</p>}
+          {!guided && (!series || index===0) && <p className="muted reader-goal-wide">{lesson.description}</p>}
         </div>
         <span className="pill">
           <Clock3 size={15} />~{lesson.minutes} мин
         </span>
       </header>
-      {series ? <ReaderTools><LessonWorkspaceAction lesson={lesson}/></ReaderTools> : <><LessonWorkspaceAction lesson={lesson} />
-      <ExplanationSelector /></>}
+      <ReaderTools goal={!guided ? lesson.description : undefined}><LessonWorkspaceAction lesson={lesson}/></ReaderTools>
       <LessonReadingLayout steps={blocks} index={index} onStep={go} nextHref={`/practice?lesson=${id}`}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока"
         progressText={`Шаг ${index + 1} из ${blocks.length}`}
@@ -127,9 +132,10 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
               guided ? ("slides" in guided.intro
                 ? <SeniorStart key={id} intro={guided.intro} id={id} sceneId={sceneId} />
                 : <NineStart key={id} guide={guided.intro} id={id}/>) : <>
-                <p className="reading-lead">
+                {seniorOpeners[id] ? <FirstMove task={seniorOpeners[id]}/> : <p className="reading-lead">
                   {series ? lesson.theory.foundations[0].text : "Начнём с наглядной идеи, а затем разберём, почему она работает."}
-                </p>
+                </p>}
+                <details className="exam-disclosure"><summary>Чему научимся</summary>
                 <div className="learning-goals">
                   <h3>После урока ты сможешь</h3>
                   <ul>
@@ -141,6 +147,7 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
                     ))}
                   </ul>
                 </div>
+                </details>
                 <ConceptLab key={id} id={id} />
               </>
             )}
@@ -148,19 +155,22 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
               <ExplanationSteps steps={lesson.theory.foundations} />
             )}
             {block.kind === "theory" && (
-              <><ExplanationSteps
+              <LessonRule rule={block.index===0 ? rule : undefined}>
+              <ExplanationSteps
                 afterFirst={!guided && block.index===0 ? <LessonMotion scene={schoolScenes[sceneId]} /> : undefined}
                 steps={lesson.theory.steps.slice(
                   block.index! * 2,
                   block.index! * 2 + 2,
-                )}
+                ).map((item,i) => !i && (item.title === block.title || item.title === "Главная закономерность")
+                  ? {...item, title:undefined} : item)}
               />
               {senior && block.index===0 && <details className="exam-disclosure">
                 <summary>{schoolScenes[sceneId].picture==="math"?"Ещё один пример по шагам":"Поэкспериментировать с числами"}</summary>
                 {schoolScenes[sceneId].picture==="math"
                   ? <LessonMotion scene={schoolScenes[sceneId]} showCheck={false}/>
                   : <ConceptLab id={id}/>}
-              </details>}</>
+              </details>}
+              </LessonRule>
             )}
             {block.kind === "advanced" && (
               <ExplanationSteps steps={lesson.theory.advanced} />
@@ -171,6 +181,7 @@ export function LessonDetail({ id, guided }: { id: string; guided?: {intro:Guide
                 <Formula value={example.formula} />
                 {guided && <Meaning text={("slides" in guided.intro ? guided.intro.examples : guided.intro.meanings)[block.index!]} />}
                 <ExplanationBody explanation={example.explanation} />
+                {olympiadChecks[id] && <FirstMove task={olympiadChecks[id][block.index!]}/> }
                 {guided && <PracticeTask question={guided.practice[block.index!]} />}
               </>
             )}

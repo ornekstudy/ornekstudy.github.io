@@ -215,7 +215,7 @@ test("each senior lesson has three visual steps, targeted corrections and two in
   const {schoolScenes}=require("../src/lib/school-scenes.ts");
   const reference={
     quadratic:[Math.min(2,7),20/4],sequences:[8+4*3,4+7+10+13],logarithms:[-2,3**2-2],
-    trigonometry:[-4/5,3/-4],derivative:[2*4-6,4**2-8*4+19],probability:[1-1/4,2/4*1/3],
+    trigonometry:[-4/5,3/-4],derivative:[4**2-8*4+19,2*4-6],probability:[1-1/4,2/4*1/3],
     "input-domain":[12/3,9-1],nested:[(3+2)**2,3*5-4],"inverse-map":[(20-2)/3,28/4+2],
     "sine-wave":[3+5,4/2],projection:[Math.hypot(6,8),Math.sqrt(13**2-12**2)],
     "box-diagonal":[4+9+36,100-36-16],"space-point":[(9-3)/2,2*2-7],
@@ -1484,4 +1484,54 @@ test("assisted answers do not count towards independent strengths and plan respe
   assert.deepEqual(suggestPlan(p,options,"ru",day).map(t=>t.date),[day]);
   const {studyDate}=require("../src/lib/dates.ts");
   assert.match(studyDate(day,"kk",{month:"long",day:"numeric"}),/желтоқсан/);
+});
+
+test("each guided opening has one answer, an actionable hint and a separate explanation", () => {
+  const { nineOpeners } = require("../src/lib/lessons/nine-openers.ts");
+  const { seniorOpeners, olympiadChecks } = require("../src/lib/lessons/senior-openers.ts");
+  const { examOpeners } = require("../src/lib/lessons/exam-openers.ts");
+  const { guides } = require("../src/lib/lessons/nine-guides.ts");
+  const { examGuides } = require("../src/lib/exam-guides.ts");
+  const { schoolCatalog } = require("../src/lib/school-catalog.ts");
+  const keys = schoolCatalog.slice(1,3).flatMap(course => course.chapters.flatMap(ch => ch.lessons.map(l => l.key==="sequences" ? "legacy-sequences" : l.key)));
+  assert.deepEqual(Object.keys(nineOpeners).sort(), Object.keys(guides).sort());
+  assert.deepEqual(Object.keys(examOpeners).sort(), Object.keys(examGuides).sort());
+  assert.deepEqual(Object.keys(seniorOpeners).sort(), [...keys,"pigeonhole","remainders"].sort());
+  const moves = [nineOpeners, seniorOpeners, examOpeners].flatMap(Object.values);
+  assert.equal(moves.length,100);
+  for (const [prompt, options, answer, hint, why] of moves.concat(Object.values(olympiadChecks).flat())) {
+    assert.ok(prompt.includes("?"),prompt);
+    assert.ok(options.length>=2 && options.length<=3,prompt);
+    assert.equal(new Set(options).size,options.length,prompt);
+    assert.ok(options.includes(answer),prompt);
+    assert.ok(hint.length>15 && why.length>15 && hint!==why,prompt);
+  }
+  assert.equal(seniorOpeners.integral[2], 6*3+" м");
+  assert.equal(examOpeners["sat-conditional"][2],"5");
+  assert.equal(nineOpeners["arithmetic-sum"][2], String(2+12));
+});
+
+test("derivative practice follows the examples without reassigning existing task IDs", () => {
+  const { practice } = require("../src/lib/lessons/senior.ts").seniorLesson("derivative");
+  assert.deepEqual(practice.map(p => p.id), ["derivative-try-1", "derivative-try-0"]);
+  assert.match(practice[0].prompt,/наименьшее/);
+  assert.match(practice[1].prompt,/f′/);
+});
+
+test("theory connects a concrete explanation and an optional reasoning check to every course lesson", () => {
+  const { nineRules } = require("../src/lib/lessons/nine-rules.ts");
+  const { examRules } = require("../src/lib/lessons/exam-rules.ts");
+  const { upperRules } = require("../src/lib/lessons/upper-rules.ts");
+  const { guides } = require("../src/lib/lessons/nine-guides.ts");
+  const { seniorOpeners } = require("../src/lib/lessons/senior-openers.ts");
+  assert.deepEqual(Object.keys(nineRules).sort(), [...Object.keys(guides),"regions"].sort());
+  assert.deepEqual(Object.keys(examRules).sort(), Object.values(examTopics).flat().map(x => x.id).sort());
+  assert.deepEqual(Object.keys(upperRules).sort(), Object.keys(seniorOpeners).sort());
+  const rules = [nineRules, upperRules, examRules].flatMap(Object.values);
+  assert.equal(rules.length,102);
+  assert.equal(new Set(rules.map(row => row[2])).size,rules.length);
+  for(const [title, intro, question, answer] of rules) {
+    assert.ok(title && intro && answer && question.endsWith("?"), title);
+    assert.notEqual(intro,answer);
+  }
 });

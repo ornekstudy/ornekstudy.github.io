@@ -1,5 +1,7 @@
 "use client";
 
+import { GuidedOpening } from "./first-move";
+import { examOpeners } from "@/lib/lessons/exam-openers";
 import { useState } from "react";
 import { ChevronDown, Lightbulb } from "lucide-react";
 import type { ExamGuide } from "@/lib/exam-guides";
@@ -63,35 +65,25 @@ export function ExamStart({id,guide,scene,context,sat}:{
       <p className={css.question} lang={sat ? "en" : "ru"}>{guide.task}</p>
       {sat && <Translation text={satPrompts[id]}/>}
     </div>
-    <div className={css.panel}>
-      <div className={css.tabs} role="group" aria-label="Разбор примера">
-        {["Условие","Решение","Итог"].map((label,i)=>
-          <button type="button" key={label} aria-pressed={i===frame} onClick={()=>select(i)}>{label}</button>)}
-      </div>
-      <div className={css.display}>
+    <GuidedOpening task={examOpeners[id]} frame={frame} change={select}
+      picture={
         <div className={style.figure}>
           {scene.picture==="steps" ? <Derivation frames={scene.frames} step={frame}/> :
             scene.picture==="math" ? <ExamPicture id={id} i={frame}/> :
             <svg viewBox="0 0 300 126" className={motion.diagram} aria-hidden="true">
               <Diagram kind={scene.picture} i={frame}/>
             </svg>}
-        </div>
+        </div>}
+      extra={<details className={css.help}>
+          <summary><Lightbulb size={16} aria-hidden/>Идея урока<ChevronDown size={15} aria-hidden/></summary>
+          <p>{context}</p>
+        </details>}
+      check={<Warmup scene={scene} guide={guide}/>}>
         <div className={css.readout} aria-live="polite" aria-atomic="true">
           {scene.picture==="steps" ? <span className={motion.spoken}>{expression}</span> :
             <div className={css.math} key={frame}>{scene.picture==="math" ? <Formula value={expression}/> : expression}</div>}
           <p>{guide.steps[frame]}</p>
         </div>
-      </div>
-      <div className={css.controls}>
-        <details className={css.help}>
-          <summary><Lightbulb size={16} aria-hidden/>Идея урока<ChevronDown size={15} aria-hidden/></summary>
-          <p>{context}</p>
-        </details>
-        <button type="button" className={css.advance} onClick={()=>select((frame+1)%3)}>
-          {["Как решить?","Показать итог","Ещё раз"][frame]}
-        </button>
-      </div>
-    </div>
-    <Warmup scene={scene} guide={guide}/>
+      </GuidedOpening>
   </div>;
 }

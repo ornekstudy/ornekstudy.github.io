@@ -48,7 +48,7 @@ export function ExamPicture({id,i}:{id:string;i:number}){
         {Array.from({length:25},(_,k)=>{
           const senior=k<5;
           return <circle key={k} r={senior?10:7} fill={senior&&k<2&&mid?ink:soft}
-            cx={senior?53:129+31*((k-5)%5)} cy={17+23*(k%5)} opacity={senior?1:i ? .07 : .45}/>;
+            cx={senior?53:137+34*Math.floor((k-5)/5)} cy={17+23*(k%5)} opacity={senior?1:i ? .07 : .45}/>;
         })}
         <rect x="31" y="3" width="44" height="120" rx="19" opacity={mid}/>
         <g opacity={end}>{label(164,70,"2 / 5",ink)}</g>

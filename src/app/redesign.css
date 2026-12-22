@@ -580,7 +580,7 @@ main {
   article.lesson-reader[data-series=true] .page-header h1 {font-size:24px;line-height:1.2}
   article.lesson-reader[data-series=true] .reader-tools summary {font-size:13px}
 }
-.reader-progress > div:first-child {
+.reader-progress > .reader-step-details {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1422,7 +1422,7 @@ html[data-theme="dark"] .field-error {
   .reader-progress small {
     font-size: 10px;
   }
-  .reader-progress > div:first-child {
+  .reader-progress > .reader-step-details {
     font-size: 11px;
     gap: 8px;
   }

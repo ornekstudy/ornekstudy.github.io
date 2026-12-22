@@ -185,6 +185,7 @@ const starterTopics: Record<TrackId, ExamTopic> = {
         prompt: ["У уравнения два действительных корня. Найди их сумму.", "Теңдеудің екі нақты түбірі бар. Олардың қосындысын тап.", "The equation has two real roots. Find their sum."],
         formula: "3x^2+6=11x",
         answer: 11 / 3,
+        mistake: { answer: 11, note: ["Число 11 даёт только числитель −b. Перед x² стоит 3. На что нужно разделить 11 по формуле −b/a?", "11 — тек алым, яғни −b. x² алдындағы коэффициент 3. −b/a формуласында 11-ді неге бөлесің?", "11 is just the numerator, −b. The coefficient of x² is 3. What do you divide 11 by in −b/a?"] },
         steps: [
           { text: ["Вычти 11x из обеих частей. Теперь видно, что b = −11, а a = 3.", "Екі жақтан 11x-ті азайт. Енді b = −11, a = 3 екені көрінеді.", "Subtract 11x from both sides. The coefficients are now b = −11 and a = 3."], formula: "3x^2-11x+6=0" },
           { text: ["Применяй формулу суммы к коэффициентам нового уравнения.", "Жаңа түрдегі теңдеудің коэффициенттерін қосынды формуласына қой.", "Apply the sum formula to the rearranged equation."], formula: "x_1+x_2=-(-11)/3=11/3" },
@@ -276,6 +277,7 @@ const starterTopics: Record<TrackId, ExamTopic> = {
         id: "study-unt-literacy-same-rate-v1",
         prompt: ["Цена 24 000 ₸ выросла на 25%, а затем уменьшилась на 25% от повышенной цены. Сколько тенге товар стоит теперь?", "24 000 ₸ баға 25% көтерілді, кейін көтерілген бағадан 25% төмендеді. Тауар қазір неше теңге тұрады?", "A ₸24,000 price rises by 25%, then drops by 25% of the higher price. What is the final price in tenge?"],
         answer: 22500,
+        mistake: { answer: 24000, note: ["Проценты одинаковые, но суммы разные. Прибавили четверть от 24 000 ₸. Теперь нужно вычесть четверть уже от 30 000 ₸. Какая четверть больше?", "Алдымен 24 000 ₸ сомасының төрттен бірін қостық. Енді 30 000 ₸ сомасының төрттен бірін азайтамыз. Қайсысы көбірек?", "The rates match, but the prices differ. You added a quarter of ₸24,000. Now subtract a quarter of ₸30,000. Which quarter is larger?"] },
         steps: [
           { text: ["Сначала умножь на 1,25. Повышенная цена — 30 000 ₸.", "Алдымен 1,25-ке көбейт. Көтерілген баға — 30 000 ₸.", "First multiply by 1.25. The higher price is ₸30,000."], formula: "24000\\cdot1.25=30000" },
           { text: ["После скидки остаётся 75% от 30 000 ₸. Одинаковые проценты относятся к разным суммам.", "Жеңілдіктен кейін 30 000 ₸-нің 75%-ы қалады. Пайыздар бірдей, бірақ есептелетін сомалар әртүрлі.", "After the discount, 75% of ₸30,000 remains. Equal percentages are applied to different amounts."], formula: "30000\\cdot0.75=22500" },

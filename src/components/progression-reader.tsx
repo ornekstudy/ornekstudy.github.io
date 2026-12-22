@@ -1,4 +1,6 @@
 "use client";
+import { LessonRule } from "./lesson-rule";
+import { nineRules } from "@/lib/lessons/nine-rules";
 import { StudyArt } from "./study-art";
 import { NineStart, Meaning } from "./nine-start";
 import { guides } from "@/lib/lessons/nine-guides";
@@ -18,7 +20,7 @@ import styles from "./progression.module.css";
 
 const stages = [
   { id: "recognize", title: "Как узнать прогрессию" },
-  { id: "formula", title: "Откуда берётся формула" },
+  { id: "formula", title: nineRules["arithmetic-term"][0] },
   { id: "decrease", title: "Если числа убывают" },
   { id: "apply", title: "Задача из жизни" },
   { id: "check", title: "Самопроверка" },
@@ -262,7 +264,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
                 </>
               )}
               {item.id === "formula" && (
-                <>
+                <LessonRule rule={nineRules["arithmetic-term"]}>
                   <p>Первое число уже стоит на первом месте. До второго места один переход, до третьего — два, до n-го — n − 1. Каждый переход добавляет одну разность d.</p>
                   {level === "foundations" && <p className={styles.note}>Буква n означает номер места. Для пятого члена подставь вместо n число 5, тогда n − 1 означает 5 − 1.</p>}
                   <Formula value="a_n=a_1+(n-1)d" />
@@ -275,7 +277,7 @@ export function ProgressionPreview({ course }: { course?: { id: string; next: st
                       <Formula value="a_n=a_k+(n-k)d" />
                     </div>
                   )}
-                </>
+                </LessonRule>
               )}
               {item.id === "decrease" && (
                 <>

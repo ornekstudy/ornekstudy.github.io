@@ -1,5 +1,7 @@
 "use client";
 
+import { GuidedOpening } from "./first-move";
+import { nineOpeners } from "@/lib/lessons/nine-openers";
 import { useState } from "react";
 import { ChevronDown, Lightbulb } from "lucide-react";
 import { schoolScenes } from "@/lib/school-scenes";
@@ -16,36 +18,26 @@ export function NineStart({ id, guide, basics }: { id: string; guide: Guide; bas
   const statement = scene.frames[frame];
   return <div className={css.start}>
     <p className={css.question}>{guide.question}</p>
-    {basics && <details className={css.help} key={progress.explanationLevel}
-      open={progress.explanationLevel==="foundations"}>
-      <summary>Вспомнить основу<ChevronDown size={15} aria-hidden/></summary>
-      <p>{basics}</p>
-    </details>}
-    <div className={css.panel}>
-      <div className={css.tabs} role="group" aria-label="Разбор примера">
-        {["Условие","Решение","Итог"].map((name,i)=><button key={name} type="button"
-          aria-pressed={frame === i} onClick={()=>setFrame(i)}>{name}</button>)}
-      </div>
-      <div className={css.display}>
-        <NinePicture id={id} i={frame} />
+    <GuidedOpening task={nineOpeners[id]} frame={frame} change={setFrame}
+      picture={
+        <NinePicture id={id} i={frame} />}
+      extra={<details className={css.help}>
+          <summary><Lightbulb size={16} aria-hidden/>Объясни по-другому<ChevronDown size={15} aria-hidden/></summary>
+          <p>{guide.anotherWay}</p>
+        </details>}
+      check={<ChoiceCheck id={id} misses={guide.misses}/>}>
         <div aria-live="polite" aria-atomic="true" className={css.readout}>
           <div key={frame} className={css.math}>
             {scene.picture==="math"?<Formula value={statement}/>:statement}
           </div>
           <p>{guide.narration[frame]}</p>
         </div>
-      </div>
-      <div className={css.controls}>
-        <details className={css.help}>
-          <summary><Lightbulb size={16} aria-hidden/>Объясни по-другому<ChevronDown size={15} aria-hidden/></summary>
-          <p>{guide.anotherWay}</p>
-        </details>
-        <button type="button" className={css.advance} onClick={()=>setFrame((frame+1)%3)}>
-          {["Как решить?","Показать итог","Ещё раз"][frame]}
-        </button>
-      </div>
-    </div>
-    <ChoiceCheck id={id} misses={guide.misses}/>
+      </GuidedOpening>
+    {basics && <details className={css.help} key={progress.explanationLevel}
+      open={progress.explanationLevel==="foundations"}>
+      <summary>Вспомнить основу<ChevronDown size={15} aria-hidden/></summary>
+      <p>{basics}</p>
+    </details>}
   </div>;
 }
 

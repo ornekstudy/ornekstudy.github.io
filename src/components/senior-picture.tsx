@@ -69,7 +69,7 @@ function Plot({id,i,v}:{id:string;i:number;v?:number}){
         {slope&&line(`M${x-48} ${y-m*48}L${x+48} ${y+m*48}`,green,2.4)}
         {dot(x,y)}
         {label(150,24,"x = "+fmt(a),green)}
-        {label(150,44,slope?"наклон "+fmt(2*a-4):"y = "+exact((a-1)*(a-5)))}</>:
+        {label(150,44,slope?"наклон "+(i===0?"?":fmt(2*a-4)):"y = "+exact((a-1)*(a-5)))}</>:
         [1,5].map((r,k)=><g key={r} opacity={i>=k+1?1:.3}>{dot(X(r),69)}{label(X(r)+(k?12:-12),90,r)}</g>)}
     </>;
   }
@@ -112,13 +112,17 @@ function Plot({id,i,v}:{id:string;i:number;v?:number}){
   if(id==="integral"){
     const t=v??3,x=38+71*t,y=118-34*t;
     return <>
-      {line("M20 118H280M38 6V133")}{label(58,14,"м/с")}{label(281,136,"с")}
+      {line("M20 118H280M38 6V133")}{label(61,12,"м/с")}{label(281,136,"с")}
+      {i===0&&<>
+        <rect x="38" y="16" width="213" height="102" fill={wash} stroke={blue} strokeDasharray="4 4"/>
+        <path d="M38 118H251V16Z" fill={mint}/>
+      </>}
       {i===1&&range(12).map(n=><rect key={n} x={38+71*n/4} y={118-8.5*n} width={71/4} height={8.5*n} fill={mint} stroke={green}/>)}
       {i===2&&<path d={`M38 118H${x}V${y}Z`} fill={mint} stroke={green}/>}
       {line("M38 118L251 16",blue,2.5)}
       {[1,2,3].map(n=><g key={n}>{label(38+71*n,136,n)}{label(20,123-34*n,2*n)}{dot(38+71*n,118-34*n,blue)}</g>)}
       {i===2&&dot(x,y)}
-      {label(110,26,i===2?exact(t*t)+" м":"v = 2t",green)}
+      {label(124,35,i===2?exact(t*t)+" м":"v = 2t",green)}
     </>;
   }
   if(id==="between-curves"){

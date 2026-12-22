@@ -11,6 +11,7 @@ import "./exam.css";
 import "./scratchpad.css";
 import "./intro.css";
 import "./study-art.css";
+import "./reader-entry.css";
 import { AccountBoundary } from "@/components/account-boundary";
 import { Shell } from "@/components/shell";
 import { accountsOrigin, studySiteOrigin } from "@/lib/published-site";

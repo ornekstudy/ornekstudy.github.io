@@ -1,4 +1,6 @@
 "use client";
+import { LessonRule } from "./lesson-rule";
+import { examRules } from "@/lib/lessons/exam-rules";
 import { StudyArt } from "./study-art";
 
 import { todayKey } from "@/lib/dates";
@@ -17,7 +19,7 @@ import type { ExamTextKey } from "@/lib/exam-text";
 import { useProgress } from "@/lib/progress";
 import { playSound } from "@/lib/sounds";
 import { useExamText } from "./exam-locale";
-import { ReaderTools, ExplanationSelector, ExplanationSteps, Formula } from "./explanations";
+import { ReaderTools, ExplanationSteps, Formula } from "./explanations";
 import { FocusToggle } from "./learning-feedback";
 import { LessonReadingLayout } from "./lesson-reading-layout";
 import { PracticeScratchpad } from "./practice-scratchpad";
@@ -161,6 +163,7 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
   const pool = step === "practice" || step === "check" ? lesson[step] : null;
   const question = pool?.[index];
   const series=examScenes[lesson.id]?.picture==="math";
+  const rule = locale === "ru" || series ? examRules[lesson.id] : undefined;
   const guide = (locale === "ru" || series) && examGuides[lesson.id];
   const examLanguage = progress.examPreparation.goals[track]?.language;
   const questionLanguage = track === "sat-math" ? "en" : series ? "ru" : examLanguage ?? locale;
@@ -212,14 +215,14 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
       <header className="page-header">
         <StudyArt place="header" />
         <div>
-          <p className="eyebrow">{trackName(track)}</p>
+          <p className="eyebrow">{trackName(track)}<span className="reader-minutes"> · {lesson.minutes} {t("minute")}</span></p>
           <h1>{localize(lesson.title, locale)}</h1>
-          {!series ? <p className="muted">{localize(lesson.goal, locale)}</p> : locale!=="ru" && <p className="muted">{locale==="kk"?"Түсіндірме орыс тілінде":"Explanations in Russian"}</p>}
+          {!series ? <p className="muted reader-goal-wide">{localize(lesson.goal, locale)}</p> : locale!=="ru" && <p className="muted">{locale==="kk"?"Түсіндірме орыс тілінде":"Explanations in Russian"}</p>}
         </div>
         <span className="pill"><Clock3 size={15} aria-hidden="true" />{lesson.minutes} {t("minute")}</span>
       </header>
-      {series?<ReaderTools locale={locale}/>:<ExplanationSelector locale={locale} />}
-      <LessonReadingLayout nextHref={nextHref} steps={steps.map(stage => ({ id: stage, title: t(stepTitles[stage]), disabled: unavailable(stage) }))}
+      <ReaderTools locale={locale} goal={!series ? localize(lesson.goal,locale) : undefined}/>
+      <LessonReadingLayout nextHref={nextHref} steps={steps.map(stage => ({ id: stage, title: stage === "theory" && rule ? rule[0] : t(stepTitles[stage]), disabled: unavailable(stage) }))}
         index={current} onStep={i => go(steps[i])} outlineLabel={t("examLessonStages")}
         progressText={t("examReadStep") + " " + (current + 1) + " / " + steps.length}
         progressLabel={t("examLessonStages")} note={t("examReadSaved")} backLabel={t("examLessonBack")}
@@ -233,12 +236,12 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
       <section className="card reading-block" key={question?.id ?? step} data-stage={step} aria-labelledby="exam-lesson-stage">
         <p className="eyebrow">{t("examReadStep")} {current + 1}</p>
         <h2 id="exam-lesson-stage" ref={heading} tabIndex={-1} className="block-heading">
-          {t(stepTitles[step])}{pool && " · " + (index + 1) + "/" + pool.length}
+          {step === "theory" && rule ? rule[0] : t(stepTitles[step])}{pool && " · " + (index + 1) + "/" + pool.length}
         </h2>
         {step === "idea" && (guide ? <ExamStart id={lesson.id} guide={guide} scene={examScenes[lesson.id]}
           context={notes.idea[0]} sat={track === "sat-math"}/> : <>
           <p className="reading-lead">{lesson.id === "quadratic-equations" && locale === "ru"
-            ? "Какие значения x превращают x² − 5x + 4 в ноль? Их называют корнями. На графике нулевая высота означает, что точка лежит на горизонтальной оси. Выбери число под каждым из двух пересечений."
+            ? "Решить x² − 5x + 4 = 0 значит найти значения x, при которых высота графика равна нулю. Нажми на числа под двумя пересечениями с осью x. Это и есть корни."
             : localize(notes.idea, locale)}</p>
           {lesson.id === "quadratic-equations" && <RootExplorer />}
           <div className="learning-goals">
@@ -247,9 +250,11 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
           </div>
         </>)}
         {step === "basics" && <StepList steps={[notes.foundation]} />}
-        {step === "theory" && <StepList steps={lesson.theory} titles={notes.theoryTitles}
+        {step === "theory" && <LessonRule rule={rule}>
+          <StepList steps={lesson.theory} titles={notes.theoryTitles}
           afterFirst={lesson.id === "quadratic-equations" ? <EquationWalkthrough /> : guide ? undefined :
-            <LessonMotion key={lesson.id} scene={examScenes[lesson.id]} locale={locale}/>} />}
+            <LessonMotion key={lesson.id} scene={examScenes[lesson.id]} locale={locale}/>} />
+        </LessonRule>}
         {step === "example" && <>
           <p className="example-prompt" lang={track === "sat-math" ? "en" : locale}>
             {localize(lesson.example.prompt, track === "sat-math" ? "en" : locale)}
@@ -275,10 +280,10 @@ export function ExamLessonPage({ topicId }: { topicId: string }) {
               {t("examLessonCheck")}: {status.correctChecks}/{lesson.check.length}
             </h3>
             <p>{t(allChecksCorrect ? "examLessonStrong" : "repairFirstScore")}</p>
+            {repair && <p><Link className="button" href={reviewHref(track,lesson)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
             <p><button className={repair || allChecksCorrect ? "button secondary" : "button"} type="button" disabled={!ready} onClick={startLessonDrill}>
               {t(pendingDrill ? "resumeRound" : "lessonDrill")}<ArrowRight size={16} aria-hidden="true" />
             </button></p>
-            {repair && <p><Link className="button" href={reviewHref(track,lesson)}>{t(repair.ready ? repair.round ? "repairDelayed" : "repairNew" : "repairScheduled")}</Link></p>}
             <button className="button secondary" type="button" onClick={() => go("check")}>{t("reviewSample")}</button>
           </div>
         </>}

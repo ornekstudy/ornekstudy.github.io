@@ -1,4 +1,6 @@
 "use client";
+import { LessonRule } from "./lesson-rule";
+import { nineRules } from "@/lib/lessons/nine-rules";
 import { StudyArt } from "./study-art";
 import { NineStart } from "./nine-start";
 import { guides } from "@/lib/lessons/nine-guides";
@@ -42,9 +44,10 @@ export function ChapterLesson({ lesson, next, children, guide, chapterPath = pro
   const heading = useRef<HTMLHeadingElement>(null);
   const intro = guides[lesson.id];
   const meanings = intro?.meanings;
+  const rule = nineRules[lesson.id];
   const steps = [
     { id: "idea", title: guide ? lesson.concept[0].title : "Разберём на примере" },
-    guide ? { id: "boundary", title: lesson.concept[1].title } : {id:"rule", title:"Почему это работает"},
+    { id: guide ? "boundary" : "rule", title: rule[0] },
     { id: "example", title: lesson.examples[0].title },
     { id: "apply", title: lesson.examples[1].title },
     { id: "check", title: "Самопроверка" },
@@ -68,9 +71,9 @@ export function ChapterLesson({ lesson, next, children, guide, chapterPath = pro
         <StudyArt place="header" />
         <div>
         <p className="eyebrow">Алгебра · 9 класс · {lesson.reference}</p>
-        <h1>{lesson.title}</h1><p className="muted">{lesson.goal}</p>
+        <h1>{lesson.title}</h1><p className="muted reader-goal-wide">{lesson.goal}</p>
       </div></header>
-      <ReaderTools locale="ru" />
+      <ReaderTools locale="ru" goal={lesson.goal} />
       <LessonReadingLayout steps={steps} index={index} onStep={go} nextHref={next}
         outlineLabel="Шаги урока" progressLabel="Текущий шаг урока" progressText={`Шаг ${index + 1} из ${steps.length}`}
         note={completed ? "Самопроверка пройдена" : "Шаг урока сохраняется"}
@@ -79,23 +82,23 @@ export function ChapterLesson({ lesson, next, children, guide, chapterPath = pro
           <button className="button" type="button" onClick={() => go(index + 1)}>Следующий шаг <ArrowRight size={16} aria-hidden="true" /></button>
         )}>
         {steps.map((step, stepIndex) => (
-          <section key={step.id} hidden={index !== stepIndex} className={`card reading-block ${styles.step}`}>
+          <section key={step.id} data-stage={step.id} hidden={index !== stepIndex} className={`card reading-block ${styles.step}`}>
             <h2 className="block-heading" tabIndex={-1} ref={index === stepIndex ? heading : undefined}>{step.title}</h2>
-            {guide && (step.id === "idea" || step.id === "boundary") && <>
-              <p>{lesson.concept[stepIndex].text}</p>
+            {guide && (step.id === "idea" || step.id === "boundary") && <LessonRule rule={step.id === "boundary" ? rule : undefined}>
+              {step.id === "idea" && lesson.id === "regions" ? null : <p>{lesson.concept[stepIndex].text}</p>}
               {step.id === "idea" && level === "foundations" && <p className={styles.note}>{lesson.foundations}</p>}
               {guide[step.id]}
               {step.id === "boundary" && level === "advanced" && <div className={styles.note}><ExplanationSteps steps={lesson.deeper} /></div>}
-            </>}
+            </LessonRule>}
             {!guide && step.id === "idea" && <NineStart guide={intro} id={lesson.id} basics={lesson.foundations} />}
-            {step.id === "rule" && <>
+            {step.id === "rule" && <LessonRule rule={rule}>
               <ExplanationSteps steps={lesson.concept} />
               {children && <details className="exam-disclosure">
                 <summary>Исследовать на рисунке</summary>
                 {children}
               </details>}
               {level === "advanced" && <div className={styles.note}><ExplanationSteps steps={lesson.deeper} /></div>}
-            </>}
+            </LessonRule>}
             {(step.id === "example" || step.id === "apply") && (() => {
               const n = step.id === "example" ? 0 : 1;
               const {steps,task} = lesson.examples[n];
