@@ -62,7 +62,7 @@ function ReviewTask({lesson}: {lesson: typeof examTopics[TrackId][number]}) {
           const pending = linearReview(exam, today,lesson)[0];
           if (pending?.id !== item.id || !pending.ready) return exam;
           return { ...exam, followup: { ...exam.followup, [item.id]: { answer, date: today } } };
-        });
+        },correct);
         setJustSolved(correct ? answer : "");
       }} />
       <PracticeScratchpad questionId={item.id} />

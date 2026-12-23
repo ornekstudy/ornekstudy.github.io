@@ -60,6 +60,7 @@ function Inline({ text }: { text: string }) {
       {inlineTokens(text).map((token, i) => {
         if (token.kind === "math")
           return <UserFormula key={i} value={token.text} />;
+        if (token.kind === "boldItalic") return <strong key={i}><em>{token.text}</em></strong>;
         if (token.kind === "bold") return <strong key={i}>{token.text}</strong>;
         if (token.kind === "italic") return <em key={i}>{token.text}</em>;
         if (token.kind === "code") return <code key={i}>{token.text}</code>;

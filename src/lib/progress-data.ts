@@ -7,6 +7,7 @@ import {
   type MathExperiment,
 } from "./workspace/data";
 import { parseDate } from "./dates";
+import { readCalendar, type StudyCalendar } from "./streak";
 import type { ExplanationLevel } from "./content-types";
 import { emptyPreparation, readPreparation, type ExamPreparation } from "./exams";
 
@@ -53,6 +54,7 @@ export type Theme = "light" | "dark" | "system";
 
 export type Progress = {
   version: 1;
+  studyCalendar: StudyCalendar;
   tasks: Task[];
   completedLessons: Record<string, string>;
   attempts: Attempt[];
@@ -73,7 +75,7 @@ export type Progress = {
 
 export function hasStudyData(guest: Progress): boolean {
   const exam = guest.examPreparation;
-  return Boolean(guest.tasks.length || guest.attempts.length || guest.graphs.length
+  return Boolean(guest.tasks.length || guest.attempts.length || guest.graphs.length || Object.keys(guest.studyCalendar).length
       || guest.workspace.notes.length || guest.workspace.problems.length || guest.workspace.collections.length
       || guest.lastLesson || Object.keys(guest.completedLessons).length || Object.keys(guest.lessonPositions).length
       || Object.keys(guest.practiceSupport).length || Object.keys(exam.goals).length || Object.keys(exam.answers).length
@@ -83,6 +85,7 @@ export function hasStudyData(guest: Progress): boolean {
 export function emptyProgress(): Progress {
   return {
     version: 1,
+    studyCalendar: {},
     tasks: [],
     completedLessons: {},
     attempts: [],
@@ -178,6 +181,7 @@ export function readProgress(raw: string | null): Progress {
   return {
     version: 1,
     tasks: value.tasks,
+    studyCalendar: readCalendar(value.studyCalendar),
     attempts: value.attempts,
     completedLessons: Object.fromEntries(
       Object.entries(value.completedLessons),

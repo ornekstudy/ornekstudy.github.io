@@ -40,6 +40,7 @@ export function mergeProgress(base: Progress, local: Progress, remote: Progress,
   const merge = (b: unknown, l: unknown, r: unknown, path: string): unknown => {
     if (same(l, b)) return r;
     if (same(r, b) || same(l, r)) return l;
+    if (path.startsWith("progress.studyCalendar.") && (l==="studied"||r==="studied")) return "studied";
     if (/^progress\.practiceSupport\.[^.]+$/.test(path))
       return combineSupport(l as PracticeSupport | undefined, r as PracticeSupport | undefined);
     if (path.endsWith(".updatedAt") || path.endsWith(".at"))

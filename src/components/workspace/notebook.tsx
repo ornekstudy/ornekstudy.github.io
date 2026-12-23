@@ -8,7 +8,7 @@ import { Copy, MoreHorizontal, Plus, Search, Trash2 } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace/use-workspace";
 import { useWorkspaceText } from "@/lib/workspace/i18n";
 import { lessons } from "@/lib/content";
-import { MathEditor } from "./math-editor";
+import dynamic from "next/dynamic";
 import {
   ConfirmDelete,
   EditorBack,
@@ -23,6 +23,8 @@ import {
   WorkspaceEmpty,
   materialMatches,
 } from "./shared";
+
+const VisualNote = dynamic(() => import("./visual-note"), { ssr: false });
 
 export function NotebookPage() {
   const { t } = useWorkspaceText(),
@@ -214,9 +216,8 @@ export function NoteEditor({ id }: { id: string }) {
           />
         </div>
       </details>
-      <MathEditor
+      <VisualNote
         key={id}
-        label={t("content")}
         value={note.body}
         onChange={(body) => save({ body })}
       />

@@ -1,6 +1,7 @@
 "use client";
 import { PrimaryNavIcon } from "./primary-nav-icon";
 import { StudyArt } from "./study-art";
+import { StudyStreak } from "./study-streak";
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -119,6 +120,7 @@ export function Shell({ children, compactAccount = false }: { children: React.Re
           <div className="top-actions">
             <span className="save-status">{ready && !storageError && <Check size={13} aria-hidden="true" />}{t(ready ? shownStatus : "loading")}</span>
             {focus && <FocusToggle />}
+            <StudyStreak focus={focus} />
             <LocaleControl />
             <button className="icon-button theme-switch" aria-label={t("theme")} title={t("theme")}
               onClick={() => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark")}>

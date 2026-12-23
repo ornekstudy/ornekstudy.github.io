@@ -30,6 +30,126 @@ const {
   insertMarkup,
 } = require("../src/lib/workspace/markup.ts");
 const { courseAttempts } = require("../src/lib/learning.ts");
+const {streakFor,studyHistory,withWeek,withStudyDay,hasExamCredit,mergeCalendars} = require("../src/lib/streak.ts");
+const {addDays} = require("../src/lib/dates.ts");
+
+test("study days accumulate only once, keep the record and allow completion until midnight",()=>{
+  const start="2026-12-28";
+  let days={};
+  for(let i=0;i<100;i++){
+    const date=addDays(start,i);
+    days=withStudyDay(days,date);
+    assert.equal(withStudyDay(days,date),days);
+    assert.equal(streakFor(days,date).current,i+1);
+  }
+  assert.equal(streakFor(days,addDays(start,100)).current,100);
+  assert.equal(streakFor(days,addDays(start,101)).current,0);
+  assert.deepEqual(streakFor(withStudyDay(days,addDays(start,101)),addDays(start,101)),
+    {current:1,best:100,active:true,rest:false});
+  assert.equal(streakFor(days,"2026-12-27").best,0);
+});
+test("a saved week protects rest days but never awards fake study or repeats indefinitely",()=>{
+  const monday="2026-12-21";
+  let days=withWeek({},monday,[0,2,4].map(i=>({date:addDays(monday,i)})));
+  assert.equal(streakFor(days,monday).current,0);
+  days=withStudyDay(days,monday);
+  assert.deepEqual(streakFor(days,addDays(monday,1)),{current:1,best:1,active:false,rest:true});
+  assert.equal(streakFor(days,addDays(monday,3)).current,0);
+  for(const i of [2,4])days=withStudyDay(days,addDays(monday,i));
+  assert.equal(streakFor(days,addDays(monday,6)).current,3);
+  assert.equal(streakFor(days,addDays(monday,7)).current,3);
+  assert.equal(streakFor(days,addDays(monday,8)).current,0);
+  assert.equal(streakFor(withStudyDay(days,addDays(monday,5)),addDays(monday,6)).current,4);
+});
+test("moving a task changes rest dates only inside its planned window and never rewrites the past",()=>{
+  const {editedSchedule}=require("../src/lib/streak.ts");
+  const start="2026-12-21";
+  const tasks=[{id:"a",date:start},{id:"b",date:addDays(start,2)}];
+  const p={...emptyProgress(),tasks,studyCalendar:withWeek({},start,tasks)};
+  const shifted=editedSchedule(p,[tasks[0],{id:"b",date:addDays(start,3)}],"b",start);
+  assert.equal(shifted.studyCalendar[addDays(start,2)],"rest");
+  assert.equal(shifted.studyCalendar[addDays(start,3)],"planned");
+  assert.equal(editedSchedule(shifted,[],"a",addDays(start,1)).studyCalendar[start],"planned");
+  const active={...p,studyCalendar:withStudyDay(p.studyCalendar,start)};
+  assert.equal(editedSchedule(active,[],"a",start).studyCalendar[start],"studied");
+});
+test("use verifiable legacy dates and preserve earned days across save, merge and guest import",()=>{
+  const date="2026-12-23",dayBefore="2026-12-22";
+  const p=emptyProgress();
+  delete p.studyCalendar;
+  p.completedLessons={quadratic:dayBefore};
+  p.attempts=[{id:"attempt",problemId:"test",date,correct:false}];
+  const old=readProgress(JSON.stringify(p));
+  assert.equal(studyHistory(old)[date],undefined);
+  assert.equal(streakFor(studyHistory(old),date).current,1);
+  old.attempts[0].correct=true;
+  assert.equal(streakFor(studyHistory(old),date).current,2);
+  const {mergeProgress}=require("../src/lib/progress-merge.ts");
+  const a={...old,studyCalendar:{[date]:"rest"}};
+  const b={...old,studyCalendar:{[date]:"studied"}};
+  assert.equal(mergeProgress(old,a,b).studyCalendar[date],"studied");
+  assert.equal(mergeCalendars(a.studyCalendar,b.studyCalendar)[date],"studied");
+  assert.deepEqual(readProgress(JSON.stringify({...old,studyCalendar:{"2026-02-30":"rest",[date]:"studied"}})).studyCalendar,b.studyCalendar);
+});
+test("credit requires a checked solution or completed lesson, not starting a run, skipping or opening hints",()=>{
+  const exam=emptyProgress().examPreparation;
+  const practice=item=>({...exam,practiceRuns:{a:{id:"a",items:[item]}}});
+  const wrong=practice({outcome:"miss",solved:false});
+  const corrected=practice({outcome:"miss",solved:true});
+  assert.equal(hasExamCredit(exam,practice({hint:true})),false);
+  assert.equal(hasExamCredit(exam,practice({skipped:true})),false);
+  assert.equal(hasExamCredit(exam,wrong),false);
+  assert.equal(hasExamCredit(wrong,corrected),true);
+  assert.equal(hasExamCredit(corrected,structuredClone(corrected)),false);
+  const {examTopics}=require("../src/lib/exam-lessons.ts");
+  for(const topics of Object.values(examTopics)){
+    const lesson=topics[0], q=lesson.practice[0];
+    assert.equal(hasExamCredit(exam,{...exam,answers:{[q.id]:String(q.answer)}}),true);
+    const answers=Object.fromEntries([...lesson.practice,...lesson.check].map(q=>[q.id,"-99999"]));
+    assert.equal(hasExamCredit(exam,{...exam,answers}),true);
+  }
+});
+const { readNote, writeNote, noteSchema } = require("../src/lib/workspace/note-document.ts");
+
+test("visual notebook reopens legacy formulas, formatted notes and lesson links without losing their structure", () => {
+  const body = [
+    "# Дискриминант", "", "**Считаем** $D=b^2-4ac$ и *сравниваем* с нулём.",
+    "- ***Два корня***", "1. Формула", "$$", "x=\\frac{-b\\pm\\sqrt{D}}{2a}", "$$",
+    "[Урок](/learn/quadratic)", "", "Затем $x^2$ и $\\sqrt{9}$."
+  ].join("\n");
+  const doc = readNote(body);
+  doc.check();
+  assert.equal(doc.child(2).child(2).type.name, "formula");
+  assert.equal(doc.child(2).child(2).attrs.latex, "D=b^2-4ac");
+  assert.equal(doc.child(3).child(0).marks.length, 2);
+  assert.equal(doc.child(5).type.name, "equation");
+  assert.equal(doc.child(6).firstChild.marks[0].attrs.href, "/learn/quadratic");
+  assert.ok(doc.eq(readNote(writeNote(doc))));
+  const p = emptyProgress();
+  p.workspace.notes.push({...note(),body:writeNote(doc)});
+  assert.ok(doc.eq(readNote(readProgress(JSON.stringify(p)).workspace.notes[0].body)));
+});
+
+test("visual notebook keeps literal punctuation, blank lines, unclosed blocks and unsafe links as text", () => {
+  const s=noteSchema;
+  const doc=s.node("doc",null,["# не заголовок","- текст","1. текст","", "x * y * z, $5, $6, [a](b), &#42;"].map(
+    text=>s.node("paragraph",null,text?s.text(text):null)
+  ));
+  assert.ok(doc.eq(readNote(writeNote(doc))));
+  const unsafe=readNote("[bad](javascript:alert(1))\n$$\nнедописано");
+  assert.equal(unsafe.firstChild.firstChild.marks.length,0);
+  assert.ok(unsafe.eq(readNote(writeNote(unsafe))));
+  assert.equal(readNote("$$x^2$$").lastChild.type.name,"paragraph");
+});
+
+test("lesson imports render as an editable block followed by the original link", () => {
+  for (const lesson of lessons) {
+    if(!lesson.formula)continue;
+    const doc=readNote("# "+lesson.title+"\n\n$$\n"+lesson.formula+"\n$$\n\n[Урок](/learn/"+lesson.id+")\n\n");
+    assert.equal(doc.child(2).attrs.latex,lesson.formula.trim());
+    assert.ok(doc.eq(readNote(writeNote(doc))));
+  }
+});
 const stamp = "2026-11-17T10:00:00.000Z";
 function note(id = "n1") {
   return {

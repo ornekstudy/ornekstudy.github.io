@@ -1,5 +1,5 @@
 export type InlineToken = {
-  kind: "text" | "math" | "bold" | "italic" | "code" | "link";
+  kind: "text" | "math" | "bold" | "italic" | "boldItalic" | "code" | "link";
   text: string;
   href?: string;
 };
@@ -16,21 +16,22 @@ export function safeHref(value: string): string | null {
 }
 export function inlineTokens(text: string): InlineToken[] {
   const pattern =
-    /\$([^$\n]+)\$|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|`([^`\n]+)`|\[([^\]\n]+)\]\(([^)\n]+)\)/g;
+    /\$([^$\n]+)\$|\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|`([^`\n]+)`|\[([^\]\n]+)\]\(([^)\n]+)\)/g;
   const tokens: InlineToken[] = [];
   let last = 0;
   for (const match of text.matchAll(pattern)) {
     if (match.index! > last)
       tokens.push({ kind: "text", text: text.slice(last, match.index) });
     if (match[1]) tokens.push({ kind: "math", text: match[1] });
-    else if (match[2]) tokens.push({ kind: "bold", text: match[2] });
-    else if (match[3]) tokens.push({ kind: "italic", text: match[3] });
-    else if (match[4]) tokens.push({ kind: "code", text: match[4] });
+    else if (match[2]) tokens.push({ kind: "boldItalic", text: match[2] });
+    else if (match[3]) tokens.push({ kind: "bold", text: match[3] });
+    else if (match[4]) tokens.push({ kind: "italic", text: match[4] });
+    else if (match[5]) tokens.push({ kind: "code", text: match[5] });
     else {
-      const href = safeHref(match[6]);
+      const href = safeHref(match[7]);
       tokens.push(
         href
-          ? { kind: "link", text: match[5], href }
+          ? { kind: "link", text: match[6], href }
           : { kind: "text", text: match[0] },
       );
     }

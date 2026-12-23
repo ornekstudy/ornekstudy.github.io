@@ -14,6 +14,7 @@ import {
   type WorkspaceLocale,
 } from "./workspace/data";
 import { todayKey } from "./dates";
+import { editedSchedule, hasExamCredit, mergeCalendars, studyHistory, withStudyDay, withWeek } from "./streak";
 import { accountsOrigin } from "./published-site";
 import { restoreRounds, saveRounds } from "./practice-device";
 import type { ExplanationLevel } from "./content-types";
@@ -61,7 +62,7 @@ type Context = {
   storageError: string | null;
   syncStatus: SyncStatus;
   saveTask: (task: Task) => void;
-  addPlan: (tasks: Omit<Task,"id">[]) => void;
+  addPlan: (tasks: Omit<Task,"id">[],from:string) => void;
   deleteTask: (id: string) => void;
   toggleTask: (id: string) => void;
   completeLesson: (id: string) => void;
@@ -84,7 +85,7 @@ type Context = {
   retrySave: () => void;
   updateWorkspace: (change: (data: WorkspaceData) => WorkspaceData) => void;
   setWorkspaceLocale: (locale: WorkspaceLocale) => void;
-  updateExam: (change: (exam: ExamPreparation) => ExamPreparation) => void;
+  updateExam: (change: (exam: ExamPreparation) => ExamPreparation, reviewSolved?:boolean) => void;
 };
 const ProgressContext = createContext<Context | null>(null);
 export function ProgressProvider({
@@ -414,22 +415,19 @@ export function ProgressProvider({
         cleaned.minutes <= 0
       )
         return;
-      update((value) => ({
-        ...value,
-        tasks: value.tasks.some((item) => item.id === cleaned.id)
+      update((value) => {
+        const tasks = value.tasks.some((item) => item.id === cleaned.id)
           ? value.tasks.map((item) => (item.id === cleaned.id ? cleaned : item))
-          : [...value.tasks, cleaned],
-      }));
+          : [...value.tasks, cleaned];
+        return editedSchedule(value,tasks,cleaned.id,todayKey());
+      });
     },
     [update],
   );
 
   const deleteTask = useCallback(
     (id: string) => {
-      update((value) => ({
-        ...value,
-        tasks: value.tasks.filter((task) => task.id !== id),
-      }));
+      update((value) => editedSchedule(value,value.tasks.filter(task=>task.id!==id),id,todayKey()));
     },
     [update],
   );
@@ -544,8 +542,15 @@ export function ProgressProvider({
     [update],
   );
   const updateExam = useCallback(
-    (change: (exam: ExamPreparation) => ExamPreparation) =>
-      update(value => ({ ...value, examPreparation: readPreparation(change(value.examPreparation)) })),
+    (change: (exam: ExamPreparation) => ExamPreparation, reviewSolved=false) =>
+      update(value => {
+        const next=change(value.examPreparation);
+        if(next===value.examPreparation)return value;
+        const examPreparation=readPreparation(next);
+        const today=todayKey();
+        const earned=value.studyCalendar[today]!=="studied"&&(reviewSolved||hasExamCredit(value.examPreparation,next));
+        return {...value,examPreparation,studyCalendar:earned?withStudyDay(value.studyCalendar,today):value.studyCalendar};
+      }),
     [update],
   );
   const dismissGuestImport = useCallback(() => {
@@ -581,6 +586,7 @@ export function ProgressProvider({
           ),
         ],
         completedLessons: { ...guest.completedLessons, ...v.completedLessons },
+        studyCalendar: mergeCalendars(studyHistory(v),studyHistory(guest)),
         examPreparation: importGuestPreparation(v.examPreparation, guest.examPreparation),
         practiceSupport: Object.fromEntries([...new Set([...Object.keys(guest.practiceSupport), ...Object.keys(v.practiceSupport)])].map(id => [id, combineSupport(guest.practiceSupport[id], v.practiceSupport[id])!])),
         workspace: mergeWorkspace(v.workspace, guest.workspace),
@@ -611,10 +617,13 @@ export function ProgressProvider({
         storageError,
         syncStatus,
         saveTask,
-        addPlan: tasks => {
+        addPlan: (tasks,from) => {
           if(!tasks.length) return;
           const additions=tasks.map(task=>({...task,id:crypto.randomUUID()}));
-          update(p=>({...p,tasks:[...p.tasks,...additions]}));
+          update(p=>{
+            const scheduled=[...p.tasks,...additions];
+            return {...p,tasks:scheduled,studyCalendar:withWeek(p.studyCalendar,from,scheduled)};
+          });
         },
         deleteTask,
         toggleTask,

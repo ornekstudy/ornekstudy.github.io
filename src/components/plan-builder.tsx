@@ -49,7 +49,7 @@ export function PlanBuilder({dialog,start,course,onSave}:{
     <form onSubmit={e=>{
       e.preventDefault();
       if(!first)return;
-      if(plan.length)addPlan(plan);
+      if(plan.length)addPlan(plan,from);
       onSave(first.date,from);close();
     }}>
       <div className={css.fields}>
@@ -71,9 +71,9 @@ export function PlanBuilder({dialog,start,course,onSave}:{
             <label>{l("За 7 дней, мин","7 күнге, мин","7 days, min")}<input type="number" min={1} max={1680} placeholder={budget} value={limit} onChange={e=>setLimit(e.target.value)}/></label>
           </div>
           {activeGoal&&<p>{l("В твоей цели","Мақсатыңда","Your goal")} · {activeGoal.weeklyMinutes} {t("minute")} / {t("week")} · {l("до","соңғы күн","until")} {fmt(addDays(activeGoal.start,activeGoal.weeks*7))}</p>}
-          <p>{l("По одному уроку в день. Сначала повторение, затем начатые и новые уроки. Учтём время всех занятий за 7 дней.",
-            "Алдымен қателерді қайталау, кейін басталған және жаңа сабақтар. Күніне бір сабақ. Бос емес уақыт ескерілді.",
-            "Review mistakes first, then continue or start lessons. One per day, allowing for existing tasks.")}</p>
+          <p>{l("По одному уроку в день с учётом занятых минут. Сначала повторение. Дни без заданий в этом плане не прервут серию.",
+            "Бос уақытқа қарай күніне бір сабақ. Алдымен қайталау. Жоспарда тапсырма жоқ күндер серияны үзбейді.",
+            "One lesson a day, allowing for existing tasks. Review first. Days without tasks in this plan keep your streak.")}</p>
         </div>
         <div className={css.preview} aria-live="polite" role="region" aria-labelledby="plan-preview">
           <strong id="plan-preview">{l("Предпросмотр","Алдын ала қарау","Preview")}{total>0 && " · "+total+" "+t("minute")}</strong>

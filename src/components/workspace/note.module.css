@@ -1,0 +1,385 @@
+.notebook {
+  min-width: 0;
+  position: relative;
+  --paper: var(--surface);
+}
+.bar,
+.row,
+.choice,
+.tabs,
+.help {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bar {
+  flex-wrap: wrap;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.bar button,
+.panel button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 9px;
+  min-height: 38px;
+  min-width: 38px;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 13px;
+  touch-action: manipulation;
+}
+.bar button {
+  color: var(--muted);
+}
+.bar svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+.bar .more {
+  display: none;
+}
+.extra {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 4px;
+}
+.extra button:nth-last-child(2) {
+  margin-left: auto;
+}
+.bar .add,
+.bar button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bar .add {
+  padding: 0 13px 0 10px;
+  font-weight: 600;
+}
+.add span {
+  font:
+    italic 19px Georgia,
+    serif;
+}
+.bar button:hover,
+.graph:hover,
+.panel button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.paper :global(.ProseMirror) {
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: clamp(265px, 42vh, 590px);
+  padding: 22px 6px;
+  outline: 0;
+  cursor: text;
+}
+.paper :global(.ProseMirror):has(> p:only-child > br:only-child)::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.paper p {
+  margin: 0;
+  min-height: 1.8em;
+}
+.paper p[data-list]:not([data-list=""]) {
+  padding-left: 1.6em;
+  position: relative;
+}
+.paper p[data-list]:not([data-list=""])::before {
+  content: var(--marker, attr(data-list));
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+.paper p[data-list="-"],
+.paper p[data-list="*"] {
+  --marker: " • ";
+}
+.paper h2,
+.paper h3,
+.paper h4 {
+  font-size: 1.28em;
+  line-height: 1.4;
+  margin: 12px 0 6px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.paper h2 {
+  font-size: 1.45em;
+}
+.paper h4 {
+  font-size: 1.1em;
+}
+.paper a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.paper code {
+  background: var(--hover);
+  border-radius: 4px;
+  padding-inline: 4px;
+}
+.help {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.graph {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+}
+.inline,
+.equation {
+  cursor: pointer;
+  max-width: 100%;
+  border-radius: 8px;
+  color: var(--text);
+  user-select: none;
+}
+.inline {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0 4px;
+  overflow-x: auto;
+}
+.equation {
+  text-align: center;
+  margin: 8px 0;
+  padding: 12px 6px;
+  overflow-x: auto;
+  font-size: 1.1em;
+}
+.equation :global(.katex-display) {
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+}
+.inline:hover,
+.equation:hover,
+.paper :global(.ProseMirror-selectednode) {
+  background: var(--accent-soft);
+  outline: 1px solid var(--line);
+}
+html:has(.panel[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.panel {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  width: min(420px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 60px #10203926;
+  overscroll-behavior: none;
+  overflow-x: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.panel::backdrop {
+  background: rgba(14, 25, 40, 0.16);
+}
+.row {
+  justify-content: space-between;
+}
+.choice {
+  background: var(--hover);
+  padding: 3px;
+  border-radius: 11px;
+}
+.choice button {
+  padding: 0 10px;
+  min-height: 33px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.choice [aria-pressed="true"] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #13243112;
+}
+.mathfield {
+  margin: 14px 0 6px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 88px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+}
+.mathfield:focus-within {
+  border-color: var(--accent);
+}
+.mathfield math-field {
+  display: block;
+  outline: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  width: 100%;
+  font-size: 24px;
+  --caret-color: var(--accent);
+  --selection-background-color: var(--accent-soft);
+  --placeholder-color: var(--accent);
+}
+.mathfield math-field::part(virtual-keyboard-toggle),
+.mathfield math-field::part(menu-toggle) {
+  display: none;
+}
+.tabs {
+  gap: 0;
+  margin-bottom: 8px;
+}
+.tabs button {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+  border-radius: 0;
+  border-bottom: 2px solid var(--line);
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  grid-auto-rows: 39px;
+  align-content: start;
+  min-height: 219px;
+}
+.grid button {
+  background: var(--hover);
+  font-size: 18px;
+  min-width: 0;
+  font-weight: 500;
+  font-family: Georgia, serif;
+}
+.grid button:hover,
+.grid button:active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.frac {
+  font: 13px/1 system-ui;
+  display: grid;
+  gap: 2px;
+}
+.frac span {
+  padding-top: 1px;
+  border-top: 1px solid;
+}
+.keypad .row {
+  padding: 6px 0;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.hint {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.hint[role="alert"] {
+  color: var(--danger);
+}
+.panel .confirm {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 0 18px;
+}
+.panel .confirm:hover {
+  background: var(--accent);
+  color: var(--bg);
+  filter: brightness(1.07);
+}
+@media (max-width: 660px) {
+  .bar {
+    gap: 2px;
+    padding: 5px;
+  }
+  .bar button {
+    min-width: 32px;
+  }
+  .bar .add {
+    padding-inline: 8px;
+  }
+  .panel {
+    left: 0 !important;
+    top: auto !important;
+    bottom: 0;
+    width: 100%;
+    max-height: calc(100dvh - 8px);
+    border-radius: 20px 20px 0 0;
+    padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+  }
+  .grid {
+    grid-auto-rows: 42px;
+    min-height: 234px;
+  }
+  .choice button {
+    padding-inline: 8px;
+  }
+  .mathfield {
+    margin-top: 10px;
+  }
+  .notebook dialog input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 460px) {
+  .bar {
+    justify-content: space-between;
+  }
+  .bar .more {
+    display: inline-flex;
+  }
+  .bar button {
+    min-width: clamp(29px, 9.8vw, 40px);
+  }
+  .extra {
+    flex-basis: 100%;
+    border-top: 1px solid var(--line);
+    padding-top: 3px;
+  }
+  .bar[data-expanded="false"] .extra {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .tabs button {
+    font-size: 11px;
+  }
+  .choice button {
+    padding-inline: 5px;
+  }
+  .grid {
+    gap: 4px;
+  }
+}
