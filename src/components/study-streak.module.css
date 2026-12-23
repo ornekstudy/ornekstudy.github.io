@@ -34,6 +34,10 @@
   overflow: visible;
   transform-origin: 50% 85%;
 }
+.trigger .fire {
+  position: relative;
+  top: -2px;
+}
 .panel {
   position: fixed;
   inset: auto;

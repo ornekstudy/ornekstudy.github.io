@@ -10,8 +10,48 @@ import { useProgress } from "@/lib/progress";
 import { useExamText } from "./exam-locale";
 import css from "./study-streak.module.css";
 
-// Two interlocking strokes and the diamond counter of the Ornek monogram.
-function Flame({ lit }: { lit: boolean }) {
+// Only the curves above the diamond change. Both tips return to their first pose.
+const tallTip = (curve: string) =>
+  `M15 38.4C6 37 1.5 29.3 3.8 21.6c1 2.3 2.4 3.4 4.3 3.9${curve}L18 20l-6.4 6.4 6.4 6.4Z`;
+const shortTip = (curve: string) =>
+  `M18 20l6.4 6.4L18 32.8l-5.2 6h6c8.6 0 14.8-6.4 14-15.1${curve}l-2.4-2.7Z`;
+const tall = [
+  "C5.5 15.7 17.8 12.6 16.1 3.2C21.1 5.9 23.7 10 23.5 14.6",
+  "C5.7 16.1 17.5 12.2 18.3 1.6C20.7 5.8 24.1 9.7 23.5 14.6",
+  "C5.3 15.2 18.1 13.4 15.2 4.5C20.5 6.3 23.5 10.1 23.5 14.6",
+  "C5.5 15.7 16.5 11.2 16.8 2.8C20.8 6 23.9 9.6 23.5 14.6",
+  "C5.2 15.8 17 12.4 13.8 2C19.8 5.5 23.2 9.8 23.5 14.6",
+].map(tallTip);
+const short = [
+  "C32.3 18.6 29.2 15.1 25.8 12.2C26.2 15.5 25.4 17.9 23.7 19.5",
+  "C32.5 19 29.6 15.7 26.6 13.4C26.8 16.1 25.5 18 23.7 19.5",
+  "C32 18.3 29.7 14 25.3 10.9C26.5 15.1 25.1 17.8 23.7 19.5",
+  "C32.3 19 29.7 16 26.1 12.9C26.1 15.8 25.3 17.9 23.7 19.5",
+].map(shortTip);
+
+function Flicker({ poses, times }: { poses: string[]; times: string }) {
+  const animation = useRef<SVGAnimateElement>(null);
+  useEffect(() => {
+    // Start once the newly lit path is on screen, including inside a popover.
+    const frame = requestAnimationFrame(() => animation.current?.beginElement());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <animate
+      ref={animation}
+      begin="indefinite"
+      attributeName="d"
+      dur="3.2s"
+      repeatCount="indefinite"
+      calcMode="spline"
+      keyTimes={times}
+      keySplines={poses.map(() => "0.38 0 0.52 1").join(";")}
+      values={[...poses, poses[0]].join(";")}
+    />
+  );
+}
+
+function Flame({ lit, moving = false }: { lit: boolean; moving?: boolean }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 36 42" aria-hidden="true" className={css.fire}>
@@ -33,12 +73,16 @@ function Flame({ lit }: { lit: boolean }) {
       >
         <path
           fill={lit ? "url(#" + id + "a)" : "none"}
-          d="M15 38.4C6 37 1.5 29.3 3.8 21.6c1 2.3 2.4 3.4 4.3 3.9C5.5 15.7 17.8 12.6 16.1 3.2c5 2.7 7.6 6.8 7.4 11.4L18 20l-6.4 6.4 6.4 6.4Z"
-        />
+          d={tall[0]}
+        >
+          {lit && moving && <Flicker poses={tall} times="0;0.19;0.43;0.58;0.82;1" />}
+        </path>
         <path
           fill={lit ? "url(#" + id + "b)" : "none"}
-          d="M18 20l6.4 6.4L18 32.8l-5.2 6h6c8.6 0 14.8-6.4 14-15.1-.5-5.1-3.6-8.6-7-11.5.4 3.3-.4 5.7-2.1 7.3l-2.4-2.7Z"
-        />
+          d={short[0]}
+        >
+          {lit && moving && <Flicker poses={short} times="0;0.26;0.49;0.7;1" />}
+        </path>
       </g>
     </svg>
   );
@@ -54,6 +98,15 @@ export function StudyStreak({ focus }: { focus: boolean }) {
   const toast = useRef<HTMLDivElement>(null);
   const previous = useRef<{ date: string; active: boolean } | null>(null);
   const [today, setToday] = useState(todayKey);
+  const [motion, setMotion] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: no-preference)");
+    const sync = () => setMotion(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
   const { studyCalendar, completedLessons, attempts } = progress;
   const history = useMemo(
     () => studyHistory({ studyCalendar, completedLessons, attempts }),
@@ -186,7 +239,7 @@ export function StudyStreak({ focus }: { focus: boolean }) {
         onClick={position}
         title={title}
       >
-        <Flame lit={active} />
+        <Flame lit={active} moving={motion && !focus} />
         <span>{current}</span>
       </button>
       {createPortal(
@@ -210,7 +263,9 @@ export function StudyStreak({ focus }: { focus: boolean }) {
         aria-label={title}
         className={css.panel}
         onToggle={(e) => {
-          if (e.currentTarget.matches(":popover-open")) position();
+          const visible = e.currentTarget.matches(":popover-open");
+          setOpen(visible);
+          if (visible) position();
         }}
       >
         <div className={css.top}>
@@ -225,7 +280,7 @@ export function StudyStreak({ focus }: { focus: boolean }) {
           </button>
         </div>
         <div className={css.count} data-lit={active}>
-          <Flame lit={active} />
+          <Flame lit={active} moving={motion && open} />
           <div>
             <strong>{days(current)}</strong>
             <p>{caption}</p>
