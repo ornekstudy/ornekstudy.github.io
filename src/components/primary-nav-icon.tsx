@@ -1,4 +1,19 @@
 const marks = {
+  "sat-math": <>
+    <path fill="currentColor" fillOpacity=".2" stroke="none" d="M2 9 12 3l10 6ZM5 9h3v10H5zm11 0h3v10h-3z"/>
+    <path d="M2 9 12 3l10 6H2Zm3 3v5m14-5v5M3 20.5h18"/>
+    <path fill="currentColor" stroke="none" d="M10.5 11.4h3v6.3h-3z"/>
+  </>,
+  "unt-profile": <>
+    <circle cx="12" cy="6.1" r="4.1" fill="#edab39" stroke="none"/>
+    <path d="M5 6.8Q12 16 19 6.8c-3.7 5.5-5 10.1-3.2 14.2H8.2C10 16.9 8.7 12.3 5 6.8Z" fill="currentColor" fillOpacity=".19"/>
+    <path d="M12 12v5.8M6 21h12"/>
+  </>,
+  "unt-literacy": <>
+    <path d="M10 3.5a9 9 0 1 0 10.5 10.4H10Z" fill="currentColor" fillOpacity=".17"/>
+    <path d="M10 14 5.4 19"/>
+    <path fill="currentColor" stroke="none" d="M13 2a9 9 0 0 1 9 9h-9Z"/>
+  </>,
   today: <>
     <path fill="currentColor" fillOpacity=".19" stroke="none" d="M3 5h18v5H3z"/>
     <rect x="3" y="4.7" width="18" height="16.3" rx="3"/>

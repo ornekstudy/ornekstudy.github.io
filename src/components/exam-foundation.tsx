@@ -1,5 +1,6 @@
 "use client";
 import { StudyArt } from "./study-art";
+import { PrimaryNavIcon } from "./primary-nav-icon";
 
 import { plannedLink, upcoming } from "@/lib/study-plan";
 import { includesCourse, studyReport, type Scope } from "@/lib/study-report";
@@ -18,7 +19,7 @@ import Link from "next/link";
 import { untProgressionPracticePath } from "@/lib/lessons/unt-progressions";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardList, ExternalLink, RotateCcw, Route } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ExternalLink, RotateCcw } from "lucide-react";
 import { Formula } from "./explanations";
 import { ExamQuestionForm } from "./exam-question-form";
 import { PracticeScratchpad } from "./practice-scratchpad";
@@ -256,8 +257,8 @@ export function TodayPage() {
           </section>}
           <section className="today-study-links">
             <h2>{t("todayStudy")}</h2>
-            {secondary.map(step => <div className="today-row" key={step.track} data-tone="exam">
-              <Route size={18} aria-hidden="true" />
+            {secondary.map(step => <div className="today-row" key={step.track} data-tone={step.track}>
+              <PrimaryNavIcon tone={step.track} />
               <div>
                 <Link className="today-row-title" href={examHref(step.track)}>{trackName(step.track)}</Link>
                 <p lang={step.school ? "ru" : undefined}>{step.title}</p>
@@ -269,17 +270,17 @@ export function TodayPage() {
               </div>
             </div>)}
             {(featured || !mathResume) && <Link className="today-row today-row-link" href={mathHref} data-tone="math">
-              <BookOpen size={18} aria-hidden="true" />
+              <PrimaryNavIcon tone="math" />
               <div><strong>{t("learnMath")}</strong>{mathResume && <p lang="ru">{mathResume.title}</p>}</div>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>}
             <Link className="today-row today-row-link" href="/preparation" data-tone="exam">
-              <Route size={18} aria-hidden="true" />
+              <PrimaryNavIcon tone="exam" />
               <strong>{t("allExamTracks")}</strong>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link className="today-row today-row-link" href="/questions" data-tone="practice">
-              <ClipboardList size={18} aria-hidden="true" />
+              <PrimaryNavIcon tone="practice" />
               <div><strong>{t("drillQuestions")}</strong><p>{t("todayPracticeDetail")}</p></div>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

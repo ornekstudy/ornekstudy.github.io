@@ -21,11 +21,14 @@
   --nav-mobile: #171c25;
 }
 :is(.exam-sidebar, .exam-mobile-nav) [data-tone="today"] { --nav-ink: #3d66ac; --nav-light: #9abcff; }
-:is(.exam-sidebar, .exam-mobile-nav) [data-tone="exam"] { --nav-ink: #575aa1; --nav-light: #b4b3f9; }
-:is(.exam-sidebar, .exam-mobile-nav) [data-tone="math"] { --nav-ink: #137765; --nav-light: #74cdb8; }
-:is(.exam-sidebar, .exam-mobile-nav) [data-tone="practice"] { --nav-ink: #b05442; --nav-light: #eea08b; }
+:is(.exam-sidebar, .exam-mobile-nav, .today-study-links) [data-tone="exam"] { --nav-ink: #575aa1; --nav-light: #b4b3f9; }
+:is(.exam-sidebar, .exam-mobile-nav, .today-study-links) [data-tone="math"] { --nav-ink: #137765; --nav-light: #74cdb8; }
+:is(.exam-sidebar, .exam-mobile-nav, .today-study-links) [data-tone="practice"] { --nav-ink: #b05442; --nav-light: #eea08b; }
 :is(.exam-sidebar, .exam-mobile-nav) [data-tone="results"] { --nav-ink: #7354a2; --nav-light: #c8a6f2; }
-[data-theme="dark"] :is(.exam-sidebar, .exam-mobile-nav) [data-tone] { --nav-ink: var(--nav-light); }
+.today-row[data-tone="sat-math"] { --nav-ink: #405fa9; --nav-light: #99b8ff; }
+.today-row[data-tone="unt-profile"] { --nav-ink: #136d7e; --nav-light: #76d2e1; }
+.today-row[data-tone="unt-literacy"] { --nav-ink: #167c90; --nav-light: #86d8e6; }
+[data-theme="dark"] :is(.exam-sidebar, .exam-mobile-nav, .today-study-links) [data-tone] { --nav-ink: var(--nav-light); }
 .primary-nav-icon { flex: none; color: var(--nav-ink); margin-inline: 1px; }
 @media (min-width: 901px) {
   .exam-shell .exam-sidebar { width: var(--nav-width); }
@@ -204,14 +207,11 @@ html[data-theme="dark"] .brand-image .brand-image-dark { display: block; }
   border-block-start: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
-.today-row > svg, .today-row p { color: var(--muted); }
-.today-row > svg:first-child {
-  width: 30px;
-  height: 30px;
-  padding: 6px;
-  border-radius: 7px;
-  color: var(--tone);
-  background: var(--tone-wash);
+.today-row > svg:last-child, .today-row p { color: var(--muted); }
+.today-row > .primary-nav-icon {
+  width: 24px;
+  height: 24px;
+  justify-self: center;
 }
 .today-row p { margin-block-start: 3px; font-size: 13px; }
 .today-row-title { font-weight: 600; }
