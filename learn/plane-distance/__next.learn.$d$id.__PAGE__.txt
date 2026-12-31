@@ -4,13 +4,13 @@
 4:"static/chunks/2872-c169a3d939312ab1.js"
 5:"static/chunks/4304-180cbd3f833470d7.js"
 6:"static/chunks/1711-096d6a0524887fd2.js"
-7:"static/chunks/963-9e2fff4ae128a023.js"
+7:"static/chunks/963-1eb692cdd9cd3397.js"
 8:"static/chunks/2916-4b6b7ba2af35952a.js"
-9:"static/chunks/app/layout-9afc323c214a8c89.js"
+9:"static/chunks/app/layout-1e2279c9ddbf70f8.js"
 a:I[49980,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"AccountBoundary"]
 b:I[82481,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"Shell"]
 c:I[86248,[],""]
-d:"static/chunks/app/error-f33343ad65ed4d66.js"
+d:"static/chunks/app/error-4497adef9d5464cf.js"
 e:I[55625,["8039","$d"],"default"]
 f:I[58270,[],""]
 10:"static/chunks/app/not-found-82b89a9ce92a3069.js"
@@ -19,16 +19,16 @@ f:I[58270,[],""]
 1b:"static/chunks/8749-34520ed6ba6644cc.js"
 1c:"static/chunks/1764-cd8b275debfda4a3.js"
 1d:"static/chunks/7276-56ee6dd7cec2e361.js"
-1e:"static/chunks/6528-55520698ea2416e7.js"
+1e:"static/chunks/6528-a4bd0a81959adfbd.js"
 1f:"static/chunks/7580-176eb7313ba5ccc5.js"
 20:"static/chunks/2837-a5e5e75b696dbf56.js"
 21:"static/chunks/1992-379227234fe9839c.js"
-22:"static/chunks/2194-cef88420d9309e10.js"
+22:"static/chunks/2194-553d3ac29817ae37.js"
 23:"static/chunks/7518-547bf6335824703e.js"
 24:"static/chunks/2440-4c2908871417a276.js"
-25:"static/chunks/7255-7fcbd700a46bd0ec.js"
-26:"static/chunks/app/learn/%5Bid%5D/page-9d7e27fb991ee228.js"
-27:I[17255,["1928","$1a","1385","$2","2399","$3","1711","$6","963","$7","8749","$1b","2916","$8","1764","$1c","7276","$1d","6528","$1e","7580","$1f","2837","$20","1992","$21","2194","$22","7518","$23","2440","$24","7255","$25","9555","$26"],"LessonDetail"]
+25:"static/chunks/3977-7c1f367c952da49e.js"
+26:"static/chunks/app/learn/%5Bid%5D/page-e9ad4357c466c34d.js"
+27:I[73977,["1928","$1a","1385","$2","2399","$3","1711","$6","963","$7","8749","$1b","2916","$8","1764","$1c","7276","$1d","6528","$1e","7580","$1f","2837","$20","1992","$21","2194","$22","7518","$23","2440","$24","3977","$25","9555","$26"],"LessonDetail"]
 28:I[47109,[],"OutletBoundary"]
 29:"$Sreact.suspense"
 2c:"ViewportBoundary"
@@ -39,7 +39,7 @@ f:I[58270,[],""]
 :HL["/_next/static/css/de3e5fc722864890.css","style"]
 :HL["/_next/static/css/b26f27ae1881b626.css","style"]
 :HL["/_next/static/css/223e37aeebde8def.css","style"]
-:HL["/_next/static/css/09dcdf9b93117695.css","style"]
+:HL["/_next/static/css/518b5dc081a91c28.css","style"]
 :HL["/_next/static/css/92058a00b7a3e70a.css","style"]
 :HL["/_next/static/css/b451e18080e28b95.css","style"]
 13:X
@@ -48,7 +48,7 @@ f:I[58270,[],""]
 19:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L27",null,{"id":"plane-distance","guided":{"intro":{"question":"Из A(1; 1) идём в B(3; 4). Как найти квадрат расстояния между точками?","narration":["Начни с точки A. Чтобы попасть в B по клеткам, нужно пройти 2 вправо и 3 вверх.","Два шага образуют катеты прямоугольного треугольника. Отрезок AB идёт напротив прямого угла.","Сумма квадратов равна 4 + 9 = 13. Спрашивали квадрат расстояния, поэтому на этом останавливаемся."],"anotherWay":"Представь прямоугольник на карте. Две точки — его противоположные вершины. Их соединяет диагональ.","misses":{"7":"Это путь вдоль двух сторон. Нужен прямой отрезок между точками.","25":"Это квадрат длины. Извлеки из него квадратный корень."},"meanings":["В ответе оставь квадрат длины. Извлекать корень в этой задаче не нужно.","Здесь нужна длина, поэтому после сложения квадратов извлеки корень."]},"practice":[{"title":"Попробуй сам","id":"plane-distance-warmup-0","prompt":"Найди квадрат расстояния AB.","formula":"A(1;1),\\ B(6;8)","answer":74,"meaning":"В ответе оставь квадрат длины. Извлекать корень в этой задаче не нужно.","feedback":{},"retry":"Вычти координаты точки A из координат B.","hints":["Вычти координаты точки A из координат B.","Сумма шагов вправо и вверх — длина ломаной. Прямой отрезок короче, если оба шага ненулевые."],"solution":[{"title":"Первый шаг","text":"Вычти координаты точки A из координат B.","formula":"AB^2=5^2+7^2"},{"title":"Вычисление","text":"Сложи квадраты двух шагов.","formula":"AB^2=74"},{"title":"Ответ","text":"Сверь итоговое число.","formula":"74"}]},{"title":"Попробуй сам","id":"plane-distance-warmup-1","prompt":"Вычисли длину отрезка AB.","formula":"A(5;0),\\ B(23;24)","answer":30,"meaning":"Здесь нужна длина, поэтому после сложения квадратов извлеки корень.","feedback":{},"retry":"Найди длины горизонтального и вертикального шагов.","hints":["Найди длины горизонтального и вертикального шагов.","Сумма шагов вправо и вверх — длина ломаной. Прямой отрезок короче, если оба шага ненулевые."],"solution":[{"title":"Первый шаг","text":"Найди длины горизонтального и вертикального шагов.","formula":"AB^2=18^2+24^2=900"},{"title":"Вычисление","text":"Извлеки положительный квадратный корень.","formula":"AB=30"},{"title":"Ответ","text":"Сверь итоговое число.","formula":"30"}]}]}}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/92058a00b7a3e70a.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b451e18080e28b95.css","precedence":"next"}]],["$","$L28",null,{"children":["$","$29",null,{"name":"Next.MetadataOutlet","children":"$@2a"}]}]]}],"p":"$@2b","v":null,"s":"$13"}}]]
 17:[["children",{"s":{"n":"id","t":"d","k":"plane-distance","s":["combinatorics","grade9","progressions"]},"h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}]}]]}],"p":"$@18","v":"$16","s":"$13"},"c":"$Q19"}]]
 14:[["children",{"s":"learn","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}]}]]}],"p":"$@15","v":"$16","s":"$13"},"c":"$Q17"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/223e37aeebde8def.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/09dcdf9b93117695.css","precedence":"next"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]]}]}]}]}]]}]]}],"p":"$@12","v":null,"s":"$13"},"c":"$Q14"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$29",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L30","6",{}]]}]}],null]}],null]}],"p":"$@31","v":null,"s":"$13"}},"a":"$@32","u":"$@33","b":"RA3x6OTpP6WonFjHxSNRI"}
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/223e37aeebde8def.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/518b5dc081a91c28.css","precedence":"next"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]]}]}]}]}]]}]]}],"p":"$@12","v":null,"s":"$13"},"c":"$Q14"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$29",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L30","6",{}]]}]}],null]}],null]}],"p":"$@31","v":null,"s":"$13"}},"a":"$@32","u":"$@33","b":"eKQAHWPYtMyCuPRUO7fAL"}
 2a:null
 13:300
 33:true

@@ -4,13 +4,13 @@
 4:"static/chunks/2872-c169a3d939312ab1.js"
 5:"static/chunks/4304-180cbd3f833470d7.js"
 6:"static/chunks/1711-096d6a0524887fd2.js"
-7:"static/chunks/963-9e2fff4ae128a023.js"
+7:"static/chunks/963-1eb692cdd9cd3397.js"
 8:"static/chunks/2916-4b6b7ba2af35952a.js"
-9:"static/chunks/app/layout-9afc323c214a8c89.js"
+9:"static/chunks/app/layout-1e2279c9ddbf70f8.js"
 a:I[49980,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"AccountBoundary"]
 b:I[82481,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"Shell"]
 c:I[86248,[],""]
-d:"static/chunks/app/error-f33343ad65ed4d66.js"
+d:"static/chunks/app/error-4497adef9d5464cf.js"
 e:I[55625,["8039","$d"],"default"]
 f:I[58270,[],""]
 10:"static/chunks/app/not-found-82b89a9ce92a3069.js"
@@ -19,16 +19,16 @@ f:I[58270,[],""]
 1b:"static/chunks/8749-34520ed6ba6644cc.js"
 1c:"static/chunks/1764-cd8b275debfda4a3.js"
 1d:"static/chunks/7276-56ee6dd7cec2e361.js"
-1e:"static/chunks/6528-55520698ea2416e7.js"
+1e:"static/chunks/6528-a4bd0a81959adfbd.js"
 1f:"static/chunks/7580-176eb7313ba5ccc5.js"
 20:"static/chunks/2837-a5e5e75b696dbf56.js"
 21:"static/chunks/1992-379227234fe9839c.js"
-22:"static/chunks/2194-cef88420d9309e10.js"
+22:"static/chunks/2194-553d3ac29817ae37.js"
 23:"static/chunks/7518-547bf6335824703e.js"
 24:"static/chunks/2440-4c2908871417a276.js"
-25:"static/chunks/7255-7fcbd700a46bd0ec.js"
-26:"static/chunks/app/learn/%5Bid%5D/page-9d7e27fb991ee228.js"
-27:I[17255,["1928","$1a","1385","$2","2399","$3","1711","$6","963","$7","8749","$1b","2916","$8","1764","$1c","7276","$1d","6528","$1e","7580","$1f","2837","$20","1992","$21","2194","$22","7518","$23","2440","$24","7255","$25","9555","$26"],"LessonDetail"]
+25:"static/chunks/3977-7c1f367c952da49e.js"
+26:"static/chunks/app/learn/%5Bid%5D/page-e9ad4357c466c34d.js"
+27:I[73977,["1928","$1a","1385","$2","2399","$3","1711","$6","963","$7","8749","$1b","2916","$8","1764","$1c","7276","$1d","6528","$1e","7580","$1f","2837","$20","1992","$21","2194","$22","7518","$23","2440","$24","3977","$25","9555","$26"],"LessonDetail"]
 2c:"ViewportBoundary"
 2d:I[47109,[],"$2c"]
 2e:"MetadataBoundary"
@@ -38,14 +38,14 @@ f:I[58270,[],""]
 :HL["/_next/static/css/de3e5fc722864890.css","style"]
 :HL["/_next/static/css/b26f27ae1881b626.css","style"]
 :HL["/_next/static/css/223e37aeebde8def.css","style"]
-:HL["/_next/static/css/09dcdf9b93117695.css","style"]
+:HL["/_next/static/css/518b5dc081a91c28.css","style"]
 13:X
 16:X
 16:C
 19:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L27",null,{"id":"sphere-cut","guided":{"intro":{"question":"Шар радиуса 5 см разрезали в 3 см от центра. Какого радиуса круг получится на срезе?","slides":[["Через центр · радиус 5 см","Представь разрез апельсина. Самый широкий срез проходит через центр O. Посмотрим сбоку — весь круг среза виден как отрезок, а его половина даёт радиус."],["Выше центра · d = 3 см","Сдвинь плоскость вверх. От центра шара до центра среза H теперь 3 см. От H до края среза идёт искомый радиус. Вместе они образуют прямой угол."],["ρ = √(5² − 3²) = 4 см","До края среза от O всегда 5 см, это гипотенуза. По теореме Пифагора квадрат радиуса среза равен 25 − 9 = 16. Сам радиус равен 4 см."]],"analogy":"Чем ближе разрез к верхушке шара, тем меньше круг. При расстоянии 0 радиус максимален. Когда расстояние равно радиусу шара, плоскость касается его в одной точке.","misses":{"1":"Радиус шара и расстояние до среза лежат на разных сторонах треугольника. Вычитай квадраты длин.","9":"Получен квадрат радиуса. Найди число, которое при возведении в квадрат даёт 9."},"examples":["Коэффициент площади при π уже равен квадрату радиуса сечения. Извлекать корень здесь не нужно.","Из площади узнай квадрат радиуса среза. Затем найди другой катет — расстояние до плоскости."]},"practice":[{"id":"sphere-cut-try-0","title":"Попробуй сам","prompt":"Радиус шара 10 см, срез на расстоянии 6 см от центра. Площадь среза kπ см². Найди k.","meaning":"Нужна площадь круга без множителя π.","answer":64,"hints":["Определи квадрат радиуса круга в плоскости разреза.","ρ² = 10² − 6² = 100 − 36 = 64."],"retry":"Определи квадрат радиуса круга в плоскости разреза.","feedback":{"8":"Восемь — радиус. В площади он входит во второй степени."},"solution":[{"title":"С чего начать","text":"Определи квадрат радиуса круга в плоскости разреза."},{"title":"Как посчитать","text":"ρ² = 10² − 6² = 100 − 36 = 64."},{"title":"Ответ и проверка","text":"Площадь равна πρ² = 64π. Значит, k = 64."}]},{"id":"sphere-cut-try-1","title":"Примени в другой задаче","prompt":"Радиус шара 13 см, площадь среза 25π см². Как далеко от центра находится плоскость среза в сантиметрах?","meaning":"Нужна длина перпендикуляра от центра шара, в сантиметрах.","answer":12,"hints":["Число 25 — квадрат радиуса среза.","d² = 13² − 25 = 169 − 25 = 144."],"retry":"Число 25 — квадрат радиуса среза.","feedback":{"5":"Пять — радиус среза. Ищи второй катет."},"solution":[{"title":"С чего начать","text":"Число 25 — квадрат радиуса среза."},{"title":"Как посчитать","text":"d² = 13² − 25 = 169 − 25 = 144."},{"title":"Ответ и проверка","text":"Расстояние d = √144 = 12 см."}]}]}}],["$L28","$L29"],"$L2a"]}],"p":"$@2b","v":null,"s":"$13"}}]]
 17:[["children",{"s":{"n":"id","t":"d","k":"sphere-cut","s":["combinatorics","grade9","progressions"]},"h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}]}]]}],"p":"$@18","v":"$16","s":"$13"},"c":"$Q19"}]]
 14:[["children",{"s":"learn","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}]}]]}],"p":"$@15","v":"$16","s":"$13"},"c":"$Q17"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/223e37aeebde8def.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/09dcdf9b93117695.css","precedence":"next"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]]}]}]}]}]]}]]}],"p":"$@12","v":null,"s":"$13"},"c":"$Q14"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$30",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L31","6",{}]]}]}],null]}],null]}],"p":"$@32","v":null,"s":"$13"}},"a":"$@33","u":"$@34","b":"RA3x6OTpP6WonFjHxSNRI"}
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/223e37aeebde8def.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/518b5dc081a91c28.css","precedence":"next"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]]}]}]}]}]]}]]}],"p":"$@12","v":null,"s":"$13"},"c":"$Q14"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$30",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L31","6",{}]]}]}],null]}],null]}],"p":"$@32","v":null,"s":"$13"}},"a":"$@33","u":"$@34","b":"eKQAHWPYtMyCuPRUO7fAL"}
 35:I[47109,[],"OutletBoundary"]
 :HL["/_next/static/css/92058a00b7a3e70a.css","style"]
 :HL["/_next/static/css/b451e18080e28b95.css","style"]
