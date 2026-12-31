@@ -1,16 +1,16 @@
 1:"$Sreact.fragment"
 2:"static/chunks/1385-c3f2a8f5cb2843ce.js"
-3:"static/chunks/7454-64cab1e5b2d16cbf.js"
+3:"static/chunks/2399-ea5022e5c1308959.js"
 4:"static/chunks/2872-c169a3d939312ab1.js"
-5:"static/chunks/3217-fbc222b52738fcf8.js"
+5:"static/chunks/4304-180cbd3f833470d7.js"
 6:"static/chunks/1711-096d6a0524887fd2.js"
-7:"static/chunks/963-a67e5974b6a49980.js"
-8:"static/chunks/2916-56a9be90ab90833a.js"
-9:"static/chunks/app/layout-6335598a36a5de39.js"
-a:I[49980,["1385","$2","7454","$3","2872","$4","3217","$5","1711","$6","963","$7","2916","$8","7177","$9"],"AccountBoundary"]
-b:I[82481,["1385","$2","7454","$3","2872","$4","3217","$5","1711","$6","963","$7","2916","$8","7177","$9"],"Shell"]
+7:"static/chunks/963-9e2fff4ae128a023.js"
+8:"static/chunks/2916-4b6b7ba2af35952a.js"
+9:"static/chunks/app/layout-9afc323c214a8c89.js"
+a:I[49980,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"AccountBoundary"]
+b:I[82481,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"Shell"]
 c:I[86248,[],""]
-d:"static/chunks/app/error-9be832ae243db1ab.js"
+d:"static/chunks/app/error-f33343ad65ed4d66.js"
 e:I[55625,["8039","$d"],"default"]
 f:I[58270,[],""]
 10:"static/chunks/app/not-found-82b89a9ce92a3069.js"
@@ -25,32 +25,31 @@ f:I[58270,[],""]
 :HL["/_next/static/css/de3e5fc722864890.css","style"]
 :HL["/_next/static/css/b26f27ae1881b626.css","style"]
 :HL["/_next/static/css/223e37aeebde8def.css","style"]
-:HL["/_next/static/css/9466bb1cd5050216.css","style"]
-:HL["/_next/static/css/3a778fbdee71ee31.css","style"]
+:HL["/_next/static/css/09dcdf9b93117695.css","style"]
+:HL["/_next/static/css/92058a00b7a3e70a.css","style"]
 :HL["/_next/static/css/b451e18080e28b95.css","style"]
 13:X
-15:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L16",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/3a778fbdee71ee31.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b451e18080e28b95.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","$L17",null,{"children":["$","$18",null,{"name":"Next.MetadataOutlet","children":"$@19"}]}]]}],"p":false,"v":null}}]]
+15:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L16",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/92058a00b7a3e70a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b451e18080e28b95.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","$L17",null,{"children":["$","$18",null,{"name":"Next.MetadataOutlet","children":"$@19"}]}]]}],"p":false,"v":null}}]]
 14:[["children",{"s":{"n":"id","t":"d","k":"pigeonhole","s":["combinatorics","grade9","progressions"]},"h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lf",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$13"},"c":"$Q15"}]]
 12:[["children",{"s":"learn","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lf",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$13"},"c":"$Q14"}]]
-0:{"P":null,"c":["","learn","pigeonhole",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/223e37aeebde8def.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/9466bb1cd5050216.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],"p":false,"v":null},"c":"$Q12"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1b",null,{"children":"$L1c"}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$18",null,{"name":"Next.Metadata","children":"$L1f"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$20",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"HoifEzJnXwRUJjjqrvDRX"}
+0:{"P":null,"c":["","learn","pigeonhole",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/223e37aeebde8def.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/09dcdf9b93117695.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],"p":false,"v":null},"c":"$Q12"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1b",null,{"children":"$L1c"}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$18",null,{"name":"Next.Metadata","children":"$L1f"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$20",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"RA3x6OTpP6WonFjHxSNRI"}
 21:"static/chunks/4e189459-4902bea5856ce184.js"
 22:"static/chunks/8749-34520ed6ba6644cc.js"
-23:"static/chunks/9866-d97c9d9c07e0fbb3.js"
+23:"static/chunks/1764-cd8b275debfda4a3.js"
 24:"static/chunks/7276-56ee6dd7cec2e361.js"
-25:"static/chunks/5670-0dff1eb126128918.js"
-26:"static/chunks/6528-55520698ea2416e7.js"
-27:"static/chunks/7580-176eb7313ba5ccc5.js"
-28:"static/chunks/2837-a5e5e75b696dbf56.js"
-29:"static/chunks/1975-92c0e467594255e2.js"
-2a:"static/chunks/5985-c9eab8d169ff6dc0.js"
-2b:"static/chunks/7518-547bf6335824703e.js"
-2c:"static/chunks/3580-24ff7cdee8ea76d9.js"
-2d:"static/chunks/7255-f58e1f3a9393b220.js"
-2e:"static/chunks/app/learn/%5Bid%5D/page-12928190d2b38f07.js"
-2f:I[17255,["1928","$21","1385","$2","7454","$3","1711","$6","963","$7","8749","$22","2916","$8","9866","$23","7276","$24","5670","$25","6528","$26","7580","$27","2837","$28","1975","$29","5985","$2a","7518","$2b","3580","$2c","7255","$2d","9555","$2e"],"LessonDetail"]
+25:"static/chunks/6528-55520698ea2416e7.js"
+26:"static/chunks/7580-176eb7313ba5ccc5.js"
+27:"static/chunks/2837-a5e5e75b696dbf56.js"
+28:"static/chunks/1992-379227234fe9839c.js"
+29:"static/chunks/2194-cef88420d9309e10.js"
+2a:"static/chunks/7518-547bf6335824703e.js"
+2b:"static/chunks/2440-4c2908871417a276.js"
+2c:"static/chunks/7255-7fcbd700a46bd0ec.js"
+2d:"static/chunks/app/learn/%5Bid%5D/page-9d7e27fb991ee228.js"
+2e:I[17255,["1928","$21","1385","$2","2399","$3","1711","$6","963","$7","8749","$22","2916","$8","1764","$23","7276","$24","6528","$25","7580","$26","2837","$27","1992","$28","2194","$29","7518","$2a","2440","$2b","7255","$2c","9555","$2d"],"LessonDetail"]
 13:C
-16:["$","$L2f",null,{"id":"pigeonhole","guided":"$undefined"}]
+16:["$","$L2e",null,{"id":"pigeonhole","guided":"$undefined"}]
 1c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
-30:I[2144,[],"IconMark"]
+2f:I[2144,[],"IconMark"]
 19:null
-1f:[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L30","6",{}]]
+1f:[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L2f","6",{}]]
