@@ -6,11 +6,11 @@
 6:"static/chunks/1711-b81b387a59814e1a.js"
 7:"static/chunks/963-ef3df52d94b5ecd9.js"
 8:"static/chunks/2916-4b6b7ba2af35952a.js"
-9:"static/chunks/app/layout-317adc68b54663f8.js"
+9:"static/chunks/app/layout-5da450e9188a5cf2.js"
 a:I[49980,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"AccountBoundary"]
 b:I[82481,["1385","$2","2399","$3","2872","$4","4304","$5","1711","$6","963","$7","2916","$8","7177","$9"],"Shell"]
 c:I[86248,[],""]
-d:"static/chunks/app/error-8d1891855cbf7b9c.js"
+d:"static/chunks/app/error-d2a111b15812b257.js"
 e:I[55625,["8039","$d"],"default"]
 f:I[58270,[],""]
 10:"static/chunks/app/not-found-82b89a9ce92a3069.js"
@@ -22,8 +22,8 @@ f:I[58270,[],""]
 1c:"static/chunks/2931-d2190e1f2751472e.js"
 1d:"static/chunks/6528-5f7060c67ab4f238.js"
 1e:"static/chunks/8569-73e2f14e0656e799.js"
-1f:"static/chunks/280-0f3ee2e1b21af50e.js"
-20:"static/chunks/app/setup/page-2d20bfdb33bbf0f5.js"
+1f:"static/chunks/280-0590234d8ff8f5b7.js"
+20:"static/chunks/app/setup/page-4111ea2f6a54a943.js"
 21:I[75658,["1928","$19","1385","$2","2399","$3","1711","$6","963","$7","8749","$1a","2916","$8","1764","$1b","2931","$1c","6528","$1d","8569","$1e","280","$1f","620","$20"],"default"]
 24:I[47109,[],"OutletBoundary"]
 25:"$Sreact.suspense"
@@ -34,15 +34,15 @@ f:I[58270,[],""]
 2c:I[2144,[],"IconMark"]
 :HL["/_next/static/css/de3e5fc722864890.css","style"]
 :HL["/_next/static/css/b26f27ae1881b626.css","style"]
-:HL["/_next/static/css/223e37aeebde8def.css","style"]
-:HL["/_next/static/css/518b5dc081a91c28.css","style"]
+:HL["/_next/static/css/e84bf24c94d8fd16.css","style"]
+:HL["/_next/static/css/58eef134f2e7fd4f.css","style"]
 :HL["/_next/static/css/e568a89d2591c926.css","style"]
 13:X
 16:X
 16:C
 17:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L18",null,{"Component":"$21","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@22","$@23"]}}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/e568a89d2591c926.css","precedence":"next"}]],["$","$L24",null,{"children":["$","$25",null,{"name":"Next.MetadataOutlet","children":"$@26"}]}]]}],"p":"$@27","v":null,"s":"$13"}}]]
 14:[["children",{"s":"setup","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}]}]]}],"p":"$@15","v":"$16","s":"$13"},"c":"$Q17"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/223e37aeebde8def.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/518b5dc081a91c28.css","precedence":"next"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]]}]}]}]}]]}]]}],"p":"$@12","v":null,"s":"$13"},"c":"$Q14"},"h":{"r":["$","$1","h",{"children":[null,["$","$L29",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$25",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L2c","6",{}]]}]}],null]}],null]}],"p":"$@2d","v":null,"s":"$13"}},"a":"$@2e","u":"$@2f","b":"8qwcTDbvFHEAfIkjNNIvq"}
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/de3e5fc722864890.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/b26f27ae1881b626.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/e84bf24c94d8fd16.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/_next/static/css/58eef134f2e7fd4f.css","precedence":"next"}]],["$","html",null,{"lang":"ru","suppressHydrationWarning":true,"children":["",["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"lessonTotals":{"all":140,"exams":60,"school":80,"courses":[{"track":"9 класс","count":44},{"track":"10 класс","count":17},{"track":"11 класс","count":15},{"track":"Олимпиада","count":4}]},"compactAccount":false,"children":["$","$Lc",null,{"parallelRouterKey":"children","error":"$e","errorStyles":[],"errorScripts":null,"template":["$","$Lf",null,{}],"notFound":[["$","div",null,{"className":"page empty-state","children":[["$","h1",null,{"children":"Страница не найдена"}],["$","p",null,{"children":"Выбери урок или вернись в своё пространство."}],["$","$L11",null,{"href":"/","className":"button","children":"К обзору"}]]}],[]]}]}]}]}]]}]]}],"p":"$@12","v":null,"s":"$13"},"c":"$Q14"},"h":{"r":["$","$1","h",{"children":[null,["$","$L29",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L2b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$25",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Ornek Study — пространство для математики"}],["$","meta","1",{"name":"description","content":"Готовься к ЕНТ и SAT Math, изучай школьную математику и решай задачи с пошаговыми объяснениями и черновиком."}],["$","meta","2",{"name":"copyright","content":"© 2026 Ornek Study"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?175bf97e1b7de694","type":"image/x-icon","sizes":"16x16"}],["$","link","4",{"rel":"icon","href":"/icon.svg?a92db1ad406abfda","type":"image/svg+xml","sizes":"any"}],["$","link","5",{"rel":"apple-touch-icon","href":"/apple-icon.png?474fb2f9580aac45","type":"image/png","sizes":"180x180"}],["$","$L2c","6",{}]]}]}],null]}],null]}],"p":"$@2d","v":null,"s":"$13"}},"a":"$@2e","u":"$@2f","b":"9pM4P2_SJpx_HiWVhY7xq"}
 22:{}
 23:"$17:0:1:d:r:props:children:0:props:serverProvidedParams:params"
 26:null
